@@ -63,6 +63,34 @@ Backtest screenshots are inside `one-click-gold-trader.zip` in the `screenshots/
 | `InpDailyLossLimit` | 5.0 | Stop trading for the day after this loss |
 | `InpEMA200SideFilter` | true | Buy only above EMA200, sell only below |
 
+## 👣 King Footprint — how to read it (do not make this mistake)
+
+The footprint page shows **real traded buy/sell volume inside each candle** (Binance public data, no API key, no account).
+
+![Footprint BTC 5m](screenshots/footprint-btc-5m.png)
+
+**How to read it:**
+
+- Left red box = SELL (bid) value at that price. Right green box = BUY (ask) value.
+- Bigger number = stronger side at that price. Yellow row = POC, the price with the most trading.
+- Orange MAX tag = the single biggest buy/sell block in the visible candles.
+- **Verdict** (BUYING STRONG / SELLING STRONG / BOTH EQUAL — WAIT) is the live candle's aggressive buy/sell %.
+- **Bulls vs Bears** is the bigger trend: candle high/low versus EMA 13.
+
+![Buying strong but bears trend](screenshots/footprint-buying-strong.png)
+
+⚠️ **The common mistake:** Verdict can say BUYING STRONG while Bears are 93% strong. That is not reversed data. The verdict is the current candle bouncing up; Bulls/Bears is the bigger trend still pointing down. A bounce inside a downtrend is not a reversal.
+
+![Both agree](screenshots/footprint-bulls-strong.png)
+
+✅ **Strong signal:** when Verdict and Bulls/Bears agree on the same side. When they disagree, wait or trade small with a stop loss.
+
+More rules:
+
+- XAUUSD spot price and Binance XAUUSDT price are shown side by side with the live difference. They are close but not identical. Always take entry and stop loss from your MT5 price.
+- Sound alert at 85% confirmation is only a signal, not an order. Demo first.
+- MT5 gold has no real exchange volume, so the MT5 footprint indicator is a tick estimate. Real volume is on the web page.
+
 ## ⚠️ Risk warning
 
 Trading gold is risky and you can lose your money. This is a free educational tool, not financial advice. Always test on a demo account first, keep lot size small, and never trade money you cannot afford to lose.
