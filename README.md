@@ -107,6 +107,42 @@ The footprint page shows **real traded buy/sell volume inside each candle** (Bin
 
 **Sound alert example:** sell 95.6%, Bears strong 95%, CVD -98.9 and falling. Past the 85% confirmation line, the page played the SELL voice alert with beeps and vibration. That is the moment to look, decide, and act fast — or skip if your stop loss is not ready.
 
+
+## 📖 Live case study — 21 December 2026, 01:35–01:44 PKT (BTCUSDT 1m)
+
+Real screenshots, real seconds. This is exactly how the tool behaved live.
+
+### 01:35:00 — Confirmed SELL
+Verdict SELLING STRONG (sell 74%), Bears strong 76%, CVD falling, max block SELL. Everything agreed, price moved down quickly.
+
+### 01:37:45 — Absorption, bounce up
+Price fell to the low, a $2.88M sell block hit, but price stopped falling. Verdict flipped BUYING STRONG (buy 62.9%), Bulls strong 82%, page flagged **ABSORPTION at low**. Sellers sold heavily, buyers absorbed it.
+
+### 01:39:40 — SELL sound alert
+Sell 95.6%, Bears strong 95%, CVD -98.9. Past the 85% confirmation line, the page played the **SELL** voice alert with beeps and vibration.
+
+### 01:42:15 — SELL sound again
+Sell 98.0%, Bears strong 85%, CVD -143.55. Same downtrend continuing. Lesson: repeated alerts in one trend are the same move, not new trades. Do not chase every alert.
+
+### 01:43:00 — WAIT, absorption forming
+New candle, verdict BOTH EQUAL — WAIT, Bears still 87%, **ABSORPTION at low** flagged. No CLOSE sound yet because the sell signal had not weakened.
+
+![Wait absorption](screenshots/footprint-wait-absorption.png)
+
+### 01:44:37 — CLOSE TRADE sound
+Buyers took over: buy 90.0%, verdict BUYING STRONG, absorption confirmed. The sell signal flipped, so the page played **CLOSE TRADE**.
+
+![Close trade sound](screenshots/footprint-close-trade-sound.png)
+
+**The full sequence:** SELL alert → trend continues → absorption at the low → buyers flip the candle → CLOSE TRADE alert. That is the whole Godzilla bounce cycle, caught live with sound.
+
+**Rules from this case:**
+1. Trade only when Verdict + Bulls/Bears + CVD agree.
+2. Repeated alerts in one trend = one move. First confirmation is the trade.
+3. Absorption at the low + verdict flip = exit shorts, watch for bounce.
+4. CLOSE TRADE sound means the signal died. Get out, do not hope.
+5. Always a stop loss. Sound is a signal, not a guarantee.
+
 More rules:
 
 - XAUUSD spot price and Binance XAUUSDT price are shown side by side with the live difference. They are close but not identical. Always take entry and stop loss from your MT5 price.
