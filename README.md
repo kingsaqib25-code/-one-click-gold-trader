@@ -143,6 +143,10 @@ Buyers took over: buy 90.0%, verdict BUYING STRONG, absorption confirmed. The se
 4. CLOSE TRADE sound means the signal died. Get out, do not hope.
 5. Always a stop loss. Sound is a signal, not a guarantee.
 
+![Footprint V2 adjustable](screenshots/footprint-v2-adjustable.png)
+
+**Footprint V2 (adjustable window):** `KingFootprintLiveV2.html` in this repo. New thin order-book bar between the price strip and candles: green BUY waiting value %, orange SPOOF %, red SELL waiting value %, smoothed and updated once per second so it is readable. Every section from header to footer is drag-adjustable (height and panel widths), and your layout saves as the default view. Selected coin spot + futures price with diff in the strip.
+
 More rules:
 
 - XAUUSD spot price and Binance XAUUSDT price are shown side by side with the live difference. They are close but not identical. Always take entry and stop loss from your MT5 price.
