@@ -350,9 +350,15 @@ tr.cursec td{background:var(--amber-dim)}tr.zero td{color:var(--dim)}
   #scanBtn{min-height:36px;font-size:10.5px;padding:6px 5px}
   .coinsearch input{min-height:40px;width:100%;font-size:13px}
   .dropdown-panel{min-width:220px;left:auto;right:0}
-  /* Compact sticky price strip: 3-column grid, text can never overlap */
-  .diagbar{display:flex;align-items:center;height:auto;min-height:30px;position:sticky;top:0;z-index:39;
+  /* Mobile: price strip scrolls away, spoofing order-book bar stays sticky on top */
+  .diagbar{display:flex;align-items:center;height:auto;min-height:30px;position:static;
     font-size:11px;padding:3px 6px;white-space:normal;overflow:hidden}
+  .obwrap{position:sticky;top:0;z-index:40;min-height:26px;background:var(--bg);padding:2px 0}
+  .obbar{min-height:24px}
+  .obbar i{font-size:10.5px}
+  .obbar .obb{min-width:92px;padding-left:7px}
+  .obbar .obsp{min-width:70px}
+  .obbar .obs{min-width:92px;padding-right:7px}
   .diagbar .grow{display:none}
   #retryBtn{position:absolute;right:6px;top:5px;padding:2px 7px;font-size:11px;z-index:2}
   .pxstrip{display:block;margin-left:0;border-left:0;padding-left:0;width:100%;min-width:0}
