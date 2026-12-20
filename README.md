@@ -95,6 +95,10 @@ The footprint page shows **real traded buy/sell volume inside each candle** (Bin
 
 ✅ **Strong signal:** when Verdict and Bulls/Bears agree on the same side. When they disagree, wait or trade small with a stop loss.
 
+![Selling strong, both agree](screenshots/footprint-selling-strong.png)
+
+**Confirmed signal example:** Verdict SELLING STRONG (sell 74%), Bears strong 76%, CVD falling fast, max block is a SELL block. Everything agrees, and price moved down quickly. This is the kind of confirmation to wait for.
+
 More rules:
 
 - XAUUSD spot price and Binance XAUUSDT price are shown side by side with the live difference. They are close but not identical. Always take entry and stop loss from your MT5 price.
