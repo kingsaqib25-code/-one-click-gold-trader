@@ -103,6 +103,10 @@ The footprint page shows **real traded buy/sell volume inside each candle** (Bin
 
 **Absorption example:** price fell to the low, sell blocks were huge ($2.88M max sell block), but price stopped falling and bounced. Verdict flipped to BUYING STRONG (buy 62.9%), Bulls strong 82%, and the page flagged ABSORPTION at low. Sellers sold heavily but buyers absorbed it. That bounce is the trade, with a stop loss below the low.
 
+![Sell sound alert example](screenshots/footprint-sell-sound-95.png)
+
+**Sound alert example:** sell 95.6%, Bears strong 95%, CVD -98.9 and falling. Past the 85% confirmation line, the page played the SELL voice alert with beeps and vibration. That is the moment to look, decide, and act fast — or skip if your stop loss is not ready.
+
 More rules:
 
 - XAUUSD spot price and Binance XAUUSDT price are shown side by side with the live difference. They are close but not identical. Always take entry and stop loss from your MT5 price.
