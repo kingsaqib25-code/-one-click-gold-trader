@@ -31,7 +31,17 @@ Best settings found so far: **M15, WMR zone 30/70, strength ratio 1.5, SL $1, TP
 
 ## 📸 Screenshots
 
-Backtest screenshots are inside `one-click-gold-trader.zip` in the `screenshots/` folder.
+**1-year backtest:**
+
+![1-year backtest](screenshots/backtest-1-year.png)
+
+**3-month backtest:**
+
+![3-month backtest](screenshots/backtest-3-months.png)
+
+**Recommended inputs:**
+
+![Inputs](screenshots/inputs-settings.png)
 
 ## 🚀 Install
 
