@@ -73,6 +73,10 @@ Best settings found so far: **M15, WMR zone 30/70, strength ratio 1.5, SL $1, TP
 | `InpDailyLossLimit` | 5.0 | Stop trading for the day after this loss |
 | `InpEMA200SideFilter` | true | Buy only above EMA200, sell only below |
 
+## 🌐 Live demo
+
+**[king-footprint-live.vercel.app](https://king-footprint-live.vercel.app)** — live footprint V2, adjustable window, order-book spoof bar, sound alerts. No install, opens in browser.
+
 ## 👣 King Footprint — how to read it (do not make this mistake)
 
 The footprint page shows **real traded buy/sell volume inside each candle** (Binance public data, no API key, no account).
