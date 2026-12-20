@@ -1,0 +1,86 @@
+# 👑 One Click Gold Trader — Free MT5 Gold (XAUUSD) Expert Advisor by King Saqib
+
+A free, open-source MetaTrader 5 Expert Advisor for gold (XAUUSD), built around a simple idea: **catch the bounce, get in and out fast, and never trade without a stop loss.**
+
+It combines a one-click manual trading panel with an optional AUTO mode you can backtest yourself. No martingale, no grid, no averaging down.
+
+![Platform](https://img.shields.io/badge/MetaTrader-5-blue) ![Symbol](https://img.shields.io/badge/XAUUSD-Gold-yellow) ![License](https://img.shields.io/badge/License-MIT-green)
+
+## ✨ Features
+
+- **One-click BUY / SELL / CLOSE** panel with stop loss and take profit attached automatically
+- **Live indication line** — BUY SIDE / SELL SIDE / WAIT from H4 bias + Bulls/Bears power
+- **Williams %R (200)** shown as a simple 0–100 number (no confusing minus signs)
+- **Bulls Power / Bears Power (13)** with the stronger side named for you
+- **EMA 21 / 50 / 200** colored lines on the chart (orange / blue / red)
+- **AUTO mode (default OFF)** for backtesting: bounce entries when WMR turns from an extreme zone and one side is clearly stronger
+- **Daily loss limit**, spread guard, one-trade-only guard, cooldown between trades
+- Optional trailing stop and auto-close timer
+- Broker stop/freeze levels respected automatically
+
+## 📊 Backtest results (MetaQuotes-Demo, XAUUSD M15, $100, 0.01 lot)
+
+| Period | Trades | Win % | Net profit | Worst drawdown |
+| --- | --- | --- | --- | --- |
+| Sep–Dec 2026 (3 months) | 1,067 | 36.5% | **+$95.75** | $65.98 |
+| 1 year | 6,748 | 36.1% | **+$487.70** | 53.4% |
+
+Honest note: the profit is real in backtests, but the drawdown is deep. That is exactly why AUTO is OFF by default and why you should demo-test first. Past backtest results do not guarantee future performance.
+
+Best settings found so far: **M15, WMR zone 30/70, strength ratio 1.5, SL $1, TP $2, cooldown 300s, lot 0.01.**
+
+## 📸 Screenshots
+
+**1-year backtest (XAUUSD M15, $100):**
+
+![1-year backtest](screenshots/backtest-1-year.png)
+
+**3-month backtest:**
+
+![3-month backtest](screenshots/backtest-3-months.png)
+
+**Recommended inputs:**
+
+![Inputs](screenshots/inputs-settings.png)
+
+## 🚀 Install
+
+1. Download this repo (green **Code** button → **Download ZIP**).
+2. In MT5: **File → Open Data Folder → MQL5**.
+3. Copy `Experts/KingOneClickTrader.mq5` into the **Experts** folder.
+4. Copy `Indicators/KingEMA.mq5` and `Indicators/KingFootprint.mq5` into the **Indicators** folder.
+5. Open MetaEditor (F4), open each file, press **F7** to compile. You should see 0 errors.
+6. Drag **KingOneClickTrader** from the Navigator onto an XAUUSD chart, tick **Allow Algo Trading**, and turn the top **Algo Trading** button ON.
+
+## 🧪 Backtest it yourself
+
+1. Open **Strategy Tester** (Ctrl+R).
+2. Expert: `KingOneClickTrader`, Symbol: `XAUUSD`, Period: `M15`.
+3. Modelling: **Every tick**, Deposit: `100`.
+4. In **Inputs**, set `InpAutoTrade = true`.
+5. Press **Start** and check the **Backtest** tab: total trades, win %, net profit, and drawdown.
+
+## ⚙️ Main inputs
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `InpLot` | 0.01 | Lot size |
+| `InpSLDollars` | 1.0 | Stop loss distance in dollars of price move |
+| `InpTPRatio` | 2.0 | Take profit = SL × ratio |
+| `InpAutoTrade` | false | AUTO mode on/off |
+| `InpAutoWMRZone` | 30 | Buy zone WMR ≤ 30, sell zone WMR ≥ 70 |
+| `InpAutoStrengthRatio` | 1.5 | Strong side must be 1.5× the weak side |
+| `InpDailyLossLimit` | 5.0 | Stop trading for the day after this loss |
+| `InpEMA200SideFilter` | true | Buy only above EMA200, sell only below |
+
+## ⚠️ Risk warning
+
+Trading gold is risky and you can lose your money. This is a free educational tool, not financial advice. Always test on a demo account first, keep lot size small, and never trade money you cannot afford to lose.
+
+## ⭐ Support
+
+If this helped you, please **star the repo** and share it with a trader friend. Issues and pull requests are welcome.
+
+## 📜 License
+
+MIT — free to use, modify, and share. Keep the license notice.
