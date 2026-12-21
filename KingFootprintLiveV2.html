@@ -221,8 +221,8 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 .fprow.poc{background:var(--amber-dim)}
 .cell{display:flex;align-items:center;justify-content:center;font-weight:900;overflow:hidden;
   font-size:clamp(11px,1.15vw,17px);padding:0 2px;white-space:nowrap}
-.cell.sell{background:var(--sell-dim);color:var(--sell-text);border-right:1px solid var(--line)}
-.cell.buy{background:var(--buy-dim);color:var(--buy-text);border-left:1px solid var(--line)}
+.cell.sell{background:var(--sell-dim);color:var(--sell-text);border-left:1px solid var(--line)}
+.cell.buy{background:var(--buy-dim);color:var(--buy-text);border-right:1px solid var(--line)}
 .cell.strong-sell{background:var(--sell-strong)}.cell.strong-buy{background:var(--buy-strong)}
 .cell.zero{color:var(--dim);background:transparent;font-weight:600}
 .cell{position:relative}
@@ -242,8 +242,16 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
   padding:6px 9px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
 .card h3{margin:0 0 4px;font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--muted);
   text-transform:uppercase;white-space:nowrap;overflow:hidden}
-.verdict{font-size:21px;font-weight:900;text-align:center;border-radius:8px;padding:4px 6px;
-  border:2px solid var(--line2);background:var(--panel2);color:var(--muted);line-height:1.15}
+.verdict{font-size:clamp(16px,1.25vw,18px);font-weight:900;text-align:center;border-radius:8px;
+  padding:2px 6px;border:2px solid var(--line2);background:var(--panel2);color:var(--muted);
+  line-height:1.1;min-height:48px;box-sizing:border-box;display:flex;align-items:center;
+  justify-content:center;white-space:normal;overflow:visible;overflow-wrap:break-word;flex:none}
+.verdict-card h3{margin-bottom:2px}
+.verdict-card .subline{margin-top:2px;font-size:10.5px;line-height:1.25;flex:none}
+.verdict-card .absorb{margin-top:2px;min-height:20px;padding:2px 6px}
+.verdict-card .pctcorner{padding-top:3px}
+.verdict-card .totals{font-size:14px;line-height:1.2}
+.verdict-card .splitbar{height:7px;margin-top:3px}
 .verdict.buy{background:var(--buy-strong);border-color:var(--buy);color:var(--on-buy)}
 .verdict.sell{background:var(--sell-strong);border-color:var(--sell);color:var(--on-sell)}
 .totals{display:flex;justify-content:space-between;font-weight:900;font-size:15px;margin-top:5px}
@@ -252,10 +260,11 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
   border:1px solid var(--line2);margin-top:4px}.splitbar i{background:var(--buy);height:100%}
 .subline{color:var(--muted);font-size:11px;font-weight:700;margin-top:4px;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
-.absorb{display:none;margin-top:4px;font-size:11px;font-weight:900;color:var(--amber-text);
-  background:var(--amber-dim);border:1px dashed var(--amber);border-radius:7px;padding:3px 6px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.absorb.show{display:block}
+.absorb{display:block;visibility:hidden;min-height:21px;box-sizing:border-box;margin-top:4px;
+  font-size:11px;font-weight:900;color:var(--amber-text);background:var(--amber-dim);
+  border:1px dashed var(--amber);border-radius:7px;padding:3px 6px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:none}
+.absorb.show{visibility:visible}
 table{width:100%;border-collapse:collapse;font-size:11.5px}
 th{color:var(--muted);font-size:10px;letter-spacing:.04em;text-align:right;padding:1px 3px}
 th:first-child,td:first-child{text-align:left}
@@ -486,7 +495,7 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   .strip .card:nth-child(2){order:5}
   .card{min-height:150px;padding:9px 11px}
   .card h3{font-size:12px;white-space:normal}
-  .verdict{font-size:24px;padding:8px 6px}
+  .verdict{font-size:clamp(20px,5.5vw,24px);padding:6px;min-height:76px}
   table{font-size:11.5px}th{font-size:9px;padding:1px 1px}td{padding:3px 1px}
   .bbnums .val{font-size:26px}.cvdnum{font-size:26px}
   /* Every Second + VPVR: fixed minmax(0,...) columns so nothing clips on mobile */
@@ -529,7 +538,7 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   .strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .strip .card:nth-child(5){grid-column:1/-1}
   .card{padding:8px 7px}
-  .verdict{font-size:26px}
+  .verdict{font-size:clamp(20px,6vw,26px);min-height:82px}
   .totals{font-size:17px}
   .sec-card table{font-size:10px}
   .vp-card .vprow{grid-template-columns:minmax(0,70px) minmax(0,1fr) minmax(0,36px) minmax(0,24px);font-size:9.5px}
@@ -614,7 +623,7 @@ img,canvas{max-width:100%}
   </div>
   <main>
     <div class="mainhead">
-      <span>Footprint Candles — <span style="color:var(--sell-text)">SELL (Bid)</span> | Candle | <span style="color:var(--buy-text)">BUY (Ask)</span></span>
+      <span>Footprint Candles — <span style="color:var(--buy-text)">BUY (Ask)</span> | Candle | <span style="color:var(--sell-text)">SELL (Bid)</span></span>
       <div class="dirline" id="dirLine" title="Direction estimate from Binance futures (5m, updates every 60s): Top Trader Long 40% + Taker Buy 40% + Retail contrarian 20%. Liq Magnet is an estimate from crowded long/short ratios, not CoinGlass liquidation data. A liquidation magnet is not a guarantee — price needs a push. Confirm with footprint."><span>Direction:</span><b id="dirDir" class="wait">WAIT</b><b id="dirScore" class="wait">—</b><span>· Retail Long</span><b id="dirRetail">—</b><span>· Top Long</span><b id="dirTop">—</b><span>· Taker Buy</span><b id="dirTaker">—</b><span>· Magnet</span><b id="dirMagnet" class="wait">— est</b></div>
       <span class="maxblock" id="maxBlockInfo" title="Largest single bid/ask block across the visible candles">Max block: —</span>
       <span class="unitseg" id="unitSeg" title="Qty = amount traded · $ Value = qty x price in dollars"><button type="button" data-mode="qty" aria-pressed="true">Qty</button><button type="button" data-mode="usd" aria-pressed="false">$ Value</button></span>
@@ -652,7 +661,7 @@ img,canvas{max-width:100%}
       <div class="bbverdict" id="bbVerdict">Waiting for data…</div>
       <div class="subline" id="bbSub">Bigger number = stronger · ignore the sign</div>
     </div>
-    <div class="card">
+    <div class="card verdict-card">
       <h3>Verdict — Live Candle</h3>
       <div class="verdict" id="verdict">WAIT</div>
       <div class="subline" id="statLine">Delta — · Volume —</div>
@@ -740,7 +749,7 @@ img,canvas{max-width:100%}
       <li><b>Step 1 — Two numbers:</b> every price has two numbers, from real trades.</li>
       <li><b>What the number is:</b> candle boxes and the VPVR right number are not dollars — they show how much gold (ounces) traded. Use the <b>Qty | $ Value</b> button for dollar value ($ Value = qty x price).</li>
       <li><b>Step 2 — Bid and Ask:</b> bid is the buyer price (38), ask is the seller price (40).</li>
-      <li><b>Step 3 — Left / Right:</b> left <span class="r">SELL (Bid)</span> in red, right <span class="g">BUY (Ask)</span> in green.</li>
+      <li><b>Step 3 — Left / Right:</b> left <span class="g">BUY (Ask)</span> in green, right <span class="r">SELL (Bid)</span> in red — same sides as the green/orange/red order-book bar on top.</li>
       <li><b>Step 4 — POC:</b> the yellow line is the highest-volume price. Compare both numbers there, and check TOTAL BUY % / SELL %.</li>
       <li><b>Auto rows + Max block:</b> row size adjusts itself by timeframe and recent price range (target 12-18 rows; bigger timeframe = bigger rows). Type your own Row $ value to override until the next timeframe/symbol change, or tap <b>Auto</b> to re-enable. The orange outline with <b>★ MAX</b> is the largest single bid/ask block on screen; the top strip names its side, value, price and candle time.</li>
       <li><b>Timeframes:</b> all buttons are visible in the header — 30s, 1m, 5m, 15m, 30m, 1h, 4h and 1D. On big timeframes history may be partial (too many trades) — the page says so. The per-second table always shows the last seconds. Bulls/Bears stays on the 1m EMA13.</li>
@@ -1630,8 +1639,8 @@ function renderBoard(){
       var sCls="cell sell"+(a.sell===0?" zero":a.sell>a.buy?" strong-sell":"")+(isMaxS?" maxblock":"");
       var bCls="cell buy"+(a.buy===0?" zero":a.buy>a.sell?" strong-buy":"")+(isMaxB?" maxblock":"");
       html+='<div class="fprow'+(isP?" poc":"")+'" style="top:'+(r2*rowPct)+'%;height:'+rowPct+'%">'
-        +'<div class="'+sCls+'">'+(isMaxS?'<span class="maxtag">★ MAX</span>':"")+fmtBox(a.sell,idx2*db)+'</div><div class="lane"></div>'
-        +'<div class="'+bCls+'">'+(isMaxB?'<span class="maxtag">★ MAX</span>':"")+fmtBox(a.buy,idx2*db)+"</div></div>"}
+        +'<div class="'+bCls+'">'+(isMaxB?'<span class="maxtag">★ MAX</span>':"")+fmtBox(a.buy,idx2*db)+'</div><div class="lane"></div>'
+        +'<div class="'+sCls+'">'+(isMaxS?'<span class="maxtag">★ MAX</span>':"")+fmtBox(a.sell,idx2*db)+"</div></div>"}
     html+="</div></div>"});
   board.innerHTML=html;
   if(window.innerWidth<=900&&!board.dataset.mobScrolled){board.dataset.mobScrolled="1";board.scrollLeft=board.scrollWidth}}
