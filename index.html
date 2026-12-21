@@ -372,6 +372,40 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
 .flow-note{padding:6px 12px;color:var(--muted);font-size:12px;font-weight:700;border-top:1px solid var(--line)}
 @media (max-width:700px){#flowModal{padding:0}#flowModal .sheet{height:100dvh;max-height:100dvh;border-radius:0}#flowChart{height:190px}table.flow{min-width:980px}}
 
+
+/* Live Chart panel */
+#liveChartBtn{background:var(--amber);color:#111;border-color:var(--amber);font-weight:900}
+#chartModal{padding:10px}
+#chartModal .sheet{width:min(1440px,97vw);max-width:1440px;height:min(930px,94dvh);max-height:94dvh;padding:0;overflow:hidden;display:flex;flex-direction:column;background:#0b0e11;color:#e8edf3;border-color:#232c38}
+:root[data-theme="light"] #chartModal .sheet{background:var(--panel);color:var(--text)}
+.lc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;border-bottom:1px solid var(--line)}
+.lc-top h2{font-size:15px;margin:0;white-space:nowrap}.lc-top .sp{flex:1}
+.lc-tfs{display:flex;gap:2px}.lc-tfs button,.lc-ind label{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:900;cursor:pointer}
+.lc-tfs button[aria-pressed="true"]{background:var(--amber);color:#111;border-color:var(--amber)}
+.lc-ind{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.lc-ind label{display:inline-flex;gap:4px;align-items:center;font-weight:800}
+.lc-ind input{accent-color:var(--amber);margin:0}
+.lc-status{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.lc-gap{padding:6px 10px;font-size:12.5px;font-weight:900;border-bottom:1px solid var(--line);background:var(--panel2);white-space:normal}
+.lc-gap.buy{color:#16c784;background:rgba(22,199,132,.12)}
+.lc-gap.sell{color:#f6465d;background:rgba(246,70,93,.12)}
+.lc-chartwrap{position:relative;flex:1;min-height:300px;background:#0b0e11}
+:root[data-theme="light"] .lc-chartwrap{background:#fff}
+#lcCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.lc-tip{position:absolute;z-index:5;pointer-events:none;display:none;background:rgba(13,17,23,.94);color:#e8edf3;border:1px solid #2d3847;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:700;line-height:1.45;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.lc-ob{border-top:1px solid var(--line);padding:6px 10px 8px;max-height:238px;overflow:auto}
+.lc-obhead{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;font-weight:900;margin-bottom:5px}
+.lc-obhead .muted{color:var(--muted);font-weight:700}
+.lc-obgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lc-obcol h4{margin:0 0 3px;font-size:11px;letter-spacing:.05em}
+.lc-row{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:2px 6px;font-size:11.5px;font-weight:800;border-radius:4px;overflow:hidden;white-space:nowrap}
+.lc-row i{position:absolute;top:0;bottom:0;right:0;opacity:.22}
+.lc-row span{position:relative;z-index:1}.lc-row span:nth-child(3),.lc-row span:nth-child(4){text-align:right}
+.lc-ask{color:#f6465d}.lc-ask i{background:#f6465d}.lc-bid{color:#16c784}.lc-bid i{background:#16c784}
+.lc-row.wall{outline:1.5px solid #f97316;outline-offset:-1.5px}
+.lc-note{padding:5px 10px;color:var(--muted);font-size:11px;font-weight:700;border-top:1px solid var(--line)}
+@media(max-width:760px){#chartModal{padding:0}#chartModal .sheet{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.lc-chartwrap{min-height:340px}.lc-obgrid{grid-template-columns:1fr}.lc-ob{max-height:300px}.lc-top{gap:4px}.lc-ind label{padding:3px 6px}}
+
 @media (max-width:1500px){
   header{gap:3px;padding:4px 6px}
   .logo{font-size:12px}.status{font-size:10.5px;padding:2px 5px;gap:4px}
@@ -418,7 +452,7 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
     grid-template-columns:minmax(0,1fr) auto auto 38px 38px 38px;
     grid-template-areas:"logo status clocks guide sound theme"
                         "coins coins coins coins bucket bucket"
-                        "tf tf coinsbtn scan scan scan"}
+                        "tf tf coinsbtn chart scan scan"}
   .logo{grid-area:logo;font-size:11.5px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
   .status{grid-area:status;font-size:10.5px;padding:3px 6px;gap:4px;min-height:36px}
   .dot{width:8px;height:8px}
@@ -438,6 +472,7 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   #candleSeg{grid-area:tf;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-width:0}
   #coinsMenuWrap{grid-area:coinsbtn}
   #scanBtn{grid-area:scan}
+  #liveChartBtn{grid-area:chart;font-size:10.5px;padding:6px 5px;white-space:nowrap}
   .bucket{grid-area:bucket;gap:3px}
   .bucket .blab{display:none}
   .bucket input{width:36px;height:36px;min-height:36px;padding:4px 3px;font-size:12px}
@@ -585,6 +620,7 @@ img,canvas{max-width:100%}
         <span class="coinsearch"><input id="coinInput" type="text" placeholder="Coin: DOGE" aria-label="Coin search, Binance futures" title="Type any Binance futures coin and press Enter. USDT is added automatically." /></span>
       </div>
     </div>
+    <button type="button" class="hbtn" id="liveChartBtn" title="Live candlestick chart with BOS, CHoCH, support/resistance, indicators and live order book">📈 Live Chart</button>
     <button type="button" class="hbtn" id="scanBtn" title="Biggest 24h fallers and risers">Oversold/Overbought</button>
     <div class="seg" id="candleSeg" role="group" aria-label="Candle size">
       <button type="button" data-sec="30" aria-pressed="true">30s</button>
@@ -741,6 +777,39 @@ img,canvas{max-width:100%}
     <div class="flow-note">Netflow = aggressive buy $ − aggressive sell $ (Binance futures taker volume). Green = money pushing in, red = money pushing out. Short TF (15m/1h) + long TF (4h/24h) both same side = strong. Hint only — confirm with footprint.</div>
   </div>
 </div>
+
+<div class="modal" id="chartModal" role="dialog" aria-label="Live trading chart">
+  <div class="sheet">
+    <div class="lc-top">
+      <h2 id="lcTitle">Live Chart</h2>
+      <div class="lc-tfs" id="lcTfs" role="group" aria-label="Chart timeframe">
+        <button type="button" data-tf="1m" aria-pressed="false">1m</button><button type="button" data-tf="5m" aria-pressed="false">5m</button><button type="button" data-tf="15m" aria-pressed="true">15m</button><button type="button" data-tf="1h" aria-pressed="false">1h</button><button type="button" data-tf="4h" aria-pressed="false">4h</button><button type="button" data-tf="1d" aria-pressed="false">1D</button>
+      </div>
+      <div class="lc-ind" aria-label="Indicators">
+        <label><input type="checkbox" id="lcIndEma" checked> EMA 21/50/200</label>
+        <label><input type="checkbox" id="lcIndRsi"> RSI14</label>
+        <label><input type="checkbox" id="lcIndWmr"> WMR200</label>
+        <label><input type="checkbox" id="lcIndVwap"> VWAP</label>
+        <label><input type="checkbox" id="lcIndBb"> Bollinger</label>
+        <label><input type="checkbox" id="lcIndStruct" checked> BOS/CHoCH/S-R/FVG/OB</label>
+      </div>
+      <span class="sp"></span><span class="lc-status" id="lcStatus">Loading…</span>
+      <button type="button" class="hbtn" id="lcResetView" title="Reset zoom and pan">Reset view</button>
+      <button type="button" class="hbtn" data-close>✕</button>
+    </div>
+    <div class="lc-gap" id="lcGap">Order-book gap indication loading…</div>
+    <div class="lc-chartwrap" id="lcWrap"><canvas id="lcCanvas" aria-label="Live candlestick chart"></canvas><div class="lc-tip" id="lcTip"></div></div>
+    <div class="lc-ob">
+      <div class="lc-obhead"><span>Live Order Book — depth20</span><span class="muted" id="lcSpread">Spread —</span><span class="muted">Orange outline = big wall · waiting orders can cancel / spoof</span></div>
+      <div class="lc-obgrid">
+        <div class="lc-obcol"><h4 style="color:#f6465d">ASKS — SELL waiting</h4><div id="lcAsks"></div></div>
+        <div class="lc-obcol"><h4 style="color:#16c784">BIDS — BUY waiting</h4><div id="lcBids"></div></div>
+      </div>
+    </div>
+    <div class="lc-note">Mouse wheel = zoom · drag = pan · crosshair shows OHLC. BOS = structure break same trend, CHoCH = first break against trend. S/R, FVG and Order Blocks are auto-drawn estimates — next move is a possibility, not a guarantee. Confirm with footprint + stop loss.</div>
+  </div>
+</div>
+
 <div class="modal" id="guideModal" role="dialog" aria-label="Guide">
   <div class="sheet">
     <h2>How to read this page</h2>
@@ -766,6 +835,7 @@ img,canvas{max-width:100%}
       <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button opens the <b>RSI Heatmap</b>: multi-timeframe RSI(14) table (1m/5m/15m/1H/4H/12H/1D) like CoinGlass RSI Heatmap, filters for overbought/oversold (1m/5m: 80+ red / 20 or below green; 15m+: 75+ red / 25 or below green), multi-TF confluence (4+ timeframes near their zone, same side) and your starred watchlist; click a coin to load it. Data loads only when the window opens; <b>Live</b> refreshes every 60 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
       <li><b>Inflow/Outflow button:</b> estimated money flow like CoinGlass, but honest: it is <b>not</b> real exchange inflow. Netflow = aggressive buy $ − aggressive sell $ from Binance futures taker volume. Green bars = buyers pushing money in, red = sellers pushing out, yellow line = price. <b>Money Flow Score −100 to +100</b> mixes short timeframe (15m/1h) and long timeframe (4h/24h): both same side = INFLOW STRONG / OUTFLOW STRONG; short against long = bounce inside the bigger flow, be careful. Interval can be 1m to 4h (5m default) and the panel auto-refreshes every 10 seconds while open, so the last bar stays live. History table shows netflow for 1m to 7d, today vs yesterday. Hint only — confirm with footprint before entry.</li>
       <li><b>Direction line (title bar):</b> one compact line — <b>Direction LONG / SHORT / WAIT + score</b>, <b>Retail Long %</b> (all accounts), <b>Top Trader Long %</b> (big traders, position size) and <b>Taker Buy %</b> (aggressive buyers, 5m, Binance futures, updates every 60 seconds). Score = Top Trader 40% + Taker Buy 40% + Retail contrarian 20% (when retail is too crowded long, that counts against long). <b>Liq Magnet UP/DOWN (est)</b> is only an estimate from crowded ratios: many longs = long liquidations sit below, magnet DOWN; many shorts = short liquidations sit above, magnet UP. CoinGlass lesson: <b>a liquidation magnet is not a guarantee</b> — price goes there only if real buying/selling pushes it. Whales vs retail often disagree: small accounts can be 70% long while whale money is mostly short. Direction line is a hint, footprint decides the entry. <b>Liq ↑3% / ↓3% (est)</b> guesses how much liquidation money sits within a 3% move: up = shorts forced to buy if price rises, down = longs forced to sell if price falls. Hover the line for 1% / 3% / 5%. It is built from Binance Open Interest split by retail/top long % with assumed leverage buckets — an estimate, <b>not CoinGlass real liquidation data</b>. Bigger side = stronger magnet that way, still not a guarantee.</li>
+      <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls; if a big bid wall sits with a thin ask side, the banner shows <b>BUY gap +x% move possible</b> to the next ask wall (sell mirror). Walls can cancel/spoof — confirm with footprint before entry.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -2584,6 +2654,217 @@ function dirLoad(force){
 }
 dirLoad(true);
 setInterval(function(){dirLoad(false)},60000);
+
+
+/* ---------- Live Chart panel: candles + structure + indicators + order book ---------- */
+/* LC-LOGIC-START */
+function lcSwings(cs){var out=[];for(var i=2;i<cs.length-2;i++){
+  if(cs[i].h>cs[i-1].h&&cs[i].h>cs[i-2].h&&cs[i].h>=cs[i+1].h&&cs[i].h>=cs[i+2].h)out.push({i:i,type:"high",price:cs[i].h});
+  if(cs[i].l<cs[i-1].l&&cs[i].l<cs[i-2].l&&cs[i].l<=cs[i+1].l&&cs[i].l<=cs[i+2].l)out.push({i:i,type:"low",price:cs[i].l});}
+  return out}
+function lcStructure(cs){var sw=lcSwings(cs),events=[],trend=0,lastH=null,lastL=null,si=0;
+  for(var i=0;i<cs.length;i++){
+    while(si<sw.length&&sw[si].i+2<=i){if(sw[si].type==="high")lastH=sw[si];else lastL=sw[si];si++}
+    if(lastH&&cs[i].c>lastH.price){events.push({i:i,price:lastH.price,dir:1,label:trend===-1?"CHoCH":"BOS"});trend=1;lastH=null}
+    else if(lastL&&cs[i].c<lastL.price){events.push({i:i,price:lastL.price,dir:-1,label:trend===1?"CHoCH":"BOS"});trend=-1;lastL=null}}
+  return{swings:sw,events:events,trend:trend}}
+function lcSR(cs,price){var sw=lcSwings(cs),tol=Math.max(price*0.0015,1e-9),clusters=[];
+  sw.forEach(function(s){var hit=null;for(var j=0;j<clusters.length;j++){if(Math.abs(clusters[j].price-s.price)<=tol){hit=clusters[j];break}}
+    if(hit){hit.price=(hit.price*hit.n+s.price)/(hit.n+1);hit.n++}else clusters.push({price:s.price,n:1})});
+  var strong=clusters.filter(function(c){return c.n>=2});
+  var above=strong.filter(function(c){return c.price>price}).sort(function(a,b){return a.price-b.price}).slice(0,3);
+  var below=strong.filter(function(c){return c.price<price}).sort(function(a,b){return b.price-a.price}).slice(0,3);
+  return above.concat(below)}
+function lcFVG(cs){var out=[];for(var i=2;i<cs.length;i++){
+  if(cs[i].l>cs[i-2].h)out.push({i:i-1,dir:1,lo:cs[i-2].h,hi:cs[i].l});
+  if(cs[i].h<cs[i-2].l)out.push({i:i-1,dir:-1,lo:cs[i].h,hi:cs[i-2].l})}
+  return out.slice(-8)}
+function lcOB(cs){var out=[],avg=0;cs.forEach(function(c){avg+=Math.abs(c.c-c.o)});avg=cs.length?avg/cs.length:0;
+  for(var i=1;i<cs.length;i++){var body=Math.abs(cs[i].c-cs[i].o);if(body<avg*1.4)continue;
+    if(cs[i].c>cs[i].o&&cs[i-1].c<cs[i-1].o)out.push({i:i-1,dir:1,lo:cs[i-1].l,hi:cs[i-1].h});
+    if(cs[i].c<cs[i].o&&cs[i-1].c>cs[i-1].o)out.push({i:i-1,dir:-1,lo:cs[i-1].l,hi:cs[i-1].h})}
+  return out.slice(-6)}
+function lcGapCalc(bids,asks,mid){function wall(rows){if(!rows.length)return null;
+    var vals=rows.map(function(r){return r[0]*r[1]}),med=obMedian(vals),best=rows[0],bv=best[0]*best[1];
+    rows.forEach(function(r){if(r[0]*r[1]>bv){bv=r[0]*r[1];best=r}});
+    return{price:best[0],qty:best[1],usd:bv,med:med,big:bv>=4*med}}
+  var bw=wall(bids),aw=wall(asks);
+  var bidUsd=bids.slice(0,10).reduce(function(a,r){return a+r[0]*r[1]},0);
+  var askUsd=asks.slice(0,10).reduce(function(a,r){return a+r[0]*r[1]},0);
+  var imb=(bidUsd+askUsd)>0?bidUsd/(bidUsd+askUsd)*100:50;
+  if(bw&&aw&&mid>0&&imb>=60&&bw.usd>=2*aw.usd)
+    return{side:"buy",pct:(aw.price-mid)/mid*100,to:aw.price,imb:imb,bw:bw,aw:aw};
+  if(bw&&aw&&mid>0&&imb<=40&&aw.usd>=2*bw.usd)
+    return{side:"sell",pct:(mid-bw.price)/mid*100,to:bw.price,imb:imb,bw:bw,aw:aw};
+  return{side:"none",pct:0,to:mid,imb:imb,bw:bw,aw:aw}}
+/* LC-LOGIC-END */
+var lc={tf:"15m",candles:[],view:120,offset:0,mouse:null,drag:null,wsK:null,wsA:null,wsD:null,gen:0,open:false,obAt:0,lastPrice:null};
+function lcFmt(p){if(!isFinite(p))return"—";var d=p>=1000?2:p>=100?2:p>=1?3:5;
+  return p.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function lcEma(cs,n){var k=2/(n+1),out=[],e=null;cs.forEach(function(c,i){e=e===null?c.c:c.c*k+e*(1-k);out.push(i>=n-1?e:null)});return out}
+function lcRsi(cs){var out=new Array(cs.length).fill(null);if(cs.length<15)return out;
+  var g=0,l=0,i,d;for(i=1;i<=14;i++){d=cs[i].c-cs[i-1].c;if(d>0)g+=d;else l-=d}
+  g/=14;l/=14;out[14]=l===0?100:100-100/(1+g/l);
+  for(i=15;i<cs.length;i++){d=cs[i].c-cs[i-1].c;g=(g*13+Math.max(d,0))/14;l=(l*13+Math.max(-d,0))/14;
+    out[i]=l===0?100:100-100/(1+g/l)}return out}
+function lcWmr(cs){return cs.map(function(c,i){var s=Math.max(0,i-199),hi=-1e18,lo=1e18;
+  for(var j=s;j<=i;j++){hi=Math.max(hi,cs[j].h);lo=Math.min(lo,cs[j].l)}
+  return hi>lo?(c.c-lo)/(hi-lo)*100:50})}
+function lcVwap(cs){var pv=0,v=0;return cs.map(function(c){var tp=(c.h+c.l+c.c)/3;pv+=tp*c.v;v+=c.v;return v?pv/v:null})}
+function lcBb(cs){var mid=[],up=[],dn=[];cs.forEach(function(c,i){if(i<19){mid.push(null);up.push(null);dn.push(null);return}
+  var s=0,j;for(j=i-19;j<=i;j++)s+=cs[j].c;var m=s/20,va=0;
+  for(j=i-19;j<=i;j++)va+=(cs[j].c-m)*(cs[j].c-m);var sd=Math.sqrt(va/20);
+  mid.push(m);up.push(m+2*sd);dn.push(m-2*sd)});return{mid:mid,up:up,dn:dn}}
+function lcVisible(){var end=lc.candles.length-lc.offset;end=Math.max(10,Math.min(lc.candles.length,end));
+  var start=Math.max(0,end-lc.view);return{start:start,end:end,rows:lc.candles.slice(start,end)}}
+function lcDraw(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("lcWrap");
+  var W=wrap.clientWidth,H=wrap.clientHeight;if(W<50||H<50)return;
+  var dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;
+  var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+  var light=document.documentElement.dataset.theme==="light";
+  var bg=light?"#ffffff":"#0b0e11",grid=light?"#e3e8ef":"#1c242f",txt=light?"#55667a":"#8b98a9";
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  var vis=lcVisible(),rows=vis.rows;if(!rows.length){x.fillStyle=txt;x.font="700 13px sans-serif";x.fillText("Loading candles…",16,24);return}
+  var axisW=72,plotW=W-axisW,sub=($("lcIndRsi").checked||$("lcIndWmr").checked)?Math.round(H*0.18):0;
+  var volH=Math.round(H*0.11),mainH=H-sub-volH-22;
+  var hi=-1e18,lo=1e18,vmax=0;rows.forEach(function(c){hi=Math.max(hi,c.h);lo=Math.min(lo,c.l);vmax=Math.max(vmax,c.v)});
+  var pad=(hi-lo)*0.08||hi*0.001;hi+=pad;lo-=pad;
+  function X(i){return (i+0.5)/rows.length*plotW}
+  function Y(p){return 8+(hi-p)/(hi-lo)*(mainH-16)}
+  x.font="700 10.5px sans-serif";x.textBaseline="middle";
+  for(var g=0;g<=5;g++){var p=lo+(hi-lo)*g/5,y=Y(p);x.strokeStyle=grid;x.beginPath();x.moveTo(0,y);x.lineTo(plotW,y);x.stroke();
+    x.fillStyle=txt;x.fillText(lcFmt(p),plotW+6,y)}
+  var step=Math.max(1,Math.floor(rows.length/6));
+  rows.forEach(function(c,i){if(i%step)return;var d=new Date(c.t);
+    x.fillStyle=txt;x.fillText(pad(d.getHours())+":"+pad(d.getMinutes()),Math.min(plotW-34,X(i)-14),H-sub-10)});
+  var cw=Math.max(1,plotW/rows.length*0.68);
+  if($("lcIndStruct").checked){
+    lcFVG(lc.candles).forEach(function(z){if(z.i<vis.start)return;var zx=X(z.i-vis.start);
+      x.fillStyle=z.dir>0?"rgba(22,199,132,.13)":"rgba(246,70,93,.13)";
+      x.fillRect(zx,Y(z.hi),plotW-zx,Math.max(2,Y(z.lo)-Y(z.hi)))});
+    lcOB(lc.candles).forEach(function(z){if(z.i<vis.start)return;var zx=X(z.i-vis.start);
+      x.fillStyle=z.dir>0?"rgba(22,199,132,.20)":"rgba(246,70,93,.20)";
+      x.strokeStyle=z.dir>0?"#16c784":"#f6465d";x.setLineDash([4,3]);
+      x.fillRect(zx,Y(z.hi),plotW-zx,Math.max(2,Y(z.lo)-Y(z.hi)));
+      x.strokeRect(zx,Y(z.hi),plotW-zx,Math.max(2,Y(z.lo)-Y(z.hi)));x.setLineDash([]);
+      x.fillStyle=z.dir>0?"#16c784":"#f6465d";x.fillText(z.dir>0?"Bull OB":"Bear OB",zx+3,Y(z.hi)-7)});
+    var last=rows[rows.length-1].c;
+    lcSR(lc.candles,last).forEach(function(s){if(s.price>hi||s.price<lo)return;var y=Y(s.price);
+      x.strokeStyle=s.price>last?"rgba(246,70,93,.75)":"rgba(22,199,132,.75)";x.setLineDash([7,5]);
+      x.beginPath();x.moveTo(0,y);x.lineTo(plotW,y);x.stroke();x.setLineDash([]);
+      x.fillStyle=s.price>last?"#f6465d":"#16c784";
+      x.fillText((s.price>last?"R ":"S ")+lcFmt(s.price)+" ×"+s.n,6,y-8)});
+  }
+  rows.forEach(function(c,i){var cx=X(i),up=c.c>=c.o,col=up?"#16c784":"#f6465d";
+    x.strokeStyle=col;x.fillStyle=col;x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();
+    var y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-cw/2,y1,cw,Math.max(1,y2-y1));
+    x.globalAlpha=.45;var vh=vmax?c.v/vmax*volH:0;x.fillRect(cx-cw/2,mainH+volH-vh,cw,vh);x.globalAlpha=1});
+  function line(vals,color){x.strokeStyle=color;x.lineWidth=1.4;x.beginPath();var started=false;
+    vals.forEach(function(v,i){if(v===null||v===undefined||i<vis.start||i>=vis.end)return;
+      var px=X(i-vis.start),py=Y(v);if(!started){x.moveTo(px,py);started=true}else x.lineTo(px,py)});
+    x.stroke();x.lineWidth=1}
+  if($("lcIndEma").checked){line(lcEma(lc.candles,21),"#f97316");line(lcEma(lc.candles,50),"#38bdf8");line(lcEma(lc.candles,200),"#f6465d")}
+  if($("lcIndVwap").checked)line(lcVwap(lc.candles),"#c084fc");
+  if($("lcIndBb").checked){var bb=lcBb(lc.candles);line(bb.up,"rgba(148,163,184,.8)");line(bb.mid,"rgba(148,163,184,.45)");line(bb.dn,"rgba(148,163,184,.8)")}
+  if($("lcIndStruct").checked){
+    lcStructure(lc.candles).events.slice(-14).forEach(function(e){if(e.i<vis.start||e.i>=vis.end)return;
+      var ex=X(e.i-vis.start),ey=Y(e.price);x.strokeStyle=e.dir>0?"#16c784":"#f6465d";x.setLineDash([3,3]);
+      x.beginPath();x.moveTo(Math.max(0,ex-70),ey);x.lineTo(ex,ey);x.stroke();x.setLineDash([]);
+      x.fillStyle=e.dir>0?"#16c784":"#f6465d";x.font="900 10px sans-serif";
+      x.fillText(e.label,Math.min(plotW-42,ex+3),ey+(e.dir>0?-9:10));x.font="700 10.5px sans-serif"})}
+  if(sub){var sy=H-sub+4,sh=sub-10;x.strokeStyle=grid;x.strokeRect(0,sy,plotW,sh);
+    [20,50,80].forEach(function(lv){var y=sy+sh-(lv/100)*sh;x.beginPath();x.moveTo(0,y);x.lineTo(plotW,y);x.stroke();
+      x.fillStyle=txt;x.fillText(String(lv),plotW+6,y)});
+    function subLine(vals,color,name){x.strokeStyle=color;x.lineWidth=1.4;x.beginPath();var st=false;
+      vals.forEach(function(v,i){if(v===null||i<vis.start||i>=vis.end)return;
+        var px=X(i-vis.start),py=sy+sh-(Math.max(0,Math.min(100,v))/100)*sh;
+        if(!st){x.moveTo(px,py);st=true}else x.lineTo(px,py)});x.stroke();x.lineWidth=1;
+      x.fillStyle=color;x.fillText(name,6,sy+9)}
+    if($("lcIndRsi").checked)subLine(lcRsi(lc.candles),"#f0b90b","RSI14");
+    if($("lcIndWmr").checked)subLine(lcWmr(lc.candles),"#38bdf8","WMR200")}
+  var lcLast=rows[rows.length-1];
+  if(lcLast){var ly=Y(lcLast.c);x.strokeStyle="#f0b90b";x.setLineDash([2,3]);
+    x.beginPath();x.moveTo(0,ly);x.lineTo(plotW,ly);x.stroke();x.setLineDash([]);
+    x.fillStyle="#f0b90b";x.fillRect(plotW+2,ly-9,axisW-4,18);x.fillStyle="#111";
+    x.font="900 10.5px sans-serif";x.fillText(lcFmt(lcLast.c),plotW+6,ly)}
+  if(lc.mouse&&lc.mouse.x<plotW){x.strokeStyle=txt;x.setLineDash([4,4]);
+    x.beginPath();x.moveTo(lc.mouse.x,0);x.lineTo(lc.mouse.x,H-sub);x.stroke();
+    x.beginPath();x.moveTo(0,lc.mouse.y);x.lineTo(plotW,lc.mouse.y);x.stroke();x.setLineDash([])}}
+function lcTipShow(e){var wrap=$("lcWrap"),r=wrap.getBoundingClientRect(),vis=lcVisible();
+  var mx=e.clientX-r.left,my=e.clientY-r.top;lc.mouse={x:mx,y:my};
+  var plotW=r.width-72,idx=Math.floor(mx/plotW*vis.rows.length);
+  var tip=$("lcTip");if(idx<0||idx>=vis.rows.length){tip.style.display="none";lcDraw();return}
+  var c=vis.rows[idx],chg=c.o?(c.c-c.o)/c.o*100:0,d=new Date(c.t);
+  tip.innerHTML=d.toLocaleString()+"<br>O "+lcFmt(c.o)+" · H "+lcFmt(c.h)+"<br>L "+lcFmt(c.l)+" · C "+lcFmt(c.c)+
+    "<br>Change "+(chg>=0?"+":"")+chg.toFixed(2)+"% · Vol "+fmtVol(c.v);
+  tip.style.display="block";tip.style.left=Math.min(r.width-190,mx+14)+"px";
+  tip.style.top=Math.max(6,Math.min(r.height-90,my+12))+"px";lcDraw()}
+function lcObRender(bids,asks){var now=Date.now();if(now-lc.obAt<250)return;lc.obAt=now;
+  function rows(list,cls){var vals=list.map(function(r){return r[0]*r[1]}),mx=Math.max.apply(null,vals.concat([1])),med=obMedian(vals);
+    return list.slice(0,12).map(function(r){var usd=r[0]*r[1],wall=usd>=4*med;
+      return '<div class="lc-row '+cls+(wall?" wall":"")+'"><i style="width:'+Math.round(usd/mx*100)+'%"></i><span>'+lcFmt(r[0])+(wall?" ★WALL":"")+'</span><span>'+fmtVol(r[1])+'</span><span>'+fmtMoney(usd)+'</span></div>'}).join("")}
+  $("lcAsks").innerHTML=rows(asks.slice().reverse(),"lc-ask");
+  $("lcBids").innerHTML=rows(bids,"lc-bid");
+  if(bids.length&&asks.length){var mid=(bids[0][0]+asks[0][0])/2,spread=asks[0][0]-bids[0][0];
+    $("lcSpread").textContent="Mid "+lcFmt(mid)+" · Spread "+lcFmt(spread)+" ("+(spread/mid*100).toFixed(3)+"%)";
+    var g=lcGapCalc(bids,asks,mid),el=$("lcGap");
+    if(g.side==="buy"){el.className="lc-gap buy";el.textContent="🟢 BUY gap indication: big bid wall "+fmtMoney(g.bw.usd)+" @ "+lcFmt(g.bw.price)+", ask side thin — move possible +"+g.pct.toFixed(2)+"% to next ask wall "+lcFmt(g.to)+" · Bid imbalance "+g.imb.toFixed(0)+"% (estimate, wall can cancel)"}
+    else if(g.side==="sell"){el.className="lc-gap sell";el.textContent="🔴 SELL gap indication: big ask wall "+fmtMoney(g.aw.usd)+" @ "+lcFmt(g.aw.price)+", bid side thin — move possible −"+g.pct.toFixed(2)+"% to next bid wall "+lcFmt(g.to)+" · Bid imbalance "+g.imb.toFixed(0)+"% (estimate, wall can cancel)"}
+    else{el.className="lc-gap";el.textContent="⚪ No clear order-book gap: bid imbalance "+g.imb.toFixed(0)+"% · biggest bid wall "+(g.bw?fmtMoney(g.bw.usd)+" @ "+lcFmt(g.bw.price):"—")+" · biggest ask wall "+(g.aw?fmtMoney(g.aw.usd)+" @ "+lcFmt(g.aw.price):"—")+" — wait for footprint confirmation"}}}
+function lcStop(){lc.open=false;lc.gen++;
+  [lc.wsK,lc.wsA,lc.wsD].forEach(function(w){try{if(w)w.close()}catch(e){}});
+  lc.wsK=lc.wsA=lc.wsD=null}
+function lcLoad(){var sym=feedSymbol(),gen=++lc.gen;
+  $("lcTitle").textContent="Live Chart — "+sym+" · "+lc.tf;
+  $("lcStatus").textContent="Loading "+sym+" "+lc.tf+"…";
+  [lc.wsK,lc.wsA,lc.wsD].forEach(function(w){try{if(w)w.close()}catch(e){}});
+  fetch("https://fapi.binance.com/fapi/v1/klines?symbol="+sym+"&interval="+lc.tf+"&limit=300",{cache:"no-store"})
+   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+   .then(function(j){if(gen!==lc.gen||!lc.open)return;
+     lc.candles=j.map(function(k){return{t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}});
+     lc.offset=0;$("lcStatus").textContent="● LIVE "+sym+" "+lc.tf+" · wheel zoom · drag pan";lcDraw()})
+   .catch(function(){$("lcStatus").textContent="Chart data failed — check internet / symbol";lcDraw()});
+  var s=sym.toLowerCase();
+  try{lc.wsK=new WebSocket("wss://fstream.binance.com/market/ws/"+s+"@kline_"+lc.tf);
+    lc.wsK.onmessage=function(ev){if(gen!==lc.gen||!lc.open)return;try{var d=JSON.parse(ev.data),k=d.k;if(!k)return;
+      var c={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v};
+      if(lc.candles.length&&lc.candles[lc.candles.length-1].t===c.t)lc.candles[lc.candles.length-1]=c;
+      else{lc.candles.push(c);if(lc.candles.length>400)lc.candles.shift()}
+      lc.lastPrice=c.c;$("lcStatus").textContent="● LIVE "+sym+" "+lc.tf+" · "+lcFmt(c.c);lcDraw()}catch(e){}}}catch(e){}
+  try{lc.wsA=new WebSocket("wss://fstream.binance.com/market/ws/"+s+"@aggTrade");
+    lc.wsA.onmessage=function(ev){if(gen!==lc.gen||!lc.open||!lc.candles.length)return;try{var d=JSON.parse(ev.data),p=parseFloat(d.p);
+      if(!isFinite(p))return;var c=lc.candles[lc.candles.length-1];c.c=p;c.h=Math.max(c.h,p);c.l=Math.min(c.l,p);lcDraw()}catch(e){}}}catch(e){}
+  try{lc.wsD=new WebSocket("wss://fstream.binance.com/public/ws/"+s+"@depth20@100ms");
+    lc.wsD.onmessage=function(ev){if(gen!==lc.gen||!lc.open)return;try{var d=JSON.parse(ev.data);
+      var bids=(d.b||[]).map(function(r){return[+r[0],+r[1]]}).filter(function(r){return r[1]>0});
+      var asks=(d.a||[]).map(function(r){return[+r[0],+r[1]]}).filter(function(r){return r[1]>0});
+      if(bids.length&&asks.length)lcObRender(bids,asks)}catch(e){}}}catch(e){}}
+$("liveChartBtn").addEventListener("click",function(){closeCoinsMenu();lc.open=true;
+  $("chartModal").classList.add("show");requestAnimationFrame(lcLoad)});
+document.querySelectorAll("#lcTfs button").forEach(function(b){b.addEventListener("click",function(){
+  lc.tf=b.dataset.tf;document.querySelectorAll("#lcTfs button").forEach(function(o){
+    o.setAttribute("aria-pressed",o===b?"true":"false")});if(lc.open)lcLoad()})});
+["lcIndEma","lcIndRsi","lcIndWmr","lcIndVwap","lcIndBb","lcIndStruct"].forEach(function(id){
+  $(id).addEventListener("change",lcDraw)});
+$("lcResetView").addEventListener("click",function(){lc.view=120;lc.offset=0;lcDraw()});
+$("chartModal").addEventListener("click",function(e){if(e.target===$("chartModal"))lcStop()});
+document.querySelectorAll("#chartModal [data-close]").forEach(function(b){b.addEventListener("click",lcStop)});
+var lcCv=$("lcCanvas");
+lcCv.addEventListener("mousemove",function(e){if(lc.drag){var dx=e.clientX-lc.drag.x;
+    var per=Math.max(2,$("lcWrap").clientWidth/Math.max(10,lc.view));
+    lc.offset=Math.max(0,Math.min(Math.max(0,lc.candles.length-20),lc.drag.off+Math.round(dx/per)));lcDraw()}
+  else lcTipShow(e)});
+lcCv.addEventListener("mouseleave",function(){lc.mouse=null;lc.drag=null;$("lcTip").style.display="none";lcDraw()});
+lcCv.addEventListener("mousedown",function(e){lc.drag={x:e.clientX,off:lc.offset};$("lcTip").style.display="none"});
+window.addEventListener("mouseup",function(){lc.drag=null});
+lcCv.addEventListener("wheel",function(e){e.preventDefault();
+  lc.view=Math.max(25,Math.min(300,Math.round(lc.view*(e.deltaY>0?1.15:0.87))));lcDraw()},{passive:false});
+lcCv.addEventListener("touchstart",function(e){if(e.touches.length===1)lc.drag={x:e.touches[0].clientX,off:lc.offset}},{passive:true});
+lcCv.addEventListener("touchmove",function(e){if(lc.drag&&e.touches.length===1){
+  var dx=e.touches[0].clientX-lc.drag.x,per=Math.max(2,$("lcWrap").clientWidth/Math.max(10,lc.view));
+  lc.offset=Math.max(0,Math.min(Math.max(0,lc.candles.length-20),lc.drag.off+Math.round(dx/per)));lcDraw()}},{passive:true});
+lcCv.addEventListener("touchend",function(){lc.drag=null});
+window.addEventListener("resize",function(){if(lc.open)lcDraw()});
 
 window.addEventListener("resize",function(){renderBoard()});
 })();
