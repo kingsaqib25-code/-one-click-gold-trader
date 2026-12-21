@@ -325,6 +325,34 @@ table.rsi tbody tr:hover td.coin{background:var(--panel2)}
 @media (max-width:700px){#scanModal{padding:0}#scanModal .sheet{height:100dvh;max-height:100dvh;border-radius:0}
  .rsi-top input[type=search]{min-width:110px;flex:1}.rsi-filters{margin-left:0}table.rsi{min-width:980px}}
 
+
+/* Inflow/Outflow panel */
+#flowModal{padding:12px}
+#flowModal .sheet{width:min(1120px,94vw);max-width:1120px;max-height:88vh;padding:0;overflow:hidden;display:flex;flex-direction:column;background:#0d1117;color:#e8edf3;border-color:#232c38}
+:root[data-theme="light"] #flowModal .sheet{background:var(--panel);color:var(--text)}
+.flow-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid var(--line)}
+.flow-top h2{font-size:15px;margin:0;white-space:nowrap}
+.flow-top select{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;font-weight:700}
+.flow-top .sp{flex:1}
+.flow-score{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line)}
+.flow-score .big{font-size:22px;font-weight:900}
+.flow-score .lab{font-weight:900;font-size:13px}
+.flow-score .why{color:var(--muted);font-size:12px;font-weight:700}
+.flow-bar{flex:1;min-width:160px;height:10px;border-radius:5px;background:linear-gradient(90deg,#f6465d,#39424f 50%,#16c784);position:relative}
+.flow-bar i{position:absolute;top:-3px;width:4px;height:16px;background:#fff;border-radius:2px;box-shadow:0 0 4px #000}
+.flow-chartwrap{padding:8px 12px 2px}
+#flowChart{width:100%;height:240px;display:block}
+.flow-legend{font-size:11.5px;color:var(--muted);font-weight:700;padding:2px 12px 6px}
+.flow-wrap{overflow:auto;flex:1;min-height:0}
+table.flow{border-collapse:collapse;width:100%;min-width:980px;font-size:12px}
+table.flow th,table.flow td{padding:5px 7px;height:32px;box-sizing:border-box;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-weight:800}
+table.flow th{position:sticky;top:0;background:#0d1117;color:var(--muted);font-size:11.5px;z-index:3}
+:root[data-theme="light"] table.flow th{background:var(--panel)}
+table.flow td:first-child,table.flow th:first-child{text-align:left;position:sticky;left:0;background:#0d1117;z-index:2}
+:root[data-theme="light"] table.flow td:first-child,:root[data-theme="light"] table.flow th:first-child{background:var(--panel)}
+.flow-note{padding:6px 12px;color:var(--muted);font-size:12px;font-weight:700;border-top:1px solid var(--line)}
+@media (max-width:700px){#flowModal{padding:0}#flowModal .sheet{height:100dvh;max-height:100dvh;border-radius:0}#flowChart{height:190px}table.flow{min-width:920px}}
+
 @media (max-width:1500px){
   header{gap:3px;padding:4px 6px}
   .logo{font-size:12px}.status{font-size:10.5px;padding:2px 5px;gap:4px}
@@ -335,7 +363,7 @@ table.rsi tbody tr:hover td.coin{background:var(--panel2)}
   .autopill{font-size:10px;padding:2px 5px}
   .clocks{gap:5px}.clock .lab{font-size:8.5px}.clock .t{font-size:12px}
   .hbtn{font-size:10.5px;padding:3px 5px;min-height:26px}
-  #scanBtn{font-size:10.5px;padding:3px 5px}
+  #scanBtn,#flowBtn{font-size:10.5px;padding:3px 5px}
 }
 @media (max-width:1320px){
   header{gap:2px;padding:4px 5px}
@@ -535,6 +563,7 @@ img,canvas{max-width:100%}
       </div>
     </div>
     <button type="button" class="hbtn" id="scanBtn" title="Biggest 24h fallers and risers">Oversold/Overbought</button>
+    <button type="button" class="hbtn" id="flowBtn" title="Estimated money inflow / outflow from Binance taker volume">Inflow/Outflow</button>
     <div class="seg" id="candleSeg" role="group" aria-label="Candle size">
       <button type="button" data-sec="30" aria-pressed="true">30s</button>
       <button type="button" data-sec="60" aria-pressed="false">1m</button>
@@ -661,6 +690,34 @@ img,canvas{max-width:100%}
     <div class="rsi-note">RSI(14) like CoinGlass RSI Heatmap: <b>1m/5m</b> <span style="color:#f6465d;font-weight:900">80+ red</span> / <span style="color:#16c784;font-weight:900">20 or below green</span>; <b>15m+</b> <span style="color:#f6465d;font-weight:900">75+ red</span> / <span style="color:#16c784;font-weight:900">25 or below green</span>. Only a hint — click a coin, check footprint before entry. Star = watchlist.</div>
   </div>
 </div>
+
+<div class="modal" id="flowModal" role="dialog" aria-label="Inflow outflow money flow">
+  <div class="sheet">
+    <div class="flow-top">
+      <h2 id="flowTitle">BTC Futures Inflow/Outflow</h2>
+      <label style="font-size:12px;font-weight:800"><input type="checkbox" id="flowShowNet" checked> Netflow</label>
+      <select id="flowCoin" aria-label="Coin"><option value="BTCUSDT">BTC</option><option value="ETHUSDT">ETH</option><option value="SOLUSDT">SOL</option><option value="XAUUSDT">XAUUSDT</option><option value="__cur">Current symbol</option></select>
+      <select id="flowInt" aria-label="Interval"><option value="5m">5 minute</option><option value="15m">15 minute</option><option value="30m" selected>30 minute</option><option value="1h">1 hour</option><option value="4h">4 hour</option></select>
+      <span class="sp"></span>
+      <span class="rsi-upd" id="flowUpdated"></span>
+      <button type="button" class="hbtn" id="flowRefresh">↻ Refresh</button>
+      <button type="button" class="hbtn" data-close>✕</button>
+    </div>
+    <div class="flow-score">
+      <span class="lab">Money Flow Score</span><span class="big" id="flowScore">—</span>
+      <span class="lab" id="flowLabel">Loading…</span>
+      <span class="flow-bar"><i id="flowMarker" style="left:50%"></i></span>
+      <span class="why" id="flowWhy"></span>
+    </div>
+    <div class="flow-chartwrap"><canvas id="flowChart" width="1080" height="240" aria-label="Netflow bars and price line"></canvas></div>
+    <div class="flow-legend"><span style="color:#16c784">■</span> Netflow inflow (aggressive buy $ − sell $) &nbsp; <span style="color:#f6465d">■</span> Outflow &nbsp; <span style="color:#f0b90b">—</span> Price &nbsp; Estimated from Binance taker volume — not CoinGlass exchange inflow.</div>
+    <div class="flow-wrap"><table class="flow" id="flowTable">
+      <thead><tr><th>Time</th><th>5 minute</th><th>15 minute</th><th>30 minute</th><th>1 hour</th><th>4 hour</th><th>8 hour</th><th>12 hour</th><th>24 hour</th><th>3 day</th><th>7 day</th></tr></thead>
+      <tbody id="flowBody"><tr><td colspan="11" style="text-align:left">Loading…</td></tr></tbody>
+    </table></div>
+    <div class="flow-note">Netflow = aggressive buy $ − aggressive sell $ (Binance futures taker volume). Green = money pushing in, red = money pushing out. Short TF (15m/1h) + long TF (4h/24h) both same side = strong. Hint only — confirm with footprint.</div>
+  </div>
+</div>
 <div class="modal" id="guideModal" role="dialog" aria-label="Guide">
   <div class="sheet">
     <h2>How to read this page</h2>
@@ -684,6 +741,7 @@ img,canvas{max-width:100%}
       <li><b>LIVE badge (top):</b> <span class="g">LIVE · delay 0.2s</span> means fresh data. Yellow <b>DELAYED</b> means data is that many seconds old. Red <b>NO DATA</b> means data stopped — do not trade then. <b>LIVE · clock diff</b> means your PC clock is ahead of Binance; set PC time to automatic.</li>
       <li><b>If data does not come:</b> the page opens on <b>XAUUSDT</b>. Test <b>BTC</b> — if BTC works, only the gold feed has a problem; if BTC also fails, the browser is blocking data. Open the file in <b>Chrome</b>, previews can block live data.</li>
       <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button opens the <b>RSI Heatmap</b>: multi-timeframe RSI(14) table (1m/5m/15m/1H/4H/12H/1D) like CoinGlass RSI Heatmap, filters for overbought/oversold (1m/5m: 80+ red / 20 or below green; 15m+: 75+ red / 25 or below green), multi-TF confluence (4+ timeframes near their zone, same side) and your starred watchlist; click a coin to load it. Data loads only when the window opens; <b>Live</b> refreshes every 60 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
+      <li><b>Inflow/Outflow button:</b> estimated money flow like CoinGlass, but honest: it is <b>not</b> real exchange inflow. Netflow = aggressive buy $ − aggressive sell $ from Binance futures taker volume. Green bars = buyers pushing money in, red = sellers pushing out, yellow line = price. <b>Money Flow Score −100 to +100</b> mixes short timeframe (15m/1h) and long timeframe (4h/24h): both same side = INFLOW STRONG / OUTFLOW STRONG; short against long = bounce inside the bigger flow, be careful. History table shows netflow for 5m to 7d, today vs yesterday. Hint only — confirm with footprint before entry.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -2201,6 +2259,114 @@ window.addEventListener("appinstalled",function(){deferredInstall=null;var b=$("
 });})();
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
   navigator.serviceWorker.register("sw.js").catch(function(){})}}catch(e){}
+
+/* ---------- Inflow/Outflow (estimated netflow) ---------- */
+function flowNetflow(k){ /* kline: [t,o,h,l,c,vol,closeTime,quoteVol,trades,takerBuyBase,takerBuyQuote] */
+  var q=parseFloat(k[7]),tb=parseFloat(k[10]);
+  if(!isFinite(q)||!isFinite(tb))return 0;
+  return 2*tb-q; /* aggressive buy $ - aggressive sell $ */
+}
+function flowFmt(v){if(v==null||!isFinite(v))return"—";var a=Math.abs(v),sg=v<0?"−":"";
+  if(a>=1e9)return sg+"$"+(a/1e9).toFixed(2)+"B";
+  if(a>=1e6)return sg+"$"+(a/1e6).toFixed(2)+"M";
+  if(a>=1e3)return sg+"$"+(a/1e3).toFixed(1)+"k";
+  return sg+"$"+a.toFixed(0)}
+function flowNorm(net,quote){return quote>0?Math.max(-1,Math.min(1,net/quote)):0}
+var flowGen=0;
+function flowSymbol(){var v=$("flowCoin").value;return v==="__cur"?(symbol==="XAUUSD"?"XAUUSDT":symbol):v}
+function flowKlines(sym,interval,limit){
+  return fetch("https://fapi.binance.com/fapi/v1/klines?symbol="+sym+"&interval="+interval+"&limit="+limit,{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function flowSum(kl,fromMs,toMs){var net=0,q=0;kl.forEach(function(k){var t=k[0];
+  if(t>=fromMs&&t<toMs){net+=flowNetflow(k);q+=parseFloat(k[7])||0}});return{net:net,quote:q}}
+function drawFlowChart(kl){
+  var cv=$("flowChart"),ctx=cv.getContext("2d");
+  var W=cv.clientWidth||1080,H=cv.clientHeight||240,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(!kl||!kl.length)return;
+  var nets=kl.map(flowNetflow),closes=kl.map(function(k){return parseFloat(k[4])});
+  var maxN=0;nets.forEach(function(n){maxN=Math.max(maxN,Math.abs(n))});if(!maxN)maxN=1;
+  var pMin=Math.min.apply(null,closes),pMax=Math.max.apply(null,closes);if(pMax===pMin)pMax=pMin+1;
+  var padL=64,padR=64,padT=14,padB=22,cw=W-padL-padR,ch=H-padT-padB,midY=padT+ch/2;
+  var dark=document.documentElement.getAttribute("data-theme")!=="light";
+  ctx.font="11px system-ui";ctx.fillStyle=dark?"#8b98a9":"#5b6b7c";
+  [1,0.5,0,-0.5,-1].forEach(function(f){var y=midY-f*ch/2;
+    ctx.strokeStyle=dark?"rgba(255,255,255,.08)":"rgba(0,0,0,.08)";ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+    ctx.textAlign="right";ctx.fillText(flowFmt(maxN*f),padL-6,y+4)});
+  ctx.textAlign="left";
+  [pMax,(pMax+pMin)/2,pMin].forEach(function(p,i){var y=padT+i*ch/2;
+    ctx.fillStyle="#f0b90b";ctx.fillText("$"+p.toLocaleString(undefined,{maximumFractionDigits:p<10?3:2}),W-padR+6,y+4)});
+  var bw=Math.max(1,cw/kl.length*0.7);
+  if($("flowShowNet").checked)nets.forEach(function(n,i){
+    var x=padL+cw*(i+0.5)/kl.length-bw/2,h=Math.abs(n)/maxN*ch/2;
+    ctx.fillStyle=n>=0?"#16c784":"#f6465d";
+    ctx.fillRect(x,n>=0?midY-h:midY,bw,Math.max(1,h))});
+  ctx.strokeStyle="#f0b90b";ctx.lineWidth=1.6;ctx.beginPath();
+  closes.forEach(function(c,i){var x=padL+cw*(i+0.5)/kl.length,y=padT+(pMax-c)/(pMax-pMin)*ch;
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();
+  ctx.fillStyle=dark?"#8b98a9":"#5b6b7c";ctx.textAlign="center";
+  [0,Math.floor(kl.length/2),kl.length-1].forEach(function(i){
+    var d=new Date(kl[i][0]);
+    ctx.fillText(String(d.getDate()).padStart(2,"0")+"."+String(d.getHours()).padStart(2,"0")+":00",padL+cw*(i+0.5)/kl.length,H-6)});
+}
+function loadFlow(){
+  var gen=++flowGen,sym=flowSymbol(),interval=$("flowInt").value;
+  $("flowTitle").textContent=sym.replace(/USDT$/,"")+" Futures Inflow/Outflow";
+  $("flowScore").textContent="—";$("flowLabel").textContent="Loading…";$("flowWhy").textContent="";
+  var now=Date.now(),day=86400000;
+  var startToday=new Date();startToday.setHours(0,0,0,0);startToday=startToday.getTime();
+  /* 5m klines cover 7d+ for history windows: 7d=2016 candles >1000 limit, use 15m for long windows */
+  Promise.all([
+    flowKlines(sym,interval,120),
+    flowKlines(sym,"5m",1000),
+    flowKlines(sym,"15m",1000),
+    flowKlines(sym,"1h",200)
+  ]).then(function(res){
+    if(gen!==flowGen)return;
+    var chart=res[0],k5=res[1],k15=res[2],k1h=res[3];
+    drawFlowChart(chart);
+    var wins=[["5 minute",5*60000,k5],["15 minute",15*60000,k5],["30 minute",30*60000,k5],
+      ["1 hour",3600000,k5],["4 hour",4*3600000,k15],["8 hour",8*3600000,k15],
+      ["12 hour",12*3600000,k15],["24 hour",day,k15],["3 day",3*day,k15],["7 day",7*day,k1h]];
+    function row(label,baseMs){
+      var cells=wins.map(function(w){
+        var r=flowSum(w[2],baseMs-w[1],baseMs);
+        var bg=r.net>=0?"rgba(22,199,132,.20)":"rgba(246,70,93,.20)";
+        var col=r.net>=0?"#16c784":"#f6465d";
+        return '<td style="background:'+bg+';color:'+col+'">'+flowFmt(r.net)+"</td>"}).join("");
+      return "<tr><td>"+label+"</td>"+cells+"</tr>"}
+    var dT=new Date(startToday),dY=new Date(startToday-day);
+    function dlab(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+    $("flowBody").innerHTML=row(dlab(dT)+"<br>today so far",now)+row(dlab(dY)+"<br>yesterday end",startToday);
+    /* Money Flow Score: short 15m+1h, long 4h+24h, normalized by quote volume */
+    var s15=flowSum(k5,now-15*60000,now),s1h=flowSum(k5,now-3600000,now);
+    var l4=flowSum(k15,now-4*3600000,now),l24=flowSum(k15,now-day,now);
+    var short=(flowNorm(s15.net,s15.quote)+flowNorm(s1h.net,s1h.quote))/2;
+    var long=(flowNorm(l4.net,l4.quote)+flowNorm(l24.net,l24.quote))/2;
+    var score=Math.round((short*0.5+long*0.5)*100);
+    $("flowScore").textContent=(score>0?"+":"")+score;
+    $("flowScore").style.color=score>=25?"#16c784":score<=-25?"#f6465d":"";
+    $("flowLabel").textContent=score>=25?"INFLOW STRONG":score<=-25?"OUTFLOW STRONG":"NEUTRAL";
+    $("flowLabel").style.color=$("flowScore").style.color;
+    $("flowMarker").style.left=((score+100)/2)+"%";
+    var agree=(short>=0)===(long>=0);
+    $("flowWhy").textContent="Short (15m/1h) "+flowFmt(s1h.net)+" · Long (4h/24h) "+flowFmt(l24.net)
+      +(agree?" · short + long same side — flow is clear":" · short against long — bounce inside bigger flow, careful");
+    var t=new Date();
+    $("flowUpdated").textContent="● Updated "+String(t.getHours()).padStart(2,"0")+":"
+      +String(t.getMinutes()).padStart(2,"0")+":"+String(t.getSeconds()).padStart(2,"0");
+  }).catch(function(){if(gen!==flowGen)return;
+    $("flowLabel").textContent="No data — tap Refresh";
+    $("flowBody").innerHTML='<tr><td colspan="11" style="text-align:left">No data — tap Refresh</td></tr>'});
+}
+$("flowBtn").addEventListener("click",function(){closeCoinsMenu();
+  $("flowModal").classList.add("show");loadFlow()});
+$("flowRefresh").addEventListener("click",loadFlow);
+$("flowCoin").addEventListener("change",loadFlow);
+$("flowInt").addEventListener("change",loadFlow);
+$("flowShowNet").addEventListener("change",loadFlow);
+window.addEventListener("resize",function(){if($("flowModal").classList.contains("show"))loadFlow()});
+
 window.addEventListener("resize",function(){renderBoard()});
 })();
 </script>
