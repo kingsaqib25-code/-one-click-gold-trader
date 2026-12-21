@@ -249,6 +249,12 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 .verdict-card h3{margin-bottom:2px}
 .verdict-card .subline{margin-top:2px;font-size:10px;line-height:1.3;flex:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;min-height:26px}
 .verdict-card .absorb{margin-top:2px;min-height:34px;padding:3px 6px}
+.exhaust{display:none;box-sizing:border-box;margin-top:1px;min-height:13px;padding:0 2px;
+  font-size:10px;line-height:1.3;font-weight:900;color:var(--amber-text);white-space:normal;
+  overflow-wrap:break-word;flex:none}
+.exhaust.show{display:block}
+.verdict-card.has-exhaust .absorb{min-height:19px}
+.verdict-card.has-exhaust .absorb,.verdict-card.has-exhaust .exhaust{font-size:9.5px}
 .verdict-card .pctcorner{padding-top:3px}
 .verdict-card .totals{font-size:14px;line-height:1.2}
 .verdict-card .splitbar{height:7px;margin-top:3px}
@@ -716,6 +722,7 @@ img,canvas{max-width:100%}
       <div class="verdict" id="verdict">WAIT</div>
       <div class="subline" id="statLine">Delta — · Volume —</div>
       <div class="absorb" id="absorption"></div>
+      <div class="exhaust" id="exhaustion"></div>
       <div class="pctcorner">
         <div class="totals" style="margin-top:0"><span class="b" id="buyPctBig">BUY —</span><span class="s" id="sellPctBig">SELL —</span></div>
         <div class="splitbar"><i id="splitFill" style="width:0%"></i></div>
@@ -823,7 +830,7 @@ img,canvas{max-width:100%}
         <div class="lc-obcol"><h4 style="color:#16c784">BIDS — BUY waiting</h4><div id="lcBids"></div></div>
       </div>
     </div>
-    <div class="lc-note">Mouse wheel / + − / pinch = zoom · drag chart = pan · drag window edges/corners = resize · amber bar = chart/order-book height. Mouse wheel = zoom · drag = pan · crosshair shows OHLC. BOS = body-close break same trend (wick only = sweep, not BOS), CHoCH = body close through the protected swing against trend. FVG = 3-candle gap with strong middle candle, fresh/unfilled only. OB = last opposite candle before displacement that breaks structure or leaves FVG, fresh only. Liquidity sweep, inducement and higher-timeframe trend are NOT auto-checked — check them yourself. S/R, FVG and Order Blocks are auto-drawn estimates — next move is a possibility, not a guarantee. Confirm with footprint + stop loss.</div>
+    <div class="lc-note">Mouse wheel / + − / pinch = zoom · drag chart = pan · drag window edges/corners = resize · amber bar = chart/order-book height. Mouse wheel = zoom · drag = pan · crosshair shows OHLC. BOS = body-close break same trend (wick only = sweep, not BOS), CHoCH = body close through the protected swing against trend. FVG = 3-candle gap with strong middle candle, fresh/unfilled only. OB = last opposite candle before displacement that breaks structure or leaves FVG, fresh only. Liquidity sweep, inducement and higher-timeframe trend are NOT auto-checked — check them yourself. S/R, FVG and Order Blocks are auto-drawn estimates — next move is a possibility, not a guarantee. Magenta PD VAH / PD VAL = previous UTC day value area (70% of volume, approx from 15m klines) — level check only: pattern at PD VAL/VAH is stronger. Confirm with footprint + stop loss.</div>
     <div class="lc-rz" data-rz="n"></div><div class="lc-rz" data-rz="s"></div><div class="lc-rz" data-rz="e"></div><div class="lc-rz" data-rz="w"></div><div class="lc-rz" data-rz="ne"></div><div class="lc-rz" data-rz="nw"></div><div class="lc-rz" data-rz="se"></div><div class="lc-rz" data-rz="sw"></div>
   </div>
 </div>
@@ -845,7 +852,7 @@ img,canvas{max-width:100%}
       <li><b>Price strip (top):</b> shows the <b>selected coin</b> — its live <b>SPOT</b> price and live <b>FUTURES</b> price with the difference, e.g. BTC SPOT / BTC FUTURES. Gold spot comes from the XAUUSD quote, gold futures from Binance XAUUSDT. No price to type, no reaction-time error.</li>
       <li><b>XAUUSD view:</b> spot quote ticks — <b>not real volume, only price movement</b>. Up tick = buy box, down tick = sell box. <b>XAUUSDT view</b> shows the real Binance traded footprint.</li>
       <li><b>Bulls vs Bears (1m, EMA13):</b> Bulls = candle high - EMA13, Bears = candle low - EMA13. <b>Ignore the sign, the bigger number wins.</b> The green/red bar shows strength in percent.</li>
-      <li><b>Absorption:</b> heavy selling at the low but price does not fall can mean a big buyer is absorbing. It does not happen every time — always keep a stop loss.</li>
+      <li><b>Absorption:</b> heavy selling at the low but price does not fall can mean a big buyer is absorbing. It does not happen every time — always keep a stop loss. <b>Exhaustion</b> line in the Verdict card is the opposite hint: price pushed up but buying delta faded (buyers tired at top), or price pushed down but selling delta faded (sellers tired). Hint only — it does not change the BUY/SELL signal.</li>
       <li><b>Honest note:</b> this is real Binance traded volume, aggressive buy vs sell. These are not long/short positions. MT5 gold has no real volume. No API key needed, only internet.</li>
       <li><b>Why spot and futures differ:</b> spot and futures prices form in different markets, so a small difference (basis) stays. Direction is almost the same. If a searched coin has no spot pair, the strip honestly shows <b>spot: n/a</b> and futures stays live.</li>
       <li><b>LIVE badge (top):</b> <span class="g">LIVE · delay 0.2s</span> means fresh data. Yellow <b>DELAYED</b> means data is that many seconds old. Red <b>NO DATA</b> means data stopped — do not trade then. <b>LIVE · clock diff</b> means your PC clock is ahead of Binance; set PC time to automatic.</li>
@@ -1640,9 +1647,58 @@ function renderAbsorption(){
   if(!hit){box.className="absorb";box.textContent="";box.removeAttribute("title");return}
   box.className="absorb show";
   box.textContent=(hit.side==="low"
-    ?"ABSORPTION at low — Sell "+hit.zonePct.toFixed(0)+"% but price held, buyers absorbing? Keep SL."
-    :"ABSORPTION at high — Buy "+hit.zonePct.toFixed(0)+"% but price held, sellers absorbing? Keep SL.");
+    ?"ABSORPTION at low — Sell "+hit.zonePct.toFixed(0)+"% but price held · Keep SL."
+    :"ABSORPTION at high — Buy "+hit.zonePct.toFixed(0)+"% but price held · Keep SL.");
   box.removeAttribute("title")}
+/* ---------- exhaustion: price push, delta kamzor (sirf ishara, signal formula same) ---------- */
+function exhaustionOf(cs,minTrades,minMove){
+  if(!cs||cs.length<4)return null;
+  var s=cs.slice(-6).filter(function(c){return c&&c.buy+c.sell>0&&c.open!==null
+    &&c.close!==null&&c.high!==null&&c.low!==null});
+  if(s.length<4)return null;
+  var late=s.slice(-2),early=s.slice(0,-2);
+  function sum(a,f){return a.reduce(function(x,c){return x+f(c)},0)}
+  var eVol=sum(early,function(c){return c.buy+c.sell}),lVol=sum(late,function(c){return c.buy+c.sell});
+  var eDelta=sum(early,function(c){return c.buy-c.sell}),lDelta=sum(late,function(c){return c.buy-c.sell});
+  var trades=sum(s,function(c){return c.trades||0});
+  if(!eVol||!lVol||trades<(minTrades||40))return null;
+  var eBuy=sum(early,function(c){return c.buy})/eVol*100;
+  var lBuy=sum(late,function(c){return c.buy})/lVol*100;
+  var eClose=sum(early,function(c){return c.close})/early.length;
+  var last=s[s.length-1];
+  var eHigh=Math.max.apply(null,early.map(function(c){return c.high}));
+  var lHigh=Math.max.apply(null,late.map(function(c){return c.high}));
+  var eLow=Math.min.apply(null,early.map(function(c){return c.low}));
+  var lLow=Math.min.apply(null,late.map(function(c){return c.low}));
+  var move=minMove||0;
+  /* upar push lekin delta khatam: buyers top par thak gaye */
+  if(last.close>eClose+move&&lHigh>=eHigh&&eDelta>0&&eDelta/eVol>=0.12
+     &&lDelta<=eDelta*0.35&&lBuy<=eBuy-12)
+    return{side:"up",earlyPct:eBuy,latePct:lBuy};
+  /* neeche push lekin delta khatam: sellers thak gaye (mirror) */
+  if(last.close<eClose-move&&lLow<=eLow&&eDelta<0&&-eDelta/eVol>=0.12
+     &&lDelta>=eDelta*0.35&&lBuy>=eBuy+12)
+    return{side:"down",earlyPct:100-eBuy,latePct:100-lBuy};
+  return null}
+function checkExhaustion(){
+  var series=completed.slice(-5);
+  if(current&&current.trades>=10
+     &&Date.now()-current.start>=Math.min(10000,candleSec*333))series.push(current);
+  return exhaustionOf(series,isQuoteView()?20:40,bucket*0.5)}
+function renderExhaustion(){
+  var hit=null;try{hit=checkExhaustion()}catch(e){hit=null}
+  var box=$("exhaustion");if(!box)return;
+  var card=document.querySelector(".verdict-card");
+  if(!hit){box.className="exhaust";box.textContent="";box.removeAttribute("title");
+    if(card)card.classList.remove("has-exhaust");return}
+  box.className="exhaust show";
+  box.textContent=hit.side==="up"
+    ?"EXHAUSTION ↑ price, delta weak · buy "+hit.earlyPct.toFixed(0)+"→"+hit.latePct.toFixed(0)+"%"
+    :"EXHAUSTION ↓ price, delta weak · sell "+hit.earlyPct.toFixed(0)+"→"+hit.latePct.toFixed(0)+"%";
+  box.title=hit.side==="up"
+    ?"Price pushed up but buying delta faded — buyers tired at top. Hint only, signal unchanged. Keep SL."
+    :"Price pushed down but selling delta faded — sellers tired at bottom. Hint only, signal unchanged. Keep SL.";
+  if(card)card.classList.add("has-exhaust")}
 /* ---------- board: 5 completed + live candle columns ---------- */
 function displayedCandles(){
   var list=completed.slice(-5);
@@ -1804,7 +1860,7 @@ function renderStrip(){
     +" · Volume "+fmtVol(total)+" · "+c.trades+" trades · "
     +(c.open===null?"—":fmtPrice(c.open)+" → "+fmtPrice(c.close));
   renderPriceStrip();renderBullsBears();checkSound(bp,sp,c.trades);
-  renderAbsorption();
+  renderAbsorption();renderExhaustion();
   /* per-second last 10 */
   var now=Date.now(),off=Math.floor((now-c.start)/1000);
   if(off<0)off=0;if(off>=candleSec)off=candleSec-1;
@@ -2758,8 +2814,45 @@ function lcGapCalc(bids,asks,mid){function wall(rows){if(!rows.length)return nul
   if(bw&&aw&&mid>0&&imb<=40&&aw.usd>=2*bw.usd)
     return{side:"sell",pct:(mid-bw.price)/mid*100,to:bw.price,imb:imb,bw:bw,aw:aw};
   return{side:"none",pct:0,to:mid,imb:imb,bw:bw,aw:aw}}
+function lcPrevDayProfile(ks){
+  var cs=(ks||[]).map(function(k){return Array.isArray(k)
+    ?{h:+k[2],l:+k[3],v:+k[5]}:{h:+k.h,l:+k.l,v:+k.v}})
+    .filter(function(c){return isFinite(c.h)&&isFinite(c.l)&&isFinite(c.v)&&c.v>0&&c.h>=c.l});
+  if(!cs.length)return null;
+  var hi=-1e18,lo=1e18,total=0;
+  cs.forEach(function(c){hi=Math.max(hi,c.h);lo=Math.min(lo,c.l);total+=c.v});
+  if(!(total>0))return null;
+  if(hi<=lo)return{vah:hi,val:lo,poc:hi,total:total};
+  var n=60,bw=(hi-lo)/n,bins=new Array(n).fill(0);
+  cs.forEach(function(c){
+    var a=Math.max(0,Math.min(n-1,Math.floor((c.l-lo)/bw)));
+    var b=Math.max(0,Math.min(n-1,Math.floor((c.h-lo)/bw)));
+    if(b===a){bins[a]+=c.v;return}
+    var span=c.h-c.l;
+    for(var i=a;i<=b;i++){
+      var ov=Math.min(c.h,lo+(i+1)*bw)-Math.max(c.l,lo+i*bw);
+      if(ov>0)bins[i]+=c.v*ov/span}});
+  var pocI=0;bins.forEach(function(v,i){if(v>bins[pocI])pocI=i});
+  var va=bins[pocI],up=pocI,dn=pocI,target=total*0.70;
+  while(va<target&&(up<n-1||dn>0)){
+    var uv=up<n-1?bins[up+1]:-1,dv=dn>0?bins[dn-1]:-1;
+    if(uv>=dv){up++;va+=bins[up]}else{dn--;va+=bins[dn]}}
+  return{vah:lo+(up+1)*bw,val:lo+dn*bw,poc:lo+(pocI+0.5)*bw,total:total}}
 /* LC-LOGIC-END */
-var lc={tf:"15m",candles:[],view:120,offset:0,mouse:null,drag:null,wsK:null,wsA:null,wsD:null,gen:0,open:false,obAt:0,lastPrice:null};
+var lc={tf:"15m",candles:[],view:120,offset:0,mouse:null,drag:null,wsK:null,wsA:null,wsD:null,gen:0,open:false,obAt:0,lastPrice:null,pd:null};
+var lcPdCache={};
+function lcLoadPrevDay(sym){
+  var now=new Date(),today=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
+  var start=today-86400000,key=sym+"@"+start;
+  if(lcPdCache[key]){lc.pd=lcPdCache[key];return}
+  lc.pd=null;
+  fetch("https://fapi.binance.com/fapi/v1/klines?symbol="+sym
+    +"&interval=15m&startTime="+start+"&endTime="+(today-1)+"&limit=100",{cache:"no-store"})
+   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+   .then(function(j){var prof=lcPrevDayProfile(j);if(!prof)return;
+     lcPdCache[key]=prof;
+     if(lc.open&&sym===feedSymbol()){lc.pd=prof;lcDraw()}})
+   .catch(function(){/* PD lines na ayen to chart normal chalega */})}
 function lcFmt(p){if(!isFinite(p))return"—";var d=p>=1000?2:p>=100?2:p>=1?3:5;
   return p.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
 function lcEma(cs,n){var k=2/(n+1),out=[],e=null;cs.forEach(function(c,i){e=e===null?c.c:c.c*k+e*(1-k);out.push(i>=n-1?e:null)});return out}
@@ -2832,6 +2925,14 @@ function lcDrawInner(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("
       var _st=(s.price>last?"R ":"S ")+lcFmt(s.price)+" ×"+s.n;x.font="900 10px sans-serif";
       x.fillStyle="rgba(11,14,17,.85)";x.fillRect(4,y-16,x.measureText(_st).width+8,14);
       x.fillStyle=s.price>last?"#f6465d":"#16c784";x.fillText(_st,8,y-9);x.font="700 10.5px sans-serif"});
+    if(lc.pd){[["PD VAH",lc.pd.vah,-9],["PD VAL",lc.pd.val,10]].forEach(function(L){
+      if(L[1]>hi||L[1]<lo)return;var y=Y(L[1]);
+      x.strokeStyle="rgba(232,121,249,.9)";x.lineWidth=1.6;x.setLineDash([10,4]);
+      x.beginPath();x.moveTo(0,y);x.lineTo(plotW,y);x.stroke();x.setLineDash([]);x.lineWidth=1;
+      var _pt=L[0]+" "+lcFmt(L[1]);x.font="900 10px sans-serif";
+      var _px=Math.max(4,plotW-x.measureText(_pt).width-12);
+      x.fillStyle="rgba(11,14,17,.88)";x.fillRect(_px-3,y+L[2]-7,x.measureText(_pt).width+8,14);
+      x.fillStyle="#e879f9";x.fillText(_pt,_px+1,y+L[2]);x.font="700 10.5px sans-serif"})}
   }
   }catch(e){lcShowErr(e)}
   function line(vals,color,w){x.strokeStyle=color;x.lineWidth=w||2;x.beginPath();var started=false;
@@ -2848,6 +2949,7 @@ function lcDrawInner(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("
     _leg.push('<span style="color:#cbd5e1">BB '+_lv(bb.dn)+' – '+_lv(bb.up)+'</span>')}
   if($("lcIndRsi").checked){var _r=lcRsi(lc.candles);_leg.push('<span style="color:#f0b90b">RSI14 '+(_r[_lastI]==null?"—":_r[_lastI].toFixed(1))+'</span>')}
   if($("lcIndWmr").checked){var _w=lcWmr(lc.candles);_leg.push('<span style="color:#38bdf8">WMR200 '+_w[_lastI].toFixed(1)+'</span>')}
+  if($("lcIndStruct").checked&&lc.pd)_leg.push('<span style="color:#e879f9">PD VAH '+lcFmt(lc.pd.vah)+' · PD VAL '+lcFmt(lc.pd.val)+'</span>')
   var _lg=$("lcLegend");if(_lg){_lg.innerHTML=_leg.join("<br>");_lg.style.display=_leg.length?"block":"none"}
   if($("lcIndStruct").checked){
     var _usedY=[];lcStructure(lc.candles).events.slice(-6).forEach(function(e){if(e.i<vis.start||e.i>=vis.end)return;
@@ -2906,6 +3008,7 @@ function lcLoad(){var sym=feedSymbol(),gen=++lc.gen;
   lc.view=120;lc.offset=0;lc.mouse=null;lc.drag=null;$("lcTip").style.display="none";
   $("lcTitle").textContent="Live Chart — "+sym+" · "+lc.tf;
   $("lcStatus").textContent="Loading "+sym+" "+lc.tf+"…";
+  lcLoadPrevDay(sym);
   [lc.wsK,lc.wsA,lc.wsD].forEach(function(w){try{if(w)w.close()}catch(e){}});
   fetch("https://fapi.binance.com/fapi/v1/klines?symbol="+sym+"&interval="+lc.tf+"&limit=300",{cache:"no-store"})
    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
