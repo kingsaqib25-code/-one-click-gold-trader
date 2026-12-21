@@ -391,6 +391,9 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
 .lc-gap.sell{color:#f6465d;background:rgba(246,70,93,.12)}
 .lc-chartwrap{position:relative;flex:1 1 auto;min-height:260px;overflow:hidden;background:#0b0e11}
 :root[data-theme="light"] .lc-chartwrap{background:#fff}
+#chartModal .sheet{position:relative;resize:both;min-width:min(520px,96vw);min-height:420px}
+.lc-split{height:8px;cursor:row-resize;background:linear-gradient(transparent 3px,#f0b90b 3px,#f0b90b 5px,transparent 5px);flex:none;touch-action:none}
+.lc-err{position:absolute;left:10px;top:10px;z-index:5;background:#7f1d1d;color:#fff;padding:6px 9px;border-radius:8px;font:700 11px sans-serif;display:none;max-width:80%}
 #lcCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
 .lc-tip{position:absolute;z-index:5;pointer-events:none;display:none;background:rgba(13,17,23,.94);color:#e8edf3;border:1px solid #2d3847;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:700;line-height:1.45;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 .lc-ob{flex:0 1 238px;min-height:110px;border-top:1px solid var(--line);padding:6px 10px 8px;max-height:238px;overflow:auto}
@@ -798,8 +801,9 @@ img,canvas{max-width:100%}
       <button type="button" class="hbtn" data-close>✕</button>
     </div>
     <div class="lc-gap" id="lcGap">Order-book gap indication loading…</div>
-    <div class="lc-chartwrap" id="lcWrap"><canvas id="lcCanvas" aria-label="Live candlestick chart"></canvas><div class="lc-tip" id="lcTip"></div></div>
-    <div class="lc-ob">
+    <div class="lc-chartwrap" id="lcWrap"><canvas id="lcCanvas" aria-label="Live candlestick chart"></canvas><div class="lc-err" id="lcErr"></div><div class="lc-tip" id="lcTip"></div></div>
+    <div class="lc-split" id="lcSplit" title="Drag to adjust chart / order book height"></div>
+    <div class="lc-ob" id="lcOb">
       <div class="lc-obhead"><span>Live Order Book — depth20</span><span class="muted" id="lcSpread">Spread —</span><span class="muted">Orange outline = big wall · waiting orders can cancel / spoof</span></div>
       <div class="lc-obgrid">
         <div class="lc-obcol"><h4 style="color:#f6465d">ASKS — SELL waiting</h4><div id="lcAsks"></div></div>
@@ -2737,7 +2741,9 @@ function lcDrawSoon(){if(lcDrawPending)return;lcDrawPending=true;
   requestAnimationFrame(function(){lcDrawPending=false;lcDraw()})}
 function lcVisible(){var end=lc.candles.length-lc.offset;end=Math.max(10,Math.min(lc.candles.length,end));
   var start=Math.max(0,end-lc.view);return{start:start,end:end,rows:lc.candles.slice(start,end)}}
-function lcDraw(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("lcWrap");
+function lcShowErr(e){var el=$("lcErr");if(el){el.style.display="block";el.textContent="Chart draw error: "+(e&&e.message||e)}if(window.console)console.error(e)}
+function lcDraw(){try{lcDrawInner()}catch(e){lcShowErr(e)}}
+function lcDrawInner(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("lcWrap");
   var W=wrap.clientWidth,H=wrap.clientHeight;
   if(W<50||H<50){requestAnimationFrame(lcDraw);return}
   var dpr=Math.min(2,window.devicePixelRatio||1);
@@ -2748,7 +2754,7 @@ function lcDraw(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("lcWra
   var light=document.documentElement.dataset.theme==="light";
   var bg=light?"#ffffff":"#0b0e11",grid=light?"#e3e8ef":"#1c242f",txt=light?"#55667a":"#8b98a9";
   x.fillStyle=bg;x.fillRect(0,0,W,H);
-  var vis=lcVisible(),rows=vis.rows;if(!rows.length){x.fillStyle=txt;x.font="700 13px sans-serif";x.fillText("Loading candles…",16,24);return}
+  var _e=$("lcErr");if(_e)_e.style.display="none";var vis=lcVisible(),rows=vis.rows;if(!rows.length){x.fillStyle=txt;x.font="700 13px sans-serif";x.fillText("Loading candles…",16,24);return}
   var axisW=72,plotW=W-axisW,sub=($("lcIndRsi").checked||$("lcIndWmr").checked)?Math.round(H*0.18):0;
   var volH=Math.round(H*0.11),mainH=H-sub-volH-22;
   var hi=-1e18,lo=1e18,vmax=0;rows.forEach(function(c){hi=Math.max(hi,c.h);lo=Math.min(lo,c.l);vmax=Math.max(vmax,c.v)});
@@ -2762,6 +2768,13 @@ function lcDraw(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("lcWra
   rows.forEach(function(c,i){if(i%step)return;var d=new Date(c.t);
     x.fillStyle=txt;x.fillText(pad(d.getHours())+":"+pad(d.getMinutes()),Math.min(plotW-34,X(i)-14),H-sub-10)});
   var cw=Math.max(1,plotW/rows.length*0.68);
+  try{
+  rows.forEach(function(c,i){var cx=X(i),up=c.c>=c.o,col=up?"#16c784":"#f6465d";
+    x.strokeStyle=col;x.fillStyle=col;x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();
+    var y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-cw/2,y1,cw,Math.max(1,y2-y1));
+    x.globalAlpha=.45;var vh=vmax?c.v/vmax*volH:0;x.fillRect(cx-cw/2,mainH+volH-vh,cw,vh);x.globalAlpha=1});
+  }catch(e){lcShowErr(e)}
+  try{
   if($("lcIndStruct").checked){
     lcFVG(lc.candles).forEach(function(z){if(z.i<vis.start)return;var zx=X(z.i-vis.start);
       x.fillStyle=z.dir>0?"rgba(22,199,132,.13)":"rgba(246,70,93,.13)";
@@ -2779,10 +2792,7 @@ function lcDraw(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("lcWra
       x.fillStyle=s.price>last?"#f6465d":"#16c784";
       x.fillText((s.price>last?"R ":"S ")+lcFmt(s.price)+" ×"+s.n,6,y-8)});
   }
-  rows.forEach(function(c,i){var cx=X(i),up=c.c>=c.o,col=up?"#16c784":"#f6465d";
-    x.strokeStyle=col;x.fillStyle=col;x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();
-    var y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-cw/2,y1,cw,Math.max(1,y2-y1));
-    x.globalAlpha=.45;var vh=vmax?c.v/vmax*volH:0;x.fillRect(cx-cw/2,mainH+volH-vh,cw,vh);x.globalAlpha=1});
+  }catch(e){lcShowErr(e)}
   function line(vals,color){x.strokeStyle=color;x.lineWidth=1.4;x.beginPath();var started=false;
     vals.forEach(function(v,i){if(v===null||v===undefined||i<vis.start||i>=vis.end||v<lo||v>hi){started=false;return}
       var px=X(i-vis.start),py=Y(v);if(!started){x.moveTo(px,py);started=true}else x.lineTo(px,py)});
@@ -2890,6 +2900,14 @@ lcCv.addEventListener("touchmove",function(e){if(lc.drag&&e.touches.length===1){
   lc.offset=Math.max(0,Math.min(Math.max(0,lc.candles.length-20),lc.drag.off+Math.round(dx/per)));lcDraw()}},{passive:true});
 lcCv.addEventListener("touchend",function(){lc.drag=null});
 window.addEventListener("resize",function(){if(lc.open)lcDraw()});
+(function(){try{var sh=document.querySelector("#chartModal .sheet"),ob=$("lcOb"),sp=$("lcSplit");
+var saved=JSON.parse(localStorage.getItem("kingfp-chart-size")||"null");
+if(saved&&innerWidth>760){if(saved.w)sh.style.width=saved.w+"px";if(saved.h)sh.style.height=saved.h+"px";if(saved.ob){ob.style.flexBasis=saved.ob+"px";ob.style.maxHeight=saved.ob+"px"}}
+function save(){try{localStorage.setItem("kingfp-chart-size",JSON.stringify({w:sh.offsetWidth,h:sh.offsetHeight,ob:ob.offsetHeight}))}catch(e){}}
+if(window.ResizeObserver)new ResizeObserver(function(){if(lc.open){save();lcDrawSoon()}}).observe(sh);
+var dragY=null;sp.addEventListener("pointerdown",function(e){dragY={y:e.clientY,h:ob.offsetHeight};sp.setPointerCapture(e.pointerId)});
+sp.addEventListener("pointermove",function(e){if(!dragY)return;var nh=Math.max(90,Math.min(520,dragY.h-(e.clientY-dragY.y)));ob.style.flexBasis=nh+"px";ob.style.maxHeight=nh+"px";lcDrawSoon()});
+sp.addEventListener("pointerup",function(){dragY=null;save();lcDraw()});}catch(e){}})();
 
 window.addEventListener("resize",function(){renderBoard()});
 })();
