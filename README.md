@@ -1,5 +1,7 @@
 # 👑 One Click Gold Trader — Free MT5 Gold (XAUUSD) Expert Advisor by King Saqib
 
+**🌐 Live demo: [king-footprint-live.vercel.app](https://king-footprint-live.vercel.app)** — live footprint V2, adjustable window, order-book spoof bar, sound alerts. No install, opens in browser.
+
 A free, open-source MetaTrader 5 Expert Advisor for gold (XAUUSD), built around a simple idea: **catch the bounce, get in and out fast, and never trade without a stop loss.**
 
 It combines a one-click manual trading panel with an optional AUTO mode you can backtest yourself. No martingale, no grid, no averaging down.
@@ -72,10 +74,6 @@ Best settings found so far: **M15, WMR zone 30/70, strength ratio 1.5, SL $1, TP
 | `InpAutoStrengthRatio` | 1.5 | Strong side must be 1.5× the weak side |
 | `InpDailyLossLimit` | 5.0 | Stop trading for the day after this loss |
 | `InpEMA200SideFilter` | true | Buy only above EMA200, sell only below |
-
-## 🌐 Live demo
-
-**[king-footprint-live.vercel.app](https://king-footprint-live.vercel.app)** — live footprint V2, adjustable window, order-book spoof bar, sound alerts. No install, opens in browser.
 
 ## 👣 King Footprint — how to read it (do not make this mistake)
 
