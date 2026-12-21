@@ -45,7 +45,7 @@ body{margin:0;background:var(--bg);color:var(--text);overflow:hidden;
   font-variant-numeric:tabular-nums}
 button,input{font:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
-.app{height:100dvh;display:grid;grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) minmax(0,1fr) var(--stripH,148px);gap:6px;padding:6px;position:relative}
+.app{height:100dvh;display:grid;grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) minmax(0,1fr) var(--stripH,162px);gap:6px;padding:6px;position:relative}
 /* V2 futuristic order-book bar: green BUY waiting, orange SPOOF, red SELL waiting */
 .obwrap{display:grid;grid-template-rows:minmax(0,1fr);min-height:0;position:relative}
 .obbar{display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--line2);background:var(--panel2)}
@@ -247,7 +247,7 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
   line-height:1.1;min-height:48px;box-sizing:border-box;display:flex;align-items:center;
   justify-content:center;white-space:normal;overflow:visible;overflow-wrap:break-word;flex:none}
 .verdict-card h3{margin-bottom:2px}
-.verdict-card .subline{margin-top:2px;font-size:10.5px;line-height:1.25;flex:none}
+.verdict-card .subline{margin-top:2px;font-size:10px;line-height:1.3;flex:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;min-height:26px}
 .verdict-card .absorb{margin-top:2px;min-height:20px;padding:2px 6px}
 .verdict-card .pctcorner{padding-top:3px}
 .verdict-card .totals{font-size:14px;line-height:1.2}
@@ -2136,7 +2136,7 @@ setInterval(function(){var now=Date.now(),ms=obMinuteStart(now);
 
 /* ---------- resizable sections header->footer (desktop), layout saved ---------- */
 /* LAYOUT-LOGIC-START */
-var LAYOUT_DEF={headH:46,diagH:24,obH:20,stripH:148,cols:[1.25,1.1,1.1,1,1.15]};
+var LAYOUT_DEF={headH:46,diagH:24,obH:20,stripH:162,cols:[1.25,1.1,1.1,1,1.15]};
 var LAYOUT_LIMITS={headH:[34,90],diagH:[16,60],obH:[12,48],stripH:[90,340]};
 function layoutClamp(k,v){var L=LAYOUT_LIMITS[k];v=+v;if(!isFinite(v))v=LAYOUT_DEF[k];
   return Math.max(L[0],Math.min(L[1],v))}
