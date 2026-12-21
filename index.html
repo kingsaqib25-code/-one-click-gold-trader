@@ -659,7 +659,7 @@ img,canvas{max-width:100%}
   </div>
   <main>
     <div class="mainhead">
-      <div class="dirline" id="dirLine" title="Direction estimate from Binance futures (5m, updates every 60s): Top Trader Long 40% + Taker Buy 40% + Retail contrarian 20%. Liq numbers are an ESTIMATE: Open Interest split by retail/top long %, liquidation distance guessed from leverage buckets. Not CoinGlass real liquidation data. A liquidation magnet is not a guarantee — price needs a push. Confirm with footprint."><span>Direction:</span><b id="dirDir" class="wait">WAIT</b><b id="dirScore" class="wait">—</b><span>· Retail</span><b id="dirRetail">—</b><span>· Top</span><b id="dirTop">—</b><span>· Taker</span><b id="dirTaker">—</b><span>· Magnet</span><b id="dirMagnet" class="wait">— est</b><span>· Liq</span><b id="dirLiq" class="wait" title="Estimated liquidations if price moves: up = shorts forced to buy, down = longs forced to sell. Hover the Direction line for 1% / 3% / 5%.">— est</b></div>
+      <div class="dirline" id="dirLine" title="Direction estimate from Binance futures (5m, updates every 60s): Top Trader Long 40% + Taker Buy 40% + Retail contrarian 20%. Liq numbers are an ESTIMATE: Open Interest split by retail/top long %, liquidation distance guessed from leverage buckets. Not CoinGlass real liquidation data. A liquidation magnet is not a guarantee — price needs a push. Confirm with footprint."><span>Direction:</span><b id="dirDir" class="wait">WAIT</b><b id="dirScore" class="wait">—</b><span>· Retail</span><b id="dirRetail">—</b><span>· Top</span><b id="dirTop">—</b><span>· Taker</span><b id="dirTaker">—</b><span>· Magnet</span><b id="dirMagnet" class="wait">— est</b><span>· Liq</span><b id="dirLiq" class="wait" title="Estimated liquidations if price moves: up = shorts forced to buy, down = longs forced to sell. Hover the Direction line for 1% / 3% / 5%.">— est</b><span>· Gap</span><b id="dirGap" class="wait" title="Order-book gap prediction from live depth20 (updates every second): big bid wall + thin ask side = BUY gap, move possible up to next ask wall. Big ask wall + thin bid side = SELL gap. Waiting walls can cancel / spoof — estimate, confirm with footprint.">—</b></div>
       <span class="maxblock" id="maxBlockInfo" title="Largest single bid/ask block across the visible candles">Max block: —</span>
       <span class="unitseg" id="unitSeg" title="Qty = amount traded · $ Value = qty x price in dollars"><button type="button" data-mode="qty" aria-pressed="true">Qty</button><button type="button" data-mode="usd" aria-pressed="false">$ Value</button></span>
       <span class="right" id="feedText">Feed: Binance</span>
@@ -834,7 +834,7 @@ img,canvas{max-width:100%}
       <li><b>If data does not come:</b> the page opens on <b>XAUUSDT</b>. Test <b>BTC</b> — if BTC works, only the gold feed has a problem; if BTC also fails, the browser is blocking data. Open the file in <b>Chrome</b>, previews can block live data.</li>
       <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button opens the <b>RSI Heatmap</b>: multi-timeframe RSI(14) table (1m/5m/15m/1H/4H/12H/1D) like CoinGlass RSI Heatmap, filters for overbought/oversold (1m/5m: 80+ red / 20 or below green; 15m+: 75+ red / 25 or below green), multi-TF confluence (4+ timeframes near their zone, same side) and your starred watchlist; click a coin to load it. Data loads only when the window opens; <b>Live</b> refreshes every 60 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
       <li><b>Inflow/Outflow button:</b> estimated money flow like CoinGlass, but honest: it is <b>not</b> real exchange inflow. Netflow = aggressive buy $ − aggressive sell $ from Binance futures taker volume. Green bars = buyers pushing money in, red = sellers pushing out, yellow line = price. <b>Money Flow Score −100 to +100</b> mixes short timeframe (15m/1h) and long timeframe (4h/24h): both same side = INFLOW STRONG / OUTFLOW STRONG; short against long = bounce inside the bigger flow, be careful. Interval can be 1m to 4h (5m default) and the panel auto-refreshes every 10 seconds while open, so the last bar stays live. History table shows netflow for 1m to 7d, today vs yesterday. Hint only — confirm with footprint before entry.</li>
-      <li><b>Direction line (title bar):</b> one compact line — <b>Direction LONG / SHORT / WAIT + score</b>, <b>Retail Long %</b> (all accounts), <b>Top Trader Long %</b> (big traders, position size) and <b>Taker Buy %</b> (aggressive buyers, 5m, Binance futures, updates every 60 seconds). Score = Top Trader 40% + Taker Buy 40% + Retail contrarian 20% (when retail is too crowded long, that counts against long). <b>Liq Magnet UP/DOWN (est)</b> is only an estimate from crowded ratios: many longs = long liquidations sit below, magnet DOWN; many shorts = short liquidations sit above, magnet UP. CoinGlass lesson: <b>a liquidation magnet is not a guarantee</b> — price goes there only if real buying/selling pushes it. Whales vs retail often disagree: small accounts can be 70% long while whale money is mostly short. Direction line is a hint, footprint decides the entry. <b>Liq ↑3% / ↓3% (est)</b> guesses how much liquidation money sits within a 3% move: up = shorts forced to buy if price rises, down = longs forced to sell if price falls. Hover the line for 1% / 3% / 5%. It is built from Binance Open Interest split by retail/top long % with assumed leverage buckets — an estimate, <b>not CoinGlass real liquidation data</b>. Bigger side = stronger magnet that way, still not a guarantee.</li>
+      <li><b>Direction line (title bar):</b> one compact line — <b>Direction LONG / SHORT / WAIT + score</b>, <b>Retail Long %</b> (all accounts), <b>Top Trader Long %</b> (big traders, position size) and <b>Taker Buy %</b> (aggressive buyers, 5m, Binance futures, updates every 60 seconds). Score = Top Trader 40% + Taker Buy 40% + Retail contrarian 20% (when retail is too crowded long, that counts against long). <b>Liq Magnet UP/DOWN (est)</b> is only an estimate from crowded ratios: many longs = long liquidations sit below, magnet DOWN; many shorts = short liquidations sit above, magnet UP. CoinGlass lesson: <b>a liquidation magnet is not a guarantee</b> — price goes there only if real buying/selling pushes it. Whales vs retail often disagree: small accounts can be 70% long while whale money is mostly short. Direction line is a hint, footprint decides the entry. <b>Liq ↑3% / ↓3% (est)</b> guesses how much liquidation money sits within a 3% move: up = shorts forced to buy if price rises, down = longs forced to sell if price falls. Hover the line for 1% / 3% / 5%. It is built from Binance Open Interest split by retail/top long % with assumed leverage buckets — an estimate, <b>not CoinGlass real liquidation data</b>. Bigger side = stronger magnet that way, still not a guarantee. <b>Gap BUY +x% to price / SELL -x% to price / No gap</b> is the live order-book gap prediction on the main screen (depth20, every second): a big bid wall with a thin ask side means price can move up to the next ask wall before real sell orders block it, and the sell mirror below. Walls can cancel/spoof, so treat it as an early indication only — footprint confirmation still decides.</li>
       <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls; if a big bid wall sits with a thin ask side, the banner shows <b>BUY gap +x% move possible</b> to the next ask wall (sell mirror). Walls can cancel/spoof — confirm with footprint before entry.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
@@ -2168,7 +2168,17 @@ function obValues(){var bid=0,ask=0,i;
   for(i=0;i<Math.min(10,obBids.length);i++)bid+=obBids[i][0]*obBids[i][1];
   for(i=0;i<Math.min(10,obAsks.length);i++)ask+=obAsks[i][0]*obAsks[i][1];
   return{bid:bid,ask:ask}}
-function obRender(){var sm=obSmoothAvg(obSamples,Date.now(),5000),v=sm.n?sm:obValues(),bp=obBuyPct(v.bid,v.ask),sp=obCur?obSpoofPct(obCur.spoof,obCur.wallSeen):0;
+function dirGapRender(){var el=$("dirGap");if(!el)return;
+  if(!obBids.length||!obAsks.length||Date.now()-obLastData>=5000){
+    el.className="wait";el.textContent="—";return}
+  var mid=(obBids[0][0]+obAsks[0][0])/2,g=lcGapCalc(obBids,obAsks,mid);
+  if(g.side==="buy"){el.className="pos";
+    el.textContent="BUY +"+g.pct.toFixed(2)+"% to "+lcFmt(g.to)}
+  else if(g.side==="sell"){el.className="neg";
+    el.textContent="SELL -"+g.pct.toFixed(2)+"% to "+lcFmt(g.to)}
+  else{el.className="wait";el.textContent="No gap"}}
+function obRender(){dirGapRender();
+  var sm=obSmoothAvg(obSamples,Date.now(),5000),v=sm.n?sm:obValues(),bp=obBuyPct(v.bid,v.ask),sp=obCur?obSpoofPct(obCur.spoof,obCur.wallSeen):0;
   var total=100+sp,bw=Math.max(18,bp/total*100),sw=Math.max(18,(100-bp)/total*100),ow=Math.max(14,100-bw-sw);
   var sum=bw+sw+ow;bw=bw/sum*100;sw=sw/sum*100;ow=100-bw-sw;
   var b=$("obBuy"),o=$("obSpoof"),se=$("obSell");if(!b)return;
@@ -2623,26 +2633,30 @@ function dirLoad(force){
   if(dirLoading){if(force)dirPending=true;return}
   dirLoading=true;
   var gen=++dirGen;
+  /* Each feed optional: one failing endpoint must not blank the whole
+     line (e.g. taker ratio missing should not hide Liq estimate). */
+  function opt(p){return p.catch(function(){return null})}
   Promise.all([
-    dirFetch("globalLongShortAccountRatio",sym),
-    dirFetch("topLongShortPositionRatio",sym),
-    dirFetch("takerlongshortRatio",sym),
+    opt(dirFetch("globalLongShortAccountRatio",sym)),
+    opt(dirFetch("topLongShortPositionRatio",sym)),
+    opt(dirFetch("takerlongshortRatio",sym)),
     dirFetchOpt("https://fapi.binance.com/fapi/v1/openInterest?symbol="+sym),
     dirFetchOpt("https://fapi.binance.com/fapi/v1/premiumIndex?symbol="+sym)
   ]).then(function(res){
     dirLoading=false;
     if(gen!==dirGen||sym!==feedSymbol()){
       if(dirPending){dirPending=false;dirLoad(true)}return}
-    var retail=parseFloat(res[0].longAccount)*100;
-    var top=parseFloat(res[1].longAccount)*100;
-    var bv=parseFloat(res[2].buyVol),sv=parseFloat(res[2].sellVol);
+    var retail=res[0]?parseFloat(res[0].longAccount)*100:NaN;
+    var top=res[1]?parseFloat(res[1].longAccount)*100:NaN;
+    var bv=res[2]?parseFloat(res[2].buyVol):NaN,sv=res[2]?parseFloat(res[2].sellVol):NaN;
     var taker=(bv+sv)>0?bv/(bv+sv)*100:NaN;
-    if(!isFinite(retail)||!isFinite(top)||!isFinite(taker))throw new Error("bad ratio data");
+    if(!isFinite(retail)&&!isFinite(top)&&!isFinite(taker))throw new Error("no ratio data");
     var oiBase=res[3]?parseFloat(res[3].openInterest):NaN;
     var mark=res[4]?parseFloat(res[4].markPrice):NaN;
     var oiUsd=(oiBase>0&&mark>0)?oiBase*mark:NaN;
     var c={at:Date.now(),retail:retail,top:top,taker:taker,
-      score:dirScoreCalc(retail,top,taker),magnet:dirMagnetCalc(retail,top),
+      score:(isFinite(retail)&&isFinite(top)&&isFinite(taker))?dirScoreCalc(retail,top,taker):null,
+      magnet:(isFinite(retail)&&isFinite(top))?dirMagnetCalc(retail,top):null,
       liq:dirLiqCalc(oiUsd,retail,top)};
     dirCache[sym]=c;dirPaint(c);
     if(dirPending){dirPending=false;dirLoad(true)}
