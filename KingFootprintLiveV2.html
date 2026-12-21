@@ -550,7 +550,7 @@ img,canvas{max-width:100%}
       <div class="clock" title="Pakistan PKT"><div class="lab">PAKISTAN PKT</div><div class="t" id="pktClock">--:--:--</div></div>
       <div class="clock" title="UTC"><div class="lab">UTC</div><div class="t" id="utcClock">--:--:--</div></div>
     </div>
-    <span class="pwabar"><button type="button" class="hbtn" id="installBtn" hidden title="Install as app on home screen">⬇ Install App</button><button type="button" class="hbtn" id="floatBtn" title="Open floating / picture-in-picture window">⧉ Floating</button><button type="button" class="hbtn" id="wakeBtn" aria-pressed="false" title="Keep screen awake while watching">☀ Wake Lock</button></span>
+    <span class="pwabar"><button type="button" class="hbtn" id="installBtn" hidden title="Install as app on home screen">⬇ Install App</button><button type="button" class="hbtn" id="floatBtn" title="Open floating / picture-in-picture window">⧉ Floating</button></span>
     <button type="button" class="hbtn" id="layoutResetBtn" title="Reset panel sizes to default">⟲ Layout</button>
     <button type="button" class="hbtn" id="guideBtn">Guide</button>
     <button type="button" class="hbtn" id="soundBtn" aria-pressed="false" title="BUY/SELL voice + vibration at 85% confirmation, CLOSE TRADE when signal weakens">🔇 Sound OFF</button>
@@ -686,7 +686,7 @@ img,canvas{max-width:100%}
       <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button opens the <b>RSI Heatmap</b>: multi-timeframe RSI(14) table (1m/5m/15m/1H/4H/12H/1D) like CoinGlass RSI Heatmap, filters for overbought/oversold (1m/5m: 80+ red / 20 or below green; 15m+: 75+ red / 25 or below green), multi-TF confluence (4+ timeframes near their zone, same side) and your starred watchlist; click a coin to load it. Data loads only when the window opens; <b>Live</b> refreshes every 60 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
-      <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — use <b>Wake Lock</b> to keep the screen awake, Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
+      <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
       <li><b>Order-book bar (V2):</b> green = waiting BUY orders value, red = waiting SELL orders value, orange = spoofing rate this minute (big walls that vanished without trades). Chips below show every minute: Buy% / Sell% / Spoof% and which side is bigger. Waiting orders can cancel — estimate only, confirm with footprint.</li>
       <li>Do not place a limit order at an order block in advance. Let price come into the zone, buy only if big buy numbers appear in the footprint, otherwise skip.</li>
     </ul>
@@ -2176,7 +2176,7 @@ $("soundBtn").addEventListener("click",function(){
     setTimeout(function(){speakWord("Sound on")},260);
   }else{try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}});
 
-/* ---------- PWA install, floating window, wake lock ---------- */
+/* ---------- PWA install, floating window ---------- */
 var deferredInstall=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;var b=$("installBtn");if(b)b.hidden=false});
 window.addEventListener("appinstalled",function(){deferredInstall=null;var b=$("installBtn");if(b)b.hidden=true});
@@ -2199,15 +2199,6 @@ window.addEventListener("appinstalled",function(){deferredInstall=null;var b=$("
     }else window.open(location.href,"kingfp","width=420,height=760");
   }catch(e){try{window.open(location.href,"_blank")}catch(_){}}
 });})();
-(function(){var b=$("wakeBtn"),lock=null,want=false;if(!b)return;
-  if(!("wakeLock" in navigator)){b.textContent="☀ Wake n/a";b.disabled=true;return}
-  function setUI(){b.textContent=want?"☀ Wake ON":"☀ Wake Lock";b.setAttribute("aria-pressed",want?"true":"false")}
-  function acquire(){if(!want||document.visibilityState!=="visible")return;
-    navigator.wakeLock.request("screen").then(function(l){lock=l;l.addEventListener("release",function(){lock=null})}).catch(function(){want=false;setUI()})}
-  b.addEventListener("click",function(){want=!want;setUI();
-    if(want)acquire();else if(lock){lock.release().catch(function(){});lock=null}});
-  document.addEventListener("visibilitychange",function(){if(want&&!lock)acquire()});
-})();
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
   navigator.serviceWorker.register("sw.js").catch(function(){})}}catch(e){}
 window.addEventListener("resize",function(){renderBoard()});
