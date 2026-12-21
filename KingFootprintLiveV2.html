@@ -378,7 +378,7 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
 #chartModal{padding:10px}
 #chartModal .sheet{width:min(1440px,97vw);max-width:1440px;height:min(930px,94dvh);max-height:94dvh;padding:0;overflow:hidden;display:flex;flex-direction:column;background:#0b0e11;color:#e8edf3;border-color:#232c38}
 :root[data-theme="light"] #chartModal .sheet{background:var(--panel);color:var(--text)}
-.lc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;border-bottom:1px solid var(--line)}
+.lc-top{flex:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;border-bottom:1px solid var(--line)}
 .lc-top h2{font-size:15px;margin:0;white-space:nowrap}.lc-top .sp{flex:1}
 .lc-tfs{display:flex;gap:2px}.lc-tfs button,.lc-ind label{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:900;cursor:pointer}
 .lc-tfs button[aria-pressed="true"]{background:var(--amber);color:#111;border-color:var(--amber)}
@@ -386,14 +386,14 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
 .lc-ind label{display:inline-flex;gap:4px;align-items:center;font-weight:800}
 .lc-ind input{accent-color:var(--amber);margin:0}
 .lc-status{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
-.lc-gap{padding:6px 10px;font-size:12.5px;font-weight:900;border-bottom:1px solid var(--line);background:var(--panel2);white-space:normal}
+.lc-gap{flex:none;padding:6px 10px;font-size:12.5px;font-weight:900;border-bottom:1px solid var(--line);background:var(--panel2);white-space:normal}
 .lc-gap.buy{color:#16c784;background:rgba(22,199,132,.12)}
 .lc-gap.sell{color:#f6465d;background:rgba(246,70,93,.12)}
-.lc-chartwrap{position:relative;flex:1;min-height:300px;background:#0b0e11}
+.lc-chartwrap{position:relative;flex:1 1 auto;min-height:260px;overflow:hidden;background:#0b0e11}
 :root[data-theme="light"] .lc-chartwrap{background:#fff}
 #lcCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
 .lc-tip{position:absolute;z-index:5;pointer-events:none;display:none;background:rgba(13,17,23,.94);color:#e8edf3;border:1px solid #2d3847;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:700;line-height:1.45;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.4)}
-.lc-ob{border-top:1px solid var(--line);padding:6px 10px 8px;max-height:238px;overflow:auto}
+.lc-ob{flex:0 1 238px;min-height:110px;border-top:1px solid var(--line);padding:6px 10px 8px;max-height:238px;overflow:auto}
 .lc-obhead{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;font-weight:900;margin-bottom:5px}
 .lc-obhead .muted{color:var(--muted);font-weight:700}
 .lc-obgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -403,8 +403,8 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
 .lc-row span{position:relative;z-index:1}.lc-row span:nth-child(3),.lc-row span:nth-child(4){text-align:right}
 .lc-ask{color:#f6465d}.lc-ask i{background:#f6465d}.lc-bid{color:#16c784}.lc-bid i{background:#16c784}
 .lc-row.wall{outline:1.5px solid #f97316;outline-offset:-1.5px}
-.lc-note{padding:5px 10px;color:var(--muted);font-size:11px;font-weight:700;border-top:1px solid var(--line)}
-@media(max-width:760px){#chartModal{padding:0}#chartModal .sheet{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.lc-chartwrap{min-height:340px}.lc-obgrid{grid-template-columns:1fr}.lc-ob{max-height:300px}.lc-top{gap:4px}.lc-ind label{padding:3px 6px}}
+.lc-note{flex:none;padding:5px 10px;color:var(--muted);font-size:11px;font-weight:700;border-top:1px solid var(--line)}
+@media(max-width:760px){#chartModal{padding:0}#chartModal .sheet{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.lc-chartwrap{min-height:300px}.lc-obgrid{grid-template-columns:1fr}.lc-ob{flex-basis:260px;max-height:260px}.lc-top{gap:4px}.lc-ind label{padding:3px 6px}}
 
 @media (max-width:1500px){
   header{gap:3px;padding:4px 6px}
@@ -2732,11 +2732,18 @@ function lcBb(cs){var mid=[],up=[],dn=[];cs.forEach(function(c,i){if(i<19){mid.p
   var s=0,j;for(j=i-19;j<=i;j++)s+=cs[j].c;var m=s/20,va=0;
   for(j=i-19;j<=i;j++)va+=(cs[j].c-m)*(cs[j].c-m);var sd=Math.sqrt(va/20);
   mid.push(m);up.push(m+2*sd);dn.push(m-2*sd)});return{mid:mid,up:up,dn:dn}}
+var lcDrawPending=false;
+function lcDrawSoon(){if(lcDrawPending)return;lcDrawPending=true;
+  requestAnimationFrame(function(){lcDrawPending=false;lcDraw()})}
 function lcVisible(){var end=lc.candles.length-lc.offset;end=Math.max(10,Math.min(lc.candles.length,end));
   var start=Math.max(0,end-lc.view);return{start:start,end:end,rows:lc.candles.slice(start,end)}}
 function lcDraw(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("lcWrap");
-  var W=wrap.clientWidth,H=wrap.clientHeight;if(W<50||H<50)return;
-  var dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;
+  var W=wrap.clientWidth,H=wrap.clientHeight;
+  if(W<50||H<50){requestAnimationFrame(lcDraw);return}
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var bw=Math.round(W*dpr),bh=Math.round(H*dpr);
+  if(cv.width!==bw)cv.width=bw;if(cv.height!==bh)cv.height=bh;
+  cv.style.width=W+"px";cv.style.height=H+"px";
   var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
   var light=document.documentElement.dataset.theme==="light";
   var bg=light?"#ffffff":"#0b0e11",grid=light?"#e3e8ef":"#1c242f",txt=light?"#55667a":"#8b98a9";
@@ -2745,7 +2752,7 @@ function lcDraw(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("lcWra
   var axisW=72,plotW=W-axisW,sub=($("lcIndRsi").checked||$("lcIndWmr").checked)?Math.round(H*0.18):0;
   var volH=Math.round(H*0.11),mainH=H-sub-volH-22;
   var hi=-1e18,lo=1e18,vmax=0;rows.forEach(function(c){hi=Math.max(hi,c.h);lo=Math.min(lo,c.l);vmax=Math.max(vmax,c.v)});
-  var pad=(hi-lo)*0.08||hi*0.001;hi+=pad;lo-=pad;
+  var padAmt=(hi-lo)*0.08||hi*0.001;hi+=padAmt;lo-=padAmt;
   function X(i){return (i+0.5)/rows.length*plotW}
   function Y(p){return 8+(hi-p)/(hi-lo)*(mainH-16)}
   x.font="700 10.5px sans-serif";x.textBaseline="middle";
@@ -2777,7 +2784,7 @@ function lcDraw(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("lcWra
     var y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-cw/2,y1,cw,Math.max(1,y2-y1));
     x.globalAlpha=.45;var vh=vmax?c.v/vmax*volH:0;x.fillRect(cx-cw/2,mainH+volH-vh,cw,vh);x.globalAlpha=1});
   function line(vals,color){x.strokeStyle=color;x.lineWidth=1.4;x.beginPath();var started=false;
-    vals.forEach(function(v,i){if(v===null||v===undefined||i<vis.start||i>=vis.end)return;
+    vals.forEach(function(v,i){if(v===null||v===undefined||i<vis.start||i>=vis.end||v<lo||v>hi){started=false;return}
       var px=X(i-vis.start),py=Y(v);if(!started){x.moveTo(px,py);started=true}else x.lineTo(px,py)});
     x.stroke();x.lineWidth=1}
   if($("lcIndEma").checked){line(lcEma(lc.candles,21),"#f97316");line(lcEma(lc.candles,50),"#38bdf8");line(lcEma(lc.candles,200),"#f6465d")}
@@ -2832,6 +2839,7 @@ function lcStop(){lc.open=false;lc.gen++;
   [lc.wsK,lc.wsA,lc.wsD].forEach(function(w){try{if(w)w.close()}catch(e){}});
   lc.wsK=lc.wsA=lc.wsD=null}
 function lcLoad(){var sym=feedSymbol(),gen=++lc.gen;
+  lc.view=120;lc.offset=0;lc.mouse=null;lc.drag=null;$("lcTip").style.display="none";
   $("lcTitle").textContent="Live Chart — "+sym+" · "+lc.tf;
   $("lcStatus").textContent="Loading "+sym+" "+lc.tf+"…";
   [lc.wsK,lc.wsA,lc.wsD].forEach(function(w){try{if(w)w.close()}catch(e){}});
@@ -2850,7 +2858,7 @@ function lcLoad(){var sym=feedSymbol(),gen=++lc.gen;
       lc.lastPrice=c.c;$("lcStatus").textContent="● LIVE "+sym+" "+lc.tf+" · "+lcFmt(c.c);lcDraw()}catch(e){}}}catch(e){}
   try{lc.wsA=new WebSocket("wss://fstream.binance.com/market/ws/"+s+"@aggTrade");
     lc.wsA.onmessage=function(ev){if(gen!==lc.gen||!lc.open||!lc.candles.length)return;try{var d=JSON.parse(ev.data),p=parseFloat(d.p);
-      if(!isFinite(p))return;var c=lc.candles[lc.candles.length-1];c.c=p;c.h=Math.max(c.h,p);c.l=Math.min(c.l,p);lcDraw()}catch(e){}}}catch(e){}
+      if(!isFinite(p))return;var c=lc.candles[lc.candles.length-1];c.c=p;c.h=Math.max(c.h,p);c.l=Math.min(c.l,p);lcDrawSoon()}catch(e){}}}catch(e){}
   try{lc.wsD=new WebSocket("wss://fstream.binance.com/public/ws/"+s+"@depth20@100ms");
     lc.wsD.onmessage=function(ev){if(gen!==lc.gen||!lc.open)return;try{var d=JSON.parse(ev.data);
       var bids=(d.b||[]).map(function(r){return[+r[0],+r[1]]}).filter(function(r){return r[1]>0});
