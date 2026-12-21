@@ -97,6 +97,9 @@ button,input{font:inherit}button{cursor:pointer}
 .golddual .ba{display:none}
 .golddual .farq{font-size:11px;border:0;background:none;padding:0}
 .golddual .farq small{display:none}
+.flowstrip{display:flex;align-items:center;gap:5px;flex:none;white-space:nowrap;font-size:11px;font-weight:800;color:var(--muted);border-left:2px solid var(--line2);padding-left:8px}
+.flowstrip b{font-size:11.5px;font-weight:900}
+.flowstrip .pos{color:#16c784}.flowstrip .neg{color:#f6465d}.flowstrip .zero{color:var(--muted)}
 .pxstrip .chg{font-size:14px;display:flex;align-items:baseline;gap:6px}
 .pxstrip .chg small{display:inline;font-size:9.5px}
 #pxSpark{height:20px;width:110px}
@@ -440,6 +443,10 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   .obbar .obsp{min-width:70px}
   .obbar .obs{min-width:92px;padding-right:7px}
   .diagbar .grow{display:none}
+  .pxstrip{flex-wrap:wrap;row-gap:2px}
+  .golddual{flex-wrap:wrap;row-gap:2px}
+  .golddual>.flowstrip{order:5;flex:1 1 100%;flex-direction:row;align-items:center;border-left:0;padding-left:0;font-size:10px;gap:4px;white-space:normal}
+  .flowstrip b{font-size:10.5px}
   #retryBtn{position:absolute;right:6px;top:5px;padding:2px 7px;font-size:11px;z-index:2}
   .pxstrip{display:block;margin-left:0;border-left:0;padding-left:0;width:100%;min-width:0}
   .golddual{display:flex;align-items:center;gap:6px;border-left:0;padding-left:0;min-width:0;overflow:hidden}
@@ -591,6 +598,7 @@ img,canvas{max-width:100%}
         <div><div class="lab" id="spotLab">XAU SPOT</div><div class="gp" id="spotPrice">—</div></div>
         <div><div class="lab" id="futLab">XAU FUTURES</div><div class="gp" id="futPrice">—</div></div>
         <div class="farq"><span id="pxFarq">diff —</span></div>
+        <div class="flowstrip" id="flowStrip" title="Inflow/Outflow estimate (Binance futures aggressive buy $ - sell $): Short = last 1 hour (15m/1h), Long = last 24 hours (4h/24h). Green + = inflow, red - = outflow. Updates every 30 seconds."><span>Short (15m/1h)</span><b id="flowShort" class="zero">—</b><span>· Long (4h/24h)</span><b id="flowLong" class="zero">—</b></div>
       </div>
       <div class="chg"><span id="pxChg">—</span><small>last 60 seconds</small></div>
       <canvas id="pxSpark" width="110" height="28" aria-label="Price movement sparkline"></canvas>
@@ -1830,7 +1838,7 @@ function loadSymbol(sym){closeCoinsMenu();if(sym===symbol){syncSymbolUI(sym);ret
   resetCandles();setFeedLabel();updateUnitNotes();
   if(feedSymbol()!==prevFeed)restartConnection();
   else{seedBullsBears();renderPriceStrip(true);updateDelayUI();updateDiag()}
-  spotConnect();futConnect();obReset();obConnect()}
+  spotConnect();futConnect();obReset();obConnect();flowStripLoad(true)}
 wireSeg("symbolSeg","data-sym",loadSymbol);
 $("coinsBtn").addEventListener("click",function(e){e.stopPropagation();
   var w=$("coinsMenuWrap"),open=w.classList.toggle("open");
@@ -2389,6 +2397,47 @@ $("flowCoin").addEventListener("change",loadFlow);
 $("flowInt").addEventListener("change",loadFlow);
 $("flowShowNet").addEventListener("change",loadFlow);
 window.addEventListener("resize",function(){if($("flowModal").classList.contains("show"))loadFlow()});
+/* Top-strip Short/Long inflow-outflow (current symbol, every 30s) */
+var flowStripCache={},flowStripGen=0,flowStripLoading=false,flowStripPending=false;
+function flowStripFmt(v){if(v==null||!isFinite(v))return"—";
+  return (v>0?"+":v<0?"−":"")+flowFmt(Math.abs(v))}
+function flowStripPaint(shortNet,longNet){
+  var a=$("flowShort"),b=$("flowLong");if(!a||!b)return;
+  a.textContent=flowStripFmt(shortNet);
+  a.className=shortNet>0?"pos":shortNet<0?"neg":"zero";
+  b.textContent=flowStripFmt(longNet);
+  b.className=longNet>0?"pos":longNet<0?"neg":"zero"}
+function flowStripLoad(force){
+  var sym=feedSymbol(),now=Date.now(),hit=flowStripCache[sym];
+  if(hit&&now-hit.at<25000){flowStripPaint(hit.shortNet,hit.longNet);if(!force)return}
+  if(flowStripLoading){flowStripPending=true;return}
+  flowStripLoading=true;
+  var gen=++flowStripGen;
+  Promise.all([
+    flowKlines(sym,"15m",8),
+    flowKlines(sym,"1h",25),
+    flowKlines(sym,"4h",7)
+  ]).then(function(res){
+    flowStripLoading=false;
+    if(gen!==flowStripGen||sym!==feedSymbol()){
+      if(flowStripPending){flowStripPending=false;flowStripLoad(true)}return}
+    var t=Date.now();
+    /* Short (15m/1h) = last 1h from 15m candles; Long (4h/24h) = last 24h from 1h candles (4h fetched as guard/cross-check) */
+    var shortNet=flowSum(res[0],t-3600000,t+1).net;
+    var longNet=flowSum(res[1],t-86400000,t+1).net;
+    if(!res[2]||!res[2].length)throw new Error("no 4h data");
+    flowStripCache[sym]={at:t,shortNet:shortNet,longNet:longNet};
+    flowStripPaint(shortNet,longNet);
+    if(flowStripPending){flowStripPending=false;flowStripLoad(true)}
+  }).catch(function(){
+    flowStripLoading=false;
+    if(gen===flowStripGen&&sym===feedSymbol()&&!flowStripCache[sym])flowStripPaint(null,null);
+    if(flowStripPending){flowStripPending=false;flowStripLoad(true)}
+  });
+}
+flowStripLoad(true);
+setInterval(function(){flowStripLoad(false)},30000);
+
 
 window.addEventListener("resize",function(){renderBoard()});
 })();
