@@ -10,6 +10,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="King Footprint" />
 <link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+<!-- old inline icon kept below as fallback -->
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230b0e11'/%3E%3Ctext x='96' y='138' font-family='Arial' font-size='120' font-weight='900' fill='%23f97316' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E" />
 <script>try{if(location.protocol==="file:"){var mf={name:"King Footprint",short_name:"King Footprint",display:"standalone",start_url:".",background_color:"#0b0e11",theme_color:"#0b0e11",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230b0e11'/%3E%3Ctext x='96' y='138' font-family='Arial' font-size='120' font-weight='900' fill='%23f97316' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml"}]};var ml=document.querySelector('link[rel="manifest"]');if(ml)ml.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/json"}));}}catch(e){}</script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("kingfp-theme")==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -445,6 +449,22 @@ tr.cursec td{background:var(--amber-dim)}tr.zero td{color:var(--dim)}
   .vp-card .vprow .vl,.vp-card .vprow .vt{font-size:9px}
   .vp-card .vpoc{font-size:7.5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* PWA / mobile safe-area */
+html,body{max-width:100%;overflow-x:hidden}
+img,canvas{max-width:100%}
+#installBtn[hidden]{display:none!important}
+@media (max-width:900px){
+  .app{padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
+  header{grid-template-areas:"logo status clocks guide sound theme" "coins coins coins coins bucket bucket" "tf tf coinsbtn scan scan scan" "pwa pwa pwa pwa pwa pwa"}
+  .pwabar{grid-area:pwa;display:flex;gap:6px;min-width:0}
+  .pwabar .hbtn{flex:1;min-height:40px;min-width:0;padding:6px 4px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .seg button,header .hbtn,#soundBtn,#themeBtn,#guideBtn{min-height:40px}
+  #soundBtn,#themeBtn,#guideBtn{height:40px}
+  .bucket input,.autopill{min-height:40px;height:40px}
+  .obwrap{top:env(safe-area-inset-top)}
+}
+@media (min-width:901px){.pwabar{display:contents}}
 </style>
 </head>
 <body>
@@ -481,6 +501,7 @@ tr.cursec td{background:var(--amber-dim)}tr.zero td{color:var(--dim)}
       <div class="clock" title="Pakistan PKT"><div class="lab">PAKISTAN PKT</div><div class="t" id="pktClock">--:--:--</div></div>
       <div class="clock" title="UTC"><div class="lab">UTC</div><div class="t" id="utcClock">--:--:--</div></div>
     </div>
+    <span class="pwabar"><button type="button" class="hbtn" id="installBtn" hidden title="Install as app on home screen">⬇ Install App</button><button type="button" class="hbtn" id="floatBtn" title="Open floating / picture-in-picture window">⧉ Floating</button><button type="button" class="hbtn" id="wakeBtn" aria-pressed="false" title="Keep screen awake while watching">☀ Wake Lock</button></span>
     <button type="button" class="hbtn" id="layoutResetBtn" title="Reset panel sizes to default">⟲ Layout</button>
     <button type="button" class="hbtn" id="guideBtn">Guide</button>
     <button type="button" class="hbtn" id="soundBtn" aria-pressed="false" title="BUY/SELL voice + vibration at 85% confirmation, CLOSE TRADE when signal weakens">🔇 Sound OFF</button>
@@ -589,7 +610,8 @@ tr.cursec td{background:var(--amber-dim)}tr.zero td{color:var(--dim)}
       <li><b>If data does not come:</b> the page opens on <b>XAUUSDT</b>. Test <b>BTC</b> — if BTC works, only the gold feed has a problem; if BTC also fails, the browser is blocking data. Open the file in <b>Chrome</b>, previews can block live data.</li>
       <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button in the top bar shows the biggest 24h fallers/risers; click a coin to load it. <b>Live refresh</b> in that window updates the list every 10 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
-      <li><b>Phone app (PWA):</b> open the page on a live https link, then Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. Install does not work from a local file; an https link is required.</li>
+      <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
+      <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — use <b>Wake Lock</b> to keep the screen awake, Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
       <li><b>Order-book bar (V2):</b> green = waiting BUY orders value, red = waiting SELL orders value, orange = spoofing rate this minute (big walls that vanished without trades). Chips below show every minute: Buy% / Sell% / Spoof% and which side is bigger. Waiting orders can cancel — estimate only, confirm with footprint.</li>
       <li>Do not place a limit order at an order block in advance. Let price come into the zone, buy only if big buy numbers appear in the footprint, otherwise skip.</li>
     </ul>
@@ -1980,6 +2002,39 @@ $("soundBtn").addEventListener("click",function(){
     beepSeq([880]);try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}
     setTimeout(function(){speakWord("Sound on")},260);
   }else{try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}});
+
+/* ---------- PWA install, floating window, wake lock ---------- */
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;var b=$("installBtn");if(b)b.hidden=false});
+window.addEventListener("appinstalled",function(){deferredInstall=null;var b=$("installBtn");if(b)b.hidden=true});
+(function(){var b=$("installBtn");if(!b)return;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone;
+  if(ios)b.hidden=false;
+  b.addEventListener("click",function(){
+    if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;b.hidden=true}).catch(function(){})}
+    else{var g=$("guideModal");if(g)g.classList.add("show")}
+  });})();
+(function(){var b=$("floatBtn");if(!b)return;b.addEventListener("click",function(){
+  try{
+    if(window.documentPictureInPicture&&documentPictureInPicture.requestWindow){
+      documentPictureInPicture.requestWindow({width:420,height:760}).then(function(w){
+        w.document.title="King Footprint";
+        var f=w.document.createElement("iframe");f.src=location.href;
+        f.style.cssText="border:0;width:100%;height:100%";
+        w.document.body.style.margin="0";w.document.body.appendChild(f);
+      }).catch(function(){window.open(location.href,"kingfp","width=420,height=760")});
+    }else window.open(location.href,"kingfp","width=420,height=760");
+  }catch(e){try{window.open(location.href,"_blank")}catch(_){}}
+});})();
+(function(){var b=$("wakeBtn"),lock=null,want=false;if(!b)return;
+  if(!("wakeLock" in navigator)){b.textContent="☀ Wake n/a";b.disabled=true;return}
+  function setUI(){b.textContent=want?"☀ Wake ON":"☀ Wake Lock";b.setAttribute("aria-pressed",want?"true":"false")}
+  function acquire(){if(!want||document.visibilityState!=="visible")return;
+    navigator.wakeLock.request("screen").then(function(l){lock=l;l.addEventListener("release",function(){lock=null})}).catch(function(){want=false;setUI()})}
+  b.addEventListener("click",function(){want=!want;setUI();
+    if(want)acquire();else if(lock){lock.release().catch(function(){});lock=null}});
+  document.addEventListener("visibilitychange",function(){if(want&&!lock)acquire()});
+})();
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
   navigator.serviceWorker.register("sw.js").catch(function(){})}}catch(e){}
 window.addEventListener("resize",function(){renderBoard()});
