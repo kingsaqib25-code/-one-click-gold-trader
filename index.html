@@ -823,7 +823,7 @@ img,canvas{max-width:100%}
         <div class="lc-obcol"><h4 style="color:#16c784">BIDS — BUY waiting</h4><div id="lcBids"></div></div>
       </div>
     </div>
-    <div class="lc-note">Mouse wheel / + − / pinch = zoom · drag chart = pan · drag window edges/corners = resize · amber bar = chart/order-book height. Mouse wheel = zoom · drag = pan · crosshair shows OHLC. BOS = structure break same trend, CHoCH = first break against trend. S/R, FVG and Order Blocks are auto-drawn estimates — next move is a possibility, not a guarantee. Confirm with footprint + stop loss.</div>
+    <div class="lc-note">Mouse wheel / + − / pinch = zoom · drag chart = pan · drag window edges/corners = resize · amber bar = chart/order-book height. Mouse wheel = zoom · drag = pan · crosshair shows OHLC. BOS = body-close break same trend (wick only = sweep, not BOS), CHoCH = body close through the protected swing against trend. FVG = 3-candle gap with strong middle candle, fresh/unfilled only. OB = last opposite candle before displacement that breaks structure or leaves FVG, fresh only. Liquidity sweep, inducement and higher-timeframe trend are NOT auto-checked — check them yourself. S/R, FVG and Order Blocks are auto-drawn estimates — next move is a possibility, not a guarantee. Confirm with footprint + stop loss.</div>
     <div class="lc-rz" data-rz="n"></div><div class="lc-rz" data-rz="s"></div><div class="lc-rz" data-rz="e"></div><div class="lc-rz" data-rz="w"></div><div class="lc-rz" data-rz="ne"></div><div class="lc-rz" data-rz="nw"></div><div class="lc-rz" data-rz="se"></div><div class="lc-rz" data-rz="sw"></div>
   </div>
 </div>
@@ -2697,11 +2697,15 @@ function lcSwings(cs){var out=[];for(var i=2;i<cs.length-2;i++){
   if(cs[i].h>cs[i-1].h&&cs[i].h>cs[i-2].h&&cs[i].h>=cs[i+1].h&&cs[i].h>=cs[i+2].h)out.push({i:i,type:"high",price:cs[i].h});
   if(cs[i].l<cs[i-1].l&&cs[i].l<cs[i-2].l&&cs[i].l<=cs[i+1].l&&cs[i].l<=cs[i+2].l)out.push({i:i,type:"low",price:cs[i].l});}
   return out}
-function lcStructure(cs){var sw=lcSwings(cs),events=[],trend=0,lastH=null,lastL=null,si=0;
+function lcStructure(cs){var sw=lcSwings(cs),events=[],trend=0,lastH=null,lastL=null,protH=null,protL=null,si=0;
+  /* Sheet rule: sirf body close break count, wick = sweep. CHoCH sirf protected level
+     (wo swing jis ne aakhri BOS banaya) tootne par; beech ke chhote swings shor hain. */
   for(var i=0;i<cs.length;i++){
     while(si<sw.length&&sw[si].i+2<=i){if(sw[si].type==="high")lastH=sw[si];else lastL=sw[si];si++}
-    if(lastH&&cs[i].c>lastH.price){events.push({i:i,price:lastH.price,dir:1,label:trend===-1?"CHoCH":"BOS"});trend=1;lastH=null}
-    else if(lastL&&cs[i].c<lastL.price){events.push({i:i,price:lastL.price,dir:-1,label:trend===1?"CHoCH":"BOS"});trend=-1;lastL=null}}
+    if(trend>=0&&lastH&&cs[i].c>lastH.price){events.push({i:i,price:lastH.price,dir:1,label:"BOS"});trend=1;protL=lastL;lastH=null}
+    else if(trend<=0&&lastL&&cs[i].c<lastL.price){events.push({i:i,price:lastL.price,dir:-1,label:"BOS"});trend=-1;protH=lastH;lastL=null}
+    else if(trend===1&&protL&&cs[i].c<protL.price){events.push({i:i,price:protL.price,dir:-1,label:"CHoCH"});trend=-1;protH=lastH;protL=null;lastL=null}
+    else if(trend===-1&&protH&&cs[i].c>protH.price){events.push({i:i,price:protH.price,dir:1,label:"CHoCH"});trend=1;protL=lastL;protH=null;lastH=null}}
   return{swings:sw,events:events,trend:trend}}
 function lcSR(cs,price){var sw=lcSwings(cs),tol=Math.max(price*0.0015,1e-9),clusters=[];
   sw.forEach(function(s){var hit=null;for(var j=0;j<clusters.length;j++){if(Math.abs(clusters[j].price-s.price)<=tol){hit=clusters[j];break}}
@@ -2711,13 +2715,35 @@ function lcSR(cs,price){var sw=lcSwings(cs),tol=Math.max(price*0.0015,1e-9),clus
   var below=strong.filter(function(c){return c.price<price}).sort(function(a,b){return b.price-a.price}).slice(0,3);
   return above.concat(below)}
 function lcFVG(cs){var out=[];for(var i=2;i<cs.length;i++){
-  if(cs[i].l>cs[i-2].h)out.push({i:i-1,dir:1,lo:cs[i-2].h,hi:cs[i].l});
-  if(cs[i].h<cs[i-2].l)out.push({i:i-1,dir:-1,lo:cs[i].h,hi:cs[i-2].l})}
+  var mid=cs[i-1],range=mid.h-mid.l,body=Math.abs(mid.c-mid.o);
+  if(range<=0||body<range*0.55)continue; /* sheet: beech wali badi full-body candle, kamzor = fake */
+  if(cs[i].l>cs[i-2].h&&mid.c>mid.o){var lo=cs[i-2].h,hi=cs[i].l;
+    if(hi-lo<mid.c*0.0003)continue; /* sheet: bahut chhota gap = fake */
+    var filled=false;for(var j=i+1;j<cs.length;j++){if(cs[j].l<=lo){filled=true;break}}
+    if(!filled)out.push({i:i-1,dir:1,lo:lo,hi:hi,type:cs[i].c<mid.h?"pullback":(cs[i].c>mid.h*1.001?"breakaway":"pullback")})}
+  if(cs[i].h<cs[i-2].l&&mid.c<mid.o){var lo2=cs[i].h,hi2=cs[i-2].l;
+    if(hi2-lo2<mid.c*0.0003)continue;
+    var filled2=false;for(var k=i+1;k<cs.length;k++){if(cs[k].h>=hi2){filled2=true;break}}
+    if(!filled2)out.push({i:i-1,dir:-1,lo:lo2,hi:hi2,type:cs[i].c>mid.l?"pullback":"breakaway"})}}
   return out.slice(-8)}
-function lcOB(cs){var out=[],avg=0;cs.forEach(function(c){avg+=Math.abs(c.c-c.o)});avg=cs.length?avg/cs.length:0;
-  for(var i=1;i<cs.length;i++){var body=Math.abs(cs[i].c-cs[i].o);if(body<avg*1.4)continue;
-    if(cs[i].c>cs[i].o&&cs[i-1].c<cs[i-1].o)out.push({i:i-1,dir:1,lo:cs[i-1].l,hi:cs[i-1].h});
-    if(cs[i].c<cs[i].o&&cs[i-1].c>cs[i-1].o)out.push({i:i-1,dir:-1,lo:cs[i-1].l,hi:cs[i-1].h})}
+function lcOB(cs){var out=[],bodies=cs.map(function(c){return Math.abs(c.c-c.o)}).sort(function(a,b){return a-b});
+  var med=bodies.length?bodies[Math.floor(bodies.length/2)]:0;
+  for(var i=1;i<cs.length;i++){var body=Math.abs(cs[i].c-cs[i].o);if(med<=0||body<med*1.8)continue;
+    var dir=cs[i].c>cs[i].o?1:-1;
+    /* sheet: tez move se pehle wali AAKHRI ulti candle (sirf foran pehle wali nahi) */
+    var obI=-1;for(var b=i-1;b>=Math.max(0,i-4);b--){if(dir>0?cs[b].c<cs[b].o:cs[b].c>cs[b].o){obI=b;break}}
+    if(obI<0)continue;
+    /* sheet 5-check ka hissa: displacement BOS kare ya FVG banaye, warna OB kamzor */
+    var priorHi=-1e18,priorLo=1e18;for(var p=Math.max(0,i-6);p<i;p++){priorHi=Math.max(priorHi,cs[p].h);priorLo=Math.min(priorLo,cs[p].l)}
+    var bos=dir>0?cs[i].c>priorHi:cs[i].c<priorLo;
+    var fvg=i+1<cs.length&&(dir>0?cs[i+1].l>cs[i-1].h:cs[i+1].h<cs[i-1].l);
+    if(!bos&&!fvg)continue;
+    var zone={i:obI,dir:dir,lo:cs[obI].l,hi:cs[obI].h,bos:bos,fvg:!!fvg};
+    /* sheet: fresh ho, pehle tap na hua ho */
+    var tapped=false;for(var t=i+1;t<cs.length;t++){if(cs[t].l<=zone.hi&&cs[t].h>=zone.lo){tapped=true;break}}
+    if(tapped)continue;
+    if(out.length&&out[out.length-1].i===obI)out.pop();
+    out.push(zone)}
   return out.slice(-6)}
 function lcGapCalc(bids,asks,mid){function wall(rows){if(!rows.length)return null;
     var vals=rows.map(function(r){return r[0]*r[1]}),med=obMedian(vals),best=rows[0],bv=best[0]*best[1];
