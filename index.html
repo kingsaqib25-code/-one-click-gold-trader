@@ -45,7 +45,7 @@ body{margin:0;background:var(--bg);color:var(--text);overflow:hidden;
   font-variant-numeric:tabular-nums}
 button,input{font:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
-.app{height:100dvh;display:grid;grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) minmax(0,1fr) var(--stripH,162px);gap:6px;padding:6px;position:relative}
+.app{height:100dvh;display:grid;grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) minmax(0,1fr) var(--stripH,176px);gap:6px;padding:6px;position:relative}
 /* V2 futuristic order-book bar: green BUY waiting, orange SPOOF, red SELL waiting */
 .obwrap{display:grid;grid-template-rows:minmax(0,1fr);min-height:0;position:relative}
 .obbar{display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--line2);background:var(--panel2)}
@@ -248,7 +248,7 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
   justify-content:center;white-space:normal;overflow:visible;overflow-wrap:break-word;flex:none}
 .verdict-card h3{margin-bottom:2px}
 .verdict-card .subline{margin-top:2px;font-size:10px;line-height:1.3;flex:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;min-height:26px}
-.verdict-card .absorb{margin-top:2px;min-height:20px;padding:2px 6px}
+.verdict-card .absorb{margin-top:2px;min-height:34px;padding:3px 6px}
 .verdict-card .pctcorner{padding-top:3px}
 .verdict-card .totals{font-size:14px;line-height:1.2}
 .verdict-card .splitbar{height:7px;margin-top:3px}
@@ -260,10 +260,10 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
   border:1px solid var(--line2);margin-top:4px}.splitbar i{background:var(--buy);height:100%}
 .subline{color:var(--muted);font-size:11px;font-weight:700;margin-top:4px;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
-.absorb{display:block;visibility:hidden;min-height:21px;box-sizing:border-box;margin-top:4px;
-  font-size:11px;font-weight:900;color:var(--amber-text);background:var(--amber-dim);
-  border:1px dashed var(--amber);border-radius:7px;padding:3px 6px;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;flex:none}
+.absorb{display:block;visibility:hidden;min-height:34px;box-sizing:border-box;margin-top:4px;
+  font-size:10px;line-height:1.3;font-weight:900;color:var(--amber-text);background:var(--amber-dim);
+  border:1px dashed var(--amber);border-radius:7px;padding:3px 6px;white-space:normal;
+  overflow:visible;text-overflow:clip;overflow-wrap:break-word;flex:none}
 .absorb.show{visibility:visible}
 table{width:100%;border-collapse:collapse;font-size:11.5px}
 th{color:var(--muted);font-size:10px;letter-spacing:.04em;text-align:right;padding:1px 3px}
@@ -1619,13 +1619,12 @@ function renderAbsorption(){
   var hit=checkAbsorption(current,true);
   if(!hit&&completed.length)hit=checkAbsorption(completed[completed.length-1],false);
   var box=$("absorption");
-  if(!hit){box.className="absorb";box.textContent="";return}
+  if(!hit){box.className="absorb";box.textContent="";box.removeAttribute("title");return}
   box.className="absorb show";
   box.textContent=(hit.side==="low"
-    ?"ABSORPTION at low: Sell "+hit.zonePct.toFixed(0)+"% but price held — buyers absorbing?"
-    :"ABSORPTION at high: Buy "+hit.zonePct.toFixed(0)+"% but price held — sellers absorbing?")
-    +" · always keep a stop loss";
-  box.title=box.textContent}
+    ?"ABSORPTION at low — Sell "+hit.zonePct.toFixed(0)+"% but price held, buyers absorbing? Keep SL."
+    :"ABSORPTION at high — Buy "+hit.zonePct.toFixed(0)+"% but price held, sellers absorbing? Keep SL.");
+  box.removeAttribute("title")}
 /* ---------- board: 5 completed + live candle columns ---------- */
 function displayedCandles(){
   var list=completed.slice(-5);
@@ -2215,7 +2214,7 @@ setInterval(function(){var now=Date.now(),ms=obMinuteStart(now);
 
 /* ---------- resizable sections header->footer (desktop), layout saved ---------- */
 /* LAYOUT-LOGIC-START */
-var LAYOUT_DEF={headH:46,diagH:24,obH:20,stripH:162,cols:[1.25,1.1,1.1,1,1.15]};
+var LAYOUT_DEF={headH:46,diagH:24,obH:20,stripH:176,cols:[1.25,1.1,1.1,1,1.15]};
 var LAYOUT_LIMITS={headH:[34,90],diagH:[16,60],obH:[12,48],stripH:[90,340]};
 function layoutClamp(k,v){var L=LAYOUT_LIMITS[k];v=+v;if(!isFinite(v))v=LAYOUT_DEF[k];
   return Math.max(L[0],Math.min(L[1],v))}
@@ -2223,6 +2222,7 @@ function layoutMerge(saved){var out=JSON.parse(JSON.stringify(LAYOUT_DEF));
   if(saved&&typeof saved==="object"){
     ["headH","diagH","obH","stripH"].forEach(function(k){
       if(saved[k]!=null)out[k]=layoutClamp(k,saved[k])});
+    if(saved.stripH===162)out.stripH=176; /* old default: absorption banner now wraps 2 lines */
     if(saved.cols&&saved.cols.length===5&&saved.cols.every(function(c){return isFinite(c)&&c>0}))
       out.cols=saved.cols.slice()}
   return out}
@@ -2575,7 +2575,7 @@ var dirCache={},dirGen=0,dirLoading=false,dirPending=false;
 function dirScoreCalc(retail,top,taker){
   return Math.round((top-50)*2*0.4+(taker-50)*2*0.4-(retail-50)*2*0.2)}
 function dirMagnetCalc(retail,top){
-  var m=(50-retail)+(50-top)*0.5;
+  var m=(isFinite(retail)?50-retail:0)+(isFinite(top)?(50-top)*0.5:0);
   return m>5?"UP":m<-5?"DOWN":"BALANCED"}
 function dirFmtUsd(v){
   if(v==null||!isFinite(v))return"—";
@@ -2585,8 +2585,10 @@ function dirFmtUsd(v){
   if(a>=1e3)return"$"+(a/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,"")+"k";
   return"$"+a.toFixed(0)}
 function dirLiqCalc(oiUsd,retail,top){
-  if(!(oiUsd>0)||!isFinite(retail)||!isFinite(top))return null;
-  var longShare=Math.min(0.95,Math.max(0.05,(top*0.65+retail*0.35)/100));
+  if(!(oiUsd>0)||(!isFinite(retail)&&!isFinite(top)))return null;
+  var sharePct=(isFinite(top)&&isFinite(retail))?top*0.65+retail*0.35
+    :(isFinite(top)?top:retail);
+  var longShare=Math.min(0.95,Math.max(0.05,sharePct/100));
   var longPool=oiUsd*longShare,shortPool=oiUsd*(1-longShare);
   var frac={1:0.02,3:0.07,5:0.14},up={},down={};
   [1,3,5].forEach(function(x){up[x]=shortPool*frac[x];down[x]=longPool*frac[x]});
@@ -2611,7 +2613,8 @@ function dirPaint(c){
   if(c.score==null||!isFinite(c.score)){
     dir.textContent="WAIT";dir.className="wait";
     sc.textContent="—";sc.className="wait";
-    mg.textContent="— est";mg.className="wait";return}
+    mg.textContent=c.magnet?c.magnet+" est":"— est";
+    mg.className=c.magnet==="UP"?"pos":c.magnet==="DOWN"?"neg":"wait";return}
   var label=c.score>=15?"LONG":c.score<=-15?"SHORT":"WAIT";
   var cls=label==="LONG"?"pos":label==="SHORT"?"neg":"wait";
   dir.textContent=label;dir.className=cls;
@@ -2656,7 +2659,7 @@ function dirLoad(force){
     var oiUsd=(oiBase>0&&mark>0)?oiBase*mark:NaN;
     var c={at:Date.now(),retail:retail,top:top,taker:taker,
       score:(isFinite(retail)&&isFinite(top)&&isFinite(taker))?dirScoreCalc(retail,top,taker):null,
-      magnet:(isFinite(retail)&&isFinite(top))?dirMagnetCalc(retail,top):null,
+      magnet:(isFinite(retail)||isFinite(top))?dirMagnetCalc(retail,top):null,
       liq:dirLiqCalc(oiUsd,retail,top)};
     dirCache[sym]=c;dirPaint(c);
     if(dirPending){dirPending=false;dirLoad(true)}
