@@ -166,3 +166,12 @@ If this helped you, please **star the repo** and share it with a trader friend. 
 ## 📜 License
 
 MIT — free to use, modify, and share. Keep the license notice.
+
+
+## 👣 Related project: King Trading Footprint Live
+
+We are seriously developing a separate order-flow project: **[King Trading Footprint Live](https://github.com/kingsaqib25-code/king-trading-footprint-live)** — catch short and long term momentum in futures trading, built for Godzilla trades, live whale movement status, footprint candles, order-book spoof bar, CVD, VPVR and sound alerts.
+
+**Live demo:** [king-footprint-live.vercel.app](https://king-footprint-live.vercel.app)
+
+![Footprint V2](screenshots/footprint-v2-adjustable.png)
