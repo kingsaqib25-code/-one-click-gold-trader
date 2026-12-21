@@ -300,8 +300,8 @@ tr.cursec td{background:var(--amber-dim)}tr.zero td{color:var(--dim)}
 .rsi-prog{height:4px;background:var(--panel2);display:none}
 .rsi-prog i{display:block;height:100%;width:0;background:var(--amber);transition:width .2s}
 .rsi-wrap{overflow:auto;flex:1;min-height:0}
-table.rsi{border-collapse:collapse;width:100%;min-width:860px;font-size:12.5px}
-table.rsi th,table.rsi td{padding:5px 10px;height:34px;box-sizing:border-box;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.rsi{border-collapse:collapse;width:100%;min-width:1020px;font-size:12.5px}
+table.rsi th,table.rsi td{padding:5px 7px;height:34px;box-sizing:border-box;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 table.rsi th{position:sticky;top:0;background:#0d1117;color:var(--muted);font-size:11.5px;z-index:3}
 :root[data-theme="light"] table.rsi th{background:var(--panel)}
 table.rsi th.sel{color:var(--text);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
@@ -316,14 +316,14 @@ table.rsi tbody tr:hover td.coin{background:var(--panel2)}
 .rsi-star.on{color:var(--amber)}
 .rsi-coin-sub{color:var(--muted);font-weight:700;font-size:12px;margin-left:6px}
 .up{color:var(--buy-text);font-weight:800}.dn{color:var(--sell-text);font-weight:800}
-.rsi-cell{display:inline-block;min-width:52px}
+.rsi-cell{display:inline-block;min-width:46px}
 .rsi-cell .v{font-weight:900}
 .rsi-bar{display:block;height:4px;border-radius:2px;background:var(--panel2);margin-top:4px;overflow:hidden}
 .rsi-bar i{display:block;height:100%;border-radius:2px}
 .rsi-note{padding:6px 12px;color:var(--muted);font-size:12px;font-weight:700;border-top:1px solid var(--line)}
 #scanModal .chips{padding:0 14px}
 @media (max-width:700px){#scanModal{padding:0}#scanModal .sheet{height:100dvh;max-height:100dvh;border-radius:0}
- .rsi-top input[type=search]{min-width:110px;flex:1}.rsi-filters{margin-left:0}table.rsi{min-width:820px}}
+ .rsi-top input[type=search]{min-width:110px;flex:1}.rsi-filters{margin-left:0}table.rsi{min-width:980px}}
 
 @media (max-width:1500px){
   header{gap:3px;padding:4px 6px}
@@ -625,28 +625,29 @@ img,canvas{max-width:100%}
   <div class="sheet">
     <div class="rsi-top">
       <h2>RSI Heatmap</h2>
-      <select id="rsiTfSel" aria-label="Timeframe"><option value="15m">15m</option><option value="1h">1H</option><option value="4h" selected>4H</option><option value="12h">12H</option><option value="1d">1D</option></select>
+      <select id="rsiTfSel" aria-label="Timeframe"><option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="1h">1H</option><option value="4h" selected>4H</option><option value="12h">12H</option><option value="1d">1D</option></select>
       <select id="rsiZone" aria-label="Zone filter"><option value="all">All</option><option value="strong">Strong</option><option value="neutral">Neutral</option><option value="weak">Weak</option></select>
       <select id="rsiScope" aria-label="Coin scope"><option value="all">All coins</option><option value="top20">Top 20</option><option value="watch">Watchlist</option></select>
       <input type="search" id="rsiSearch" placeholder="Search coins  /" aria-label="Search coins">
       <span class="sp"></span>
       <span class="rsi-upd" id="rsiUpdated"></span>
       <button type="button" class="hbtn" id="scanRefresh">↻ Refresh</button>
-      <button type="button" class="hbtn" id="rsiAlerts" aria-pressed="false" title="Sound alert when a coin crosses RSI 75 or 25">🔔 Alerts</button>
+      <button type="button" class="hbtn" id="rsiAlerts" aria-pressed="false" title="Sound alert when a coin crosses its RSI zone: 80/20 on 1m/5m, 75/25 on other timeframes">🔔 Alerts</button>
       <button type="button" class="hbtn" id="rsiColors" aria-pressed="false" title="Toggle color intensity / monochrome">🎨 Colors</button>
       <button type="button" class="hbtn" id="rsiFaqBtn" aria-pressed="false">? FAQ</button>
       <label style="display:inline-flex;align-items:center;gap:4px;font-weight:700;cursor:pointer;font-size:12px"><input type="checkbox" id="scanLive"> Live <span id="scanLiveCount" style="color:var(--muted);font-weight:600"></span></label>
       <button type="button" class="hbtn" data-close>✕</button>
     </div>
     <div class="rsi-faq" id="rsiFaq"><b>RSI Heatmap — FAQ</b><br>
-    RSI(14): <span style="color:#f6465d;font-weight:900">75+ red = overbought</span>, <span style="color:#16c784;font-weight:900">25 or below green = oversold</span>.<br>
-    <b>Strong</b> = 75+ or 25− · <b>Weak</b> = 60–75 or 25–40 · <b>Neutral</b> = 40–60.<br>
+    RSI(14): <b>1m / 5m</b> <span style="color:#f6465d;font-weight:900">80+ red = overbought</span>, <span style="color:#16c784;font-weight:900">20 or below green = oversold</span>.<br>
+    <b>15m and above</b> <span style="color:#f6465d;font-weight:900">75+ red = overbought</span>, <span style="color:#16c784;font-weight:900">25 or below green = oversold</span>.<br>
+    <b>Strong</b> = past the red/green zone · <b>Weak</b> = near the zone · <b>Neutral</b> = middle.<br>
     Hidden zones hide Neutral rows; tap <b>Show all</b> to see every coin.<br>
-    <b>Alerts</b> beep when a coin crosses 75 / 25 on the selected timeframe while this panel is open (turn Sound ON first).<br>
+    <b>Alerts</b> beep when a coin crosses 80 / 20 (1m/5m) or 75 / 25 (15m+) on the selected timeframe while this panel is open (turn Sound ON first).<br>
     Press <b>/</b> to search. Click a coin to load its footprint. Hint only — confirm before entry.</div>
     <div class="rsi-sub">
       <span class="ttl">Multi-timeframe RSI table</span>
-      <span class="meta">15m · 1H · 4H · 12H · 1D &nbsp; <span id="rsiCount"></span> &nbsp; Hidden zones: Strong · Neutral · Weak <button type="button" class="rsi-showall" id="rsiShowAll" aria-pressed="false">Show all</button> &nbsp; <span style="color:#f6465d;font-weight:900">red ≥75 overbought</span> · <span style="color:#16c784;font-weight:900">green ≤25 oversold</span></span>
+      <span class="meta">1m · 5m · 15m · 1H · 4H · 12H · 1D &nbsp; <span id="rsiCount"></span> &nbsp; Hidden zones: Strong · Neutral · Weak <button type="button" class="rsi-showall" id="rsiShowAll" aria-pressed="false">Show all</button> &nbsp; <span style="color:#f6465d;font-weight:900">1m/5m red ≥80 · green ≤20</span> · <span style="color:#16c784;font-weight:900">15m+ red ≥75 · green ≤25</span></span>
       <span class="rsi-filters" id="rsiFilters">
         <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="over">Overbought</button><button type="button" data-f="under">Oversold</button><button type="button" data-f="conf">Multi-TF confluence</button><button type="button" data-f="watch">Watchlist</button>
       </span>
@@ -654,10 +655,10 @@ img,canvas{max-width:100%}
     <div class="chips" id="recentChips"></div>
     <div class="rsi-prog" id="rsiProg"><i id="rsiProgFill"></i></div>
     <div class="rsi-wrap"><table class="rsi" id="rsiTable">
-      <thead><tr><th>#</th><th class="coin">Coin</th><th>Price</th><th>1h %</th><th>24h %</th><th data-th="15m">RSI<br>15m</th><th data-th="1h">RSI<br>1H</th><th data-th="4h">RSI<br>4H</th><th data-th="12h">RSI<br>12H</th><th data-th="1d">RSI<br>1D</th></tr></thead>
-      <tbody id="rsiBody"><tr><td colspan="10" style="text-align:left">Loading…</td></tr></tbody>
+      <thead><tr><th>#</th><th class="coin">Coin</th><th>Price</th><th>1h %</th><th>24h %</th><th data-th="1m">RSI<br>1m</th><th data-th="5m">RSI<br>5m</th><th data-th="15m">RSI<br>15m</th><th data-th="1h">RSI<br>1H</th><th data-th="4h">RSI<br>4H</th><th data-th="12h">RSI<br>12H</th><th data-th="1d">RSI<br>1D</th></tr></thead>
+      <tbody id="rsiBody"><tr><td colspan="12" style="text-align:left">Loading…</td></tr></tbody>
     </table></div>
-    <div class="rsi-note">RSI(14) like CoinGlass RSI Heatmap: <span style="color:#f6465d;font-weight:900">75+ red = overbought</span>, <span style="color:#16c784;font-weight:900">25 or below green = oversold</span>. Only a hint — click a coin, check footprint before entry. Star = watchlist.</div>
+    <div class="rsi-note">RSI(14) like CoinGlass RSI Heatmap: <b>1m/5m</b> <span style="color:#f6465d;font-weight:900">80+ red</span> / <span style="color:#16c784;font-weight:900">20 or below green</span>; <b>15m+</b> <span style="color:#f6465d;font-weight:900">75+ red</span> / <span style="color:#16c784;font-weight:900">25 or below green</span>. Only a hint — click a coin, check footprint before entry. Star = watchlist.</div>
   </div>
 </div>
 <div class="modal" id="guideModal" role="dialog" aria-label="Guide">
@@ -682,7 +683,7 @@ img,canvas{max-width:100%}
       <li><b>Why spot and futures differ:</b> spot and futures prices form in different markets, so a small difference (basis) stays. Direction is almost the same. If a searched coin has no spot pair, the strip honestly shows <b>spot: n/a</b> and futures stays live.</li>
       <li><b>LIVE badge (top):</b> <span class="g">LIVE · delay 0.2s</span> means fresh data. Yellow <b>DELAYED</b> means data is that many seconds old. Red <b>NO DATA</b> means data stopped — do not trade then. <b>LIVE · clock diff</b> means your PC clock is ahead of Binance; set PC time to automatic.</li>
       <li><b>If data does not come:</b> the page opens on <b>XAUUSDT</b>. Test <b>BTC</b> — if BTC works, only the gold feed has a problem; if BTC also fails, the browser is blocking data. Open the file in <b>Chrome</b>, previews can block live data.</li>
-      <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button opens the <b>RSI Heatmap</b>: multi-timeframe RSI(14) table (15m/1H/4H/12H/1D) like CoinGlass RSI Heatmap, filters for overbought (75+ red), oversold (25 or below green), multi-TF confluence (4+ timeframes 60+ or 40 or below, same side) and your starred watchlist; click a coin to load it. Data loads only when the window opens; <b>Live</b> refreshes every 60 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
+      <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button opens the <b>RSI Heatmap</b>: multi-timeframe RSI(14) table (1m/5m/15m/1H/4H/12H/1D) like CoinGlass RSI Heatmap, filters for overbought/oversold (1m/5m: 80+ red / 20 or below green; 15m+: 75+ red / 25 or below green), multi-TF confluence (4+ timeframes near their zone, same side) and your starred watchlist; click a coin to load it. Data loads only when the window opens; <b>Live</b> refreshes every 60 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — use <b>Wake Lock</b> to keep the screen awake, Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -1810,10 +1811,11 @@ function searchCoin(raw){var sym=normalizeCoin(raw),inp=$("coinInput");
 $("coinInput").addEventListener("keydown",function(e){
   if(e.key==="Enter"){e.preventDefault();searchCoin($("coinInput").value)}});
 /* RSI heatmap: RSI(14) Wilder, CoinGlass style. Data sirf modal open/refresh par. */
-var RSI_TFS=["15m","1h","4h","12h","1d"];
+var RSI_TFS=["1m","5m","15m","1h","4h","12h","1d"];
+function rsiLimits(tf){return(tf==="1m"||tf==="5m")?{hi:80,lo:20,weakHi:65,weakLo:35}:{hi:75,lo:25,weakHi:60,weakLo:40}}
 var rsiRows=[],rsiSelTF="4h",rsiFilter="all",rsiCache={},rsiGen=0,rsiZone="all",rsiShowAll=false,rsiAlertsOn=false,rsiMono=false,rsiPrev={};
-function rsiZoneOf(v){if(v==null)return"neutral";if(v>=75||v<=25)return"strong";if(v>=60||v<=40)return"weak";return"neutral"}
-function rsiCheckAlerts(){if(!rsiAlertsOn||!scanModalOpen())return;rsiRows.forEach(function(r){var v=r.rsi[rsiSelTF],k=r.symbol+"|"+rsiSelTF,prev=rsiPrev[k];if(v!=null&&prev!=null){if(prev<75&&v>=75){beepSeq([880,1320]);speakWord(r.symbol.replace(/USDT$/,"")+" overbought")}else if(prev>25&&v<=25){beepSeq([660,440]);speakWord(r.symbol.replace(/USDT$/,"")+" oversold")}}if(v!=null)rsiPrev[k]=v})}
+function rsiZoneOf(v,tf){if(v==null)return"neutral";var L=rsiLimits(tf);if(v>=L.hi||v<=L.lo)return"strong";if(v>=L.weakHi||v<=L.weakLo)return"weak";return"neutral"}
+function rsiCheckAlerts(){if(!rsiAlertsOn||!scanModalOpen())return;var L=rsiLimits(rsiSelTF);rsiRows.forEach(function(r){var v=r.rsi[rsiSelTF],k=r.symbol+"|"+rsiSelTF,prev=rsiPrev[k];if(v!=null&&prev!=null){if(prev<L.hi&&v>=L.hi){beepSeq([880,1320]);speakWord(r.symbol.replace(/USDT$/,"")+" overbought")}else if(prev>L.lo&&v<=L.lo){beepSeq([660,440]);speakWord(r.symbol.replace(/USDT$/,"")+" oversold")}}if(v!=null)rsiPrev[k]=v})}
 function rsiCalc(klines){ /* klines: [openTime,o,h,l,c,...] ; RSI(14) Wilder smoothing on closes */
   if(!klines||klines.length<15)return null;
   var closes=[],i,d,gain=0,loss=0;
@@ -1824,20 +1826,20 @@ function rsiCalc(klines){ /* klines: [openTime,o,h,l,c,...] ; RSI(14) Wilder smo
     avgGain=(avgGain*13+(d>0?d:0))/14;avgLoss=(avgLoss*13+(d<0?-d:0))/14}
   if(avgLoss===0)return avgGain===0?50:100;
   return 100-100/(1+avgGain/avgLoss)}
-function rsiColor(v){if(v==null)return"var(--dim)";if(v>=75)return"#f6465d";
-  if(v>=60)return"#f59e0b";if(v<=25)return"#16c784";if(v<=40)return"#2dd4bf";return"#8b98a9"}
+function rsiColor(v,tf){if(v==null)return"var(--dim)";var L=rsiLimits(tf);if(v>=L.hi)return"#f6465d";
+  if(v>=L.weakHi)return"#f59e0b";if(v<=L.lo)return"#16c784";if(v<=L.weakLo)return"#2dd4bf";return"#8b98a9"}
 function rsiWatch(){try{return JSON.parse(localStorage.getItem("kingfp-watch")||"[]")}catch(e){return[]}}
 function rsiToggleWatch(sym){var w=rsiWatch(),i=w.indexOf(sym);
   if(i>=0)w.splice(i,1);else w.push(sym);
   try{localStorage.setItem("kingfp-watch",JSON.stringify(w))}catch(e){}renderRsi()}
-function rsiCell(v){if(v==null)return'<span class="rsi-cell"><span class="v" style="color:var(--dim)">—</span></span>';
-  var c=rsiColor(v);
+function rsiCell(v,tf){if(v==null)return'<span class="rsi-cell"><span class="v" style="color:var(--dim)">—</span></span>';
+  var c=rsiColor(v,tf);
   return '<span class="rsi-cell"><span class="v" style="color:'+c+'">'+v.toFixed(1)+'</span>'
     +'<span class="rsi-bar"><i style="width:'+v.toFixed(0)+'%;background:'+c+'"></i></span></span>'}
 function rsiPct(v){if(v==null||!isFinite(v))return"—";
   return '<span class="'+(v>=0?"up":"dn")+'">'+(v>0?"+":"")+v.toFixed(2)+'%</span>'}
-function rsiConfluence(r){var hi=0,lo=0;RSI_TFS.forEach(function(tf){var v=r.rsi[tf];
-  if(v!=null&&v>=60)hi++;if(v!=null&&v<=40)lo++});return hi>=4||lo>=4}
+function rsiConfluence(r){var hi=0,lo=0;RSI_TFS.forEach(function(tf){var v=r.rsi[tf],L=rsiLimits(tf);
+  if(v!=null&&v>=L.weakHi)hi++;if(v!=null&&v<=L.weakLo)lo++});return hi>=4||lo>=4}
 function renderRsi(){
   $("rsiTfSel").value=rsiSelTF;
   document.querySelectorAll("#rsiTable th[data-th]").forEach(function(th){
@@ -1850,10 +1852,11 @@ function renderRsi(){
     if((scope==="watch"||rsiFilter==="watch")&&watch.indexOf(r.symbol)<0)return false;
     if(q&&r.symbol.indexOf(q)<0)return false;
     var v=r.rsi[rsiSelTF];
-    if(rsiZone!=="all"&&rsiZoneOf(v)!==rsiZone)return false;
-    if(!rsiShowAll&&rsiFilter==="all"&&rsiZone==="all"&&rsiZoneOf(v)==="neutral")return false;
-    if(rsiFilter==="over"&&!(v!=null&&v>=75))return false;
-    if(rsiFilter==="under"&&!(v!=null&&v<=25))return false;
+    if(rsiZone!=="all"&&rsiZoneOf(v,rsiSelTF)!==rsiZone)return false;
+    if(!rsiShowAll&&rsiFilter==="all"&&rsiZone==="all"&&rsiZoneOf(v,rsiSelTF)==="neutral")return false;
+    var lim=rsiLimits(rsiSelTF);
+    if(rsiFilter==="over"&&!(v!=null&&v>=lim.hi))return false;
+    if(rsiFilter==="under"&&!(v!=null&&v<=lim.lo))return false;
     if(rsiFilter==="conf"&&!rsiConfluence(r))return false;
     return true});
   rows.sort(function(a,b){var va=a.rsi[rsiSelTF],vb=b.rsi[rsiSelTF];
@@ -1863,7 +1866,7 @@ function renderRsi(){
     return a.rank-b.rank});
   $("rsiCount").textContent=rows.length+" items · "+rsiSelTF.toUpperCase();
   var tb=$("rsiBody");tb.innerHTML="";
-  if(!rows.length){tb.innerHTML='<tr><td colspan="10" style="text-align:left">No coins match — change filter or tap Refresh</td></tr>';return}
+  if(!rows.length){tb.innerHTML='<tr><td colspan="12" style="text-align:left">No coins match — change filter or tap Refresh</td></tr>';return}
   rows.forEach(function(r){var tr=document.createElement("tr");
     var base=r.symbol.replace(/USDT$/,""),star=watch.indexOf(r.symbol)>=0;
     tr.innerHTML="<td>"+r.rank+'</td><td class="coin"><button type="button" class="rsi-star'+(star?" on":"")
@@ -1871,7 +1874,7 @@ function renderRsi(){
       +'</b><span class="rsi-coin-sub">USDT</span></td><td>$'
       +r.price.toLocaleString("en-US",{maximumFractionDigits:priceDecFor(r.price)})+"</td><td>"
       +rsiPct(r.pct1h)+"</td><td>"+rsiPct(r.pct24)+"</td>"
-      +RSI_TFS.map(function(tf){return "<td>"+rsiCell(r.rsi[tf])+"</td>"}).join("");
+      +RSI_TFS.map(function(tf){return "<td>"+rsiCell(r.rsi[tf],tf)+"</td>"}).join("");
     tr.querySelector(".rsi-star").addEventListener("click",function(e){
       e.stopPropagation();rsiToggleWatch(r.symbol)});
     tr.addEventListener("click",function(){ensureSymbol(r.symbol,r.price);saveRecent(r.symbol);
@@ -1894,7 +1897,8 @@ function startScanLive(){stopScanLive();
     updateScanLiveUI()},1000)}
 function rsiFetchKlines(sym,tf,force){
   var key=sym+"|"+tf,hit=rsiCache[key];
-  if(!force&&hit&&Date.now()-hit.at<300000)return Promise.resolve(hit.data);
+  var ttl=tf==="1m"?30000:tf==="5m"?60000:300000;
+  if(!force&&hit&&Date.now()-hit.at<ttl)return Promise.resolve(hit.data);
   return fetch("https://fapi.binance.com/fapi/v1/klines?symbol="+sym+"&interval="+tf+"&limit=200",{cache:"no-store"})
     .then(function(r){return r.json()}).then(function(d){
       if(Array.isArray(d))rsiCache[key]={at:Date.now(),data:d};return d})
@@ -1933,7 +1937,7 @@ function loadScanner(force){if(scanLoading)return;scanLoading=true;renderRecent(
         $("rsiUpdated").textContent="● Updated "+String(t.getHours()).padStart(2,"0")+":"
           +String(t.getMinutes()).padStart(2,"0")+":"+String(t.getSeconds()).padStart(2,"0")})})
     .catch(function(){prog.style.display="none";scanLoading=false;
-      $("rsiBody").innerHTML='<tr><td colspan="10" style="text-align:left">No data — tap Refresh</td></tr>'})}
+      $("rsiBody").innerHTML='<tr><td colspan="12" style="text-align:left">No data — tap Refresh</td></tr>'})}
 $("scanBtn").addEventListener("click",function(){closeCoinsMenu();
   $("scanModal").classList.add("show");loadScanner();startScanLive()});
 $("scanRefresh").addEventListener("click",function(){loadScanner(true);
