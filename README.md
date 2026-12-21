@@ -20,6 +20,24 @@ It combines a one-click manual trading panel with an optional AUTO mode you can 
 - Optional trailing stop and auto-close timer
 - Broker stop/freeze levels respected automatically
 
+## 🧭 How it works
+
+Signal, risk and execution are kept separate — no part approves its own work:
+
+```mermaid
+flowchart LR
+    A[Signal: WMR 0-100 + Bulls/Bears + EMA200 side] --> B{Risk gate}
+    B -->|spread ok, one trade, cooldown| C[Execution: SL/TP attached]
+    B -->|daily loss limit hit| D[No trade today]
+    E[V2 drawdown throttle: lot shrinks as DD grows] --> B
+    F[V2 kill switch] --> B
+```
+
+- **Signal** only says BUY SIDE / SELL SIDE / WAIT. It never trades by itself in manual mode.
+- **Risk gate** checks spread, one-trade-only, cooldown, daily loss limit ($ and V2 % of balance).
+- **V2 (`Experts/KingOneClickTraderV2.mq5`, separate file, original untouched):** drawdown throttle — lot multiplier `m = max(0, 1 - DD/DDmax)`, default DDmax 15%; below `m < 0.2` AUTO skips; daily loss 2% of balance stops AUTO that day; kill-switch input stops AUTO completely. Panel shows DD%, multiplier and kill state. AUTO still OFF by default. Note: at 0.01 lot the broker minimum lot means the throttle mainly bites on larger lots and via the m<0.2 skip.
+- **Execution** opens the market order with SL + TP in the same request.
+
 ## 📊 Backtest results (MetaQuotes-Demo, XAUUSD M15, $100, 0.01 lot)
 
 | Period | Trades | Win % | Net profit | Worst drawdown |
@@ -47,6 +65,13 @@ Best settings found so far: **M15, WMR zone 30/70, strength ratio 1.5, SL $1, TP
 
 ## 🚀 Install
 
+**Install in one message** — send this to your AI assistant / developer:
+
+```
+Install https://github.com/kingsaqib25-code/-one-click-gold-trader into my MT5: Experts file to MQL5/Experts, Indicators to MQL5/Indicators, compile with F7, AUTO stays OFF, demo first.
+```
+
+Manual install:
 1. Download this repo (green **Code** button → **Download ZIP**).
 2. In MT5: **File → Open Data Folder → MQL5**.
 3. Copy `Experts/KingOneClickTrader.mq5` into the **Experts** folder.
@@ -74,6 +99,10 @@ Best settings found so far: **M15, WMR zone 30/70, strength ratio 1.5, SL $1, TP
 | `InpAutoStrengthRatio` | 1.5 | Strong side must be 1.5× the weak side |
 | `InpDailyLossLimit` | 5.0 | Stop trading for the day after this loss |
 | `InpEMA200SideFilter` | true | Buy only above EMA200, sell only below |
+| `InpDDThrottle` (V2) | true | Shrink AUTO lot as drawdown grows |
+| `InpDDMaxPercent` (V2) | 15 | Drawdown % where lot multiplier reaches zero |
+| `InpDailyLossPercent` (V2) | 2 | Daily loss % of balance that stops AUTO |
+| `InpKillSwitch` (V2) | false | true = AUTO completely off |
 
 ## 👣 King Footprint — how to read it (do not make this mistake)
 
@@ -154,6 +183,17 @@ More rules:
 - XAUUSD spot price and Binance XAUUSDT price are shown side by side with the live difference. They are close but not identical. Always take entry and stop loss from your MT5 price.
 - Sound alert at 85% confirmation is only a signal, not an order. Demo first.
 - MT5 gold has no real exchange volume, so the MT5 footprint indicator is a tick estimate. Real volume is on the web page.
+
+## ❓ FAQ
+
+**Will it make money?**
+No promise. Backtests above made money with a deep drawdown on the way; live markets differ, spreads widen, and a strategy that passed every past test can still lose. Demo first, small lot, always a stop loss.
+
+**Does AUTO trade by itself?**
+Only if you turn it ON. Default is OFF, and V2 adds a kill switch, daily loss stop and drawdown throttle on top.
+
+**Real money?**
+That is your decision alone. This is an educational tool, not financial advice.
 
 ## ⚠️ Risk warning
 
