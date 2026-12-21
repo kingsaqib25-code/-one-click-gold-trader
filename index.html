@@ -57,7 +57,6 @@ button,input{font:inherit}button{cursor:pointer}
 .diagbar{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:12px;font-weight:700;color:var(--muted);overflow:hidden;white-space:nowrap}
 .diagbar.warn{border-color:var(--amber);color:var(--amber-text);background:var(--amber-dim)}
 .diagbar.fail{border-color:var(--sell);color:var(--sell-text);background:var(--sell-dim)}
-.diagbar .grow{overflow:hidden;text-overflow:ellipsis}
 .pxstrip{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none;
   border-left:2px solid var(--line2);padding-left:12px}
 .pxstrip .lab{font-size:10px;font-weight:900;letter-spacing:.05em;color:#f97316}
@@ -89,9 +88,8 @@ button,input{font:inherit}button{cursor:pointer}
 #retryBtn.show{display:inline-block}
 /* slim strip: sirf last-60s value + sparkline bara, baqi tiny text */
 .diagbar{padding:0 10px;font-size:11px;gap:8px}
-.diagbar .grow{flex:1 1 auto;min-width:0}
-.pxstrip{gap:8px;padding-left:10px}
-.golddual{gap:8px;padding-left:8px;font-size:11px}
+.pxstrip{gap:8px;margin-left:0;width:100%;border-left:0;padding-left:0}
+.golddual{gap:8px;border-left:0;padding-left:0;font-size:11px}
 .golddual .lab{display:inline;font-size:9px;margin-right:4px}
 .golddual .gp{display:inline;font-size:12px}
 .golddual .ba{display:none}
@@ -100,6 +98,9 @@ button,input{font:inherit}button{cursor:pointer}
 .flowstrip{display:flex;align-items:center;gap:5px;flex:none;white-space:nowrap;font-size:11px;font-weight:800;color:var(--muted);border-left:2px solid var(--line2);padding-left:8px}
 .flowstrip b{font-size:11.5px;font-weight:900}
 .flowstrip .pos{color:#16c784}.flowstrip .neg{color:#f6465d}.flowstrip .zero{color:var(--muted)}
+.flowstrip #flowBtn{min-height:20px;padding:1px 7px;font-size:11px;line-height:1;border-radius:6px;margin-left:2px}
+@media (max-width:1250px){#pxSpark{display:none}.pxstrip .chg small{display:none}}
+@media (max-width:1080px){.pxstrip .chg{display:none}}
 .pxstrip .chg{font-size:14px;display:flex;align-items:baseline;gap:6px}
 .pxstrip .chg small{display:inline;font-size:9.5px}
 #pxSpark{height:20px;width:110px}
@@ -442,11 +443,11 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   .obbar .obb{min-width:92px;padding-left:7px}
   .obbar .obsp{min-width:70px}
   .obbar .obs{min-width:92px;padding-right:7px}
-  .diagbar .grow{display:none}
   .pxstrip{flex-wrap:wrap;row-gap:2px}
   .golddual{flex-wrap:wrap;row-gap:2px}
-  .golddual>.flowstrip{order:5;flex:1 1 100%;flex-direction:row;align-items:center;border-left:0;padding-left:0;font-size:10px;gap:4px;white-space:normal}
+  .golddual>.flowstrip{order:5;flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;border-left:0;padding-left:0;font-size:10px;gap:4px;white-space:normal}
   .flowstrip b{font-size:10.5px}
+  .flowstrip #flowBtn{min-height:30px;padding:3px 8px;font-size:10.5px}
   #retryBtn{position:absolute;right:6px;top:5px;padding:2px 7px;font-size:11px;z-index:2}
   .pxstrip{display:block;margin-left:0;border-left:0;padding-left:0;width:100%;min-width:0}
   .golddual{display:flex;align-items:center;gap:6px;border-left:0;padding-left:0;min-width:0;overflow:hidden}
@@ -570,7 +571,6 @@ img,canvas{max-width:100%}
       </div>
     </div>
     <button type="button" class="hbtn" id="scanBtn" title="Biggest 24h fallers and risers">Oversold/Overbought</button>
-    <button type="button" class="hbtn" id="flowBtn" title="Estimated money inflow / outflow from Binance taker volume">Inflow/Outflow</button>
     <div class="seg" id="candleSeg" role="group" aria-label="Candle size">
       <button type="button" data-sec="30" aria-pressed="true">30s</button>
       <button type="button" data-sec="60" aria-pressed="false">1m</button>
@@ -592,13 +592,13 @@ img,canvas{max-width:100%}
     <button type="button" class="hbtn" id="soundBtn" aria-pressed="false" title="BUY/SELL voice + vibration at 85% confirmation, CLOSE TRADE when signal weakens">🔇 Sound OFF</button>
     <button type="button" class="hbtn" id="themeBtn" aria-label="Light or dark theme">☀ Light</button>
   </header>
-  <div class="diagbar" id="diagBar"><span class="grow" id="diagText">Checking connection…</span><button type="button" id="retryBtn">Retry</button>
+  <div class="diagbar" id="diagBar"><button type="button" id="retryBtn">Retry</button>
     <div class="pxstrip" title="Real-time price movement (orange) — change over the last 60 seconds">
       <div class="golddual" title="Selected coin: spot price and futures price, both live, with the difference">
         <div><div class="lab" id="spotLab">XAU SPOT</div><div class="gp" id="spotPrice">—</div></div>
         <div><div class="lab" id="futLab">XAU FUTURES</div><div class="gp" id="futPrice">—</div></div>
         <div class="farq"><span id="pxFarq">diff —</span></div>
-        <div class="flowstrip" id="flowStrip" title="Inflow/Outflow estimate (Binance futures aggressive buy $ - sell $): Short = last 1 hour (15m/1h), Long = last 24 hours (4h/24h). Green + = inflow, red - = outflow. Updates every 30 seconds."><span>Short (15m/1h)</span><b id="flowShort" class="zero">—</b><span>· Long (4h/24h)</span><b id="flowLong" class="zero">—</b></div>
+        <div class="flowstrip" id="flowStrip" title="Inflow/Outflow estimate (Binance futures aggressive buy $ - sell $): 1m and 5m update every 15 seconds; Short = last 1 hour (15m/1h), Long = last 24 hours (4h/24h), update every 30 seconds. Green + = inflow, red - = outflow."><span>1m</span><b id="flow1m" class="zero">—</b><span>· 5m</span><b id="flow5m" class="zero">—</b><span>· Short (15m/1h)</span><b id="flowShort" class="zero">—</b><span>· Long (4h/24h)</span><b id="flowLong" class="zero">—</b><button type="button" class="hbtn" id="flowBtn" title="Estimated money inflow / outflow from Binance taker volume">Inflow/Outflow</button></div>
       </div>
       <div class="chg"><span id="pxChg">—</span><small>last 60 seconds</small></div>
       <canvas id="pxSpark" width="110" height="28" aria-label="Price movement sparkline"></canvas>
@@ -1119,27 +1119,20 @@ function setFeedLabel(){
   $("cvdTitle").textContent=isQuoteView()?"CVD — Tick Buy − Sell (quote ticks)":"CVD — Total Buy − Sell"}
 function feedUrl(){return tradeEndpoints()[feedIdx].url}
 function updateDiag(){
-  var now=Date.now();
-  var age=tradeDelay.lastMsgAt?Math.floor((now-tradeDelay.lastMsgAt)/1000):null;
-  var txt="Connection: "+sockState+(sockCode?" ("+sockCode+")":"")
-    +" · Endpoint: "+feedName()+" ("+(feedIdx+1)+"/"+tradeEndpoints().length+")"
-    +" · Messages: "+msgCount
-    +" · Last data: "+(age===null?"not yet":age+"s ago")
-    +(seedPrice!==null?" · Seed price: "+fmtPrice(seedPrice):"");
-  var bar=$("diagBar"),cls="diagbar";
+  var now=Date.now(),bar=$("diagBar"),cls="diagbar",warn="";
   if(cyclesFailed>=1&&!gotData){
-    txt="Browser is blocking data — download the file and open it in Chrome; previews can block live data. "
-      +"All endpoints tried. "+txt;
-    cls+=" fail";$("retryBtn").className="show";
+    warn="Browser is blocking data — download the file and open it in Chrome; previews can block live data.";
+    cls+=" fail";
   }else if(isQuoteView()&&spotFail>=3){
-    txt="XAUUSD data not coming — retrying every second. "+txt;
-    cls+=" warn";$("retryBtn").className="show";
+    warn="XAUUSD data not coming — retrying every second.";
+    cls+=" warn";
   }else if(symbol==="XAUUSDT"&&!gotData&&now-symChangedAt>15000){
-    txt="XAU (Gold) futures data not coming — tap BTC to test; if BTC works, only the gold feed has a problem. "+txt;
-    cls+=" warn";$("retryBtn").className="show";
-  }else $("retryBtn").className="";
-  if(diagMsg&&now<diagMsgUntil)txt=diagMsg+" · "+txt;
-  bar.className=cls;$("diagText").textContent=txt;$("diagText").title=txt}
+    warn="XAU (Gold) futures data not coming — tap BTC to test; if BTC works, only the gold feed has a problem.";
+    cls+=" warn";
+  }
+  $("retryBtn").className=warn?"show":"";
+  if(diagMsg&&now<diagMsgUntil)warn=diagMsg+(warn?" · "+warn:"");
+  bar.className=cls;bar.title=warn}
 function seedLastPrice(){
   var sym=feedSymbol();
   var urls=["https://fapi.binance.com/fapi/v1/ticker/price?symbol="+sym];
@@ -2397,46 +2390,85 @@ $("flowCoin").addEventListener("change",loadFlow);
 $("flowInt").addEventListener("change",loadFlow);
 $("flowShowNet").addEventListener("change",loadFlow);
 window.addEventListener("resize",function(){if($("flowModal").classList.contains("show"))loadFlow()});
-/* Top-strip Short/Long inflow-outflow (current symbol, every 30s) */
-var flowStripCache={},flowStripGen=0,flowStripLoading=false,flowStripPending=false;
+/* Top-strip inflow-outflow: 1m/5m every 15s, Short/Long every 30s (current symbol) */
+var flowStripCache={};
+var flowStripFastGen=0,flowStripFastLoading=false,flowStripFastPending=false;
+var flowStripSlowGen=0,flowStripSlowLoading=false,flowStripSlowPending=false;
 function flowStripFmt(v){if(v==null||!isFinite(v))return"—";
   return (v>0?"+":v<0?"−":"")+flowFmt(Math.abs(v))}
-function flowStripPaint(shortNet,longNet){
-  var a=$("flowShort"),b=$("flowLong");if(!a||!b)return;
-  a.textContent=flowStripFmt(shortNet);
-  a.className=shortNet>0?"pos":shortNet<0?"neg":"zero";
-  b.textContent=flowStripFmt(longNet);
-  b.className=longNet>0?"pos":longNet<0?"neg":"zero"}
-function flowStripLoad(force){
+function flowStripPaintOne(id,v){var el=$(id);if(!el)return;
+  el.textContent=flowStripFmt(v);
+  el.className=v>0?"pos":v<0?"neg":"zero"}
+function flowStripPaint(c){c=c||{};
+  flowStripPaintOne("flow1m",c.oneNet);
+  flowStripPaintOne("flow5m",c.fiveNet);
+  flowStripPaintOne("flowShort",c.shortNet);
+  flowStripPaintOne("flowLong",c.longNet)}
+function flowStripMerge(sym,patch){
+  var c=flowStripCache[sym]||{};
+  for(var k in patch)c[k]=patch[k];
+  flowStripCache[sym]=c;return c}
+function flowStripLoadFast(force){
   var sym=feedSymbol(),now=Date.now(),hit=flowStripCache[sym];
-  if(hit&&now-hit.at<25000){flowStripPaint(hit.shortNet,hit.longNet);if(!force)return}
-  if(flowStripLoading){flowStripPending=true;return}
-  flowStripLoading=true;
-  var gen=++flowStripGen;
+  if(hit)flowStripPaint(hit);
+  if(!force&&hit&&hit.fastAt&&now-hit.fastAt<14000)return;
+  if(flowStripFastLoading){if(force)flowStripFastPending=true;return}
+  flowStripFastLoading=true;
+  var gen=++flowStripFastGen;
+  flowKlines(sym,"1m",7).then(function(kl){
+    flowStripFastLoading=false;
+    if(gen!==flowStripFastGen||sym!==feedSymbol()){
+      if(flowStripFastPending){flowStripFastPending=false;flowStripLoadFast(true)}return}
+    var t=Date.now();
+    /* 1m = last 1 minute, 5m = last 5 minutes, from 1m candles */
+    var c=flowStripMerge(sym,{fastAt:t,
+      oneNet:flowSum(kl,t-60000,t+1).net,
+      fiveNet:flowSum(kl,t-300000,t+1).net});
+    flowStripPaint(c);
+    if(flowStripFastPending){flowStripFastPending=false;flowStripLoadFast(true)}
+  }).catch(function(){
+    flowStripFastLoading=false;
+    if(gen===flowStripFastGen&&sym===feedSymbol()&&!(flowStripCache[sym]&&flowStripCache[sym].fastAt)){
+      flowStripPaintOne("flow1m",null);flowStripPaintOne("flow5m",null)}
+    if(flowStripFastPending){flowStripFastPending=false;flowStripLoadFast(true)}
+  });
+}
+function flowStripLoadSlow(force){
+  var sym=feedSymbol(),now=Date.now(),hit=flowStripCache[sym];
+  if(hit)flowStripPaint(hit);
+  if(!force&&hit&&hit.slowAt&&now-hit.slowAt<29000)return;
+  if(flowStripSlowLoading){if(force)flowStripSlowPending=true;return}
+  flowStripSlowLoading=true;
+  var gen=++flowStripSlowGen;
   Promise.all([
     flowKlines(sym,"15m",8),
     flowKlines(sym,"1h",25),
     flowKlines(sym,"4h",7)
   ]).then(function(res){
-    flowStripLoading=false;
-    if(gen!==flowStripGen||sym!==feedSymbol()){
-      if(flowStripPending){flowStripPending=false;flowStripLoad(true)}return}
+    flowStripSlowLoading=false;
+    if(gen!==flowStripSlowGen||sym!==feedSymbol()){
+      if(flowStripSlowPending){flowStripSlowPending=false;flowStripLoadSlow(true)}return}
     var t=Date.now();
     /* Short (15m/1h) = last 1h from 15m candles; Long (4h/24h) = last 24h from 1h candles (4h fetched as guard/cross-check) */
     var shortNet=flowSum(res[0],t-3600000,t+1).net;
     var longNet=flowSum(res[1],t-86400000,t+1).net;
     if(!res[2]||!res[2].length)throw new Error("no 4h data");
-    flowStripCache[sym]={at:t,shortNet:shortNet,longNet:longNet};
-    flowStripPaint(shortNet,longNet);
-    if(flowStripPending){flowStripPending=false;flowStripLoad(true)}
+    flowStripPaint(flowStripMerge(sym,{slowAt:t,shortNet:shortNet,longNet:longNet}));
+    if(flowStripSlowPending){flowStripSlowPending=false;flowStripLoadSlow(true)}
   }).catch(function(){
-    flowStripLoading=false;
-    if(gen===flowStripGen&&sym===feedSymbol()&&!flowStripCache[sym])flowStripPaint(null,null);
-    if(flowStripPending){flowStripPending=false;flowStripLoad(true)}
+    flowStripSlowLoading=false;
+    if(gen===flowStripSlowGen&&sym===feedSymbol()&&!(flowStripCache[sym]&&flowStripCache[sym].slowAt)){
+      flowStripPaintOne("flowShort",null);flowStripPaintOne("flowLong",null)}
+    if(flowStripSlowPending){flowStripSlowPending=false;flowStripLoadSlow(true)}
   });
 }
+function flowStripLoad(force){
+  var hit=flowStripCache[feedSymbol()];
+  flowStripPaint(hit||{});
+  flowStripLoadFast(force);flowStripLoadSlow(force)}
 flowStripLoad(true);
-setInterval(function(){flowStripLoad(false)},30000);
+setInterval(function(){flowStripLoadFast(false)},15000);
+setInterval(function(){flowStripLoadSlow(false)},30000);
 
 
 window.addEventListener("resize",function(){renderBoard()});
