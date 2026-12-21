@@ -45,7 +45,7 @@ body{margin:0;background:var(--bg);color:var(--text);overflow:hidden;
   font-variant-numeric:tabular-nums}
 button,input{font:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
-.app{height:100dvh;display:grid;grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) minmax(0,1fr) var(--stripH,162px);gap:6px;padding:6px;position:relative}
+.app{height:100dvh;display:grid;grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) minmax(0,1fr) var(--stripH,148px);gap:6px;padding:6px;position:relative}
 /* V2 futuristic order-book bar: green BUY waiting, orange SPOOF, red SELL waiting */
 .obwrap{display:grid;grid-template-rows:minmax(0,1fr);min-height:0;position:relative}
 .obbar{display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--line2);background:var(--panel2)}
@@ -84,10 +84,11 @@ button,input{font:inherit}button{cursor:pointer}
 .bbbar .fb{background:var(--buy)}.bbbar .fr{background:var(--sell)}
 .bbverdict{text-align:center;font-size:16px;font-weight:900;margin-top:6px}
 .pctcorner{margin-top:auto;padding-top:4px;border-top:1px solid var(--line)}
-.dirline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 5px;margin-top:5px;padding-top:5px;border-top:1px solid var(--line);font-size:11px;font-weight:800;color:var(--muted);line-height:1.25;text-align:center}
-.dirline b{font-size:11.5px;font-weight:900}
+.dirline{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:2px 5px;flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.25;white-space:normal}
+.dirline b{font-size:12px;font-weight:900;white-space:nowrap}
 .dirline .pos{color:#16c784}.dirline .neg{color:#f6465d}.dirline .wait{color:var(--muted)}
-@media (max-width:900px){.dirline{font-size:10.5px}.dirline b{font-size:11px}}
+@media (max-width:1150px){.dirline{font-size:10.5px;gap:1px 4px}.dirline b{font-size:11px}}
+@media (max-width:900px){.dirline{flex:1 1 100%;font-size:10.5px}.dirline b{font-size:11px}}
 
 #retryBtn{display:none;background:var(--amber);color:#141414;border:0;border-radius:6px;font-weight:900;font-size:12px;padding:3px 10px}
 #retryBtn.show{display:inline-block}
@@ -614,7 +615,7 @@ img,canvas{max-width:100%}
   <main>
     <div class="mainhead">
       <span>Footprint Candles — <span style="color:var(--sell-text)">SELL (Bid)</span> | Candle | <span style="color:var(--buy-text)">BUY (Ask)</span></span>
-      <span class="note" id="mainNote">Number = how much gold (ounces) traded, not dollars · yellow line = POC</span>
+      <div class="dirline" id="dirLine" title="Direction estimate from Binance futures (5m, updates every 60s): Top Trader Long 40% + Taker Buy 40% + Retail contrarian 20%. Liq Magnet is an estimate from crowded long/short ratios, not CoinGlass liquidation data. A liquidation magnet is not a guarantee — price needs a push. Confirm with footprint."><span>Direction:</span><b id="dirDir" class="wait">WAIT</b><b id="dirScore" class="wait">—</b><span>· Retail Long</span><b id="dirRetail">—</b><span>· Top Long</span><b id="dirTop">—</b><span>· Taker Buy</span><b id="dirTaker">—</b><span>· Magnet</span><b id="dirMagnet" class="wait">— est</b></div>
       <span class="maxblock" id="maxBlockInfo" title="Largest single bid/ask block across the visible candles">Max block: —</span>
       <span class="unitseg" id="unitSeg" title="Qty = amount traded · $ Value = qty x price in dollars"><button type="button" data-mode="qty" aria-pressed="true">Qty</button><button type="button" data-mode="usd" aria-pressed="false">$ Value</button></span>
       <span class="right" id="feedText">Feed: Binance</span>
@@ -655,7 +656,6 @@ img,canvas{max-width:100%}
       <h3>Verdict — Live Candle</h3>
       <div class="verdict" id="verdict">WAIT</div>
       <div class="subline" id="statLine">Delta — · Volume —</div>
-      <div class="dirline" id="dirLine" title="Direction estimate from Binance futures (5m, updates every 60s): Top Trader Long 40% + Taker Buy 40% + Retail contrarian 20%. Liq Magnet is an estimate from crowded long/short ratios, not CoinGlass liquidation data. A liquidation magnet is not a guarantee — price needs a push. Confirm with footprint."><span>Direction:</span><b id="dirDir" class="wait">WAIT</b><b id="dirScore" class="wait">—</b><span>· Retail Long</span><b id="dirRetail">—</b><span>· Top Long</span><b id="dirTop">—</b><span>· Taker Buy</span><b id="dirTaker">—</b><span>· Magnet</span><b id="dirMagnet" class="wait">— est</b></div>
       <div class="absorb" id="absorption"></div>
       <div class="pctcorner">
         <div class="totals" style="margin-top:0"><span class="b" id="buyPctBig">BUY —</span><span class="s" id="sellPctBig">SELL —</span></div>
@@ -757,7 +757,7 @@ img,canvas{max-width:100%}
       <li><b>If data does not come:</b> the page opens on <b>XAUUSDT</b>. Test <b>BTC</b> — if BTC works, only the gold feed has a problem; if BTC also fails, the browser is blocking data. Open the file in <b>Chrome</b>, previews can block live data.</li>
       <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button opens the <b>RSI Heatmap</b>: multi-timeframe RSI(14) table (1m/5m/15m/1H/4H/12H/1D) like CoinGlass RSI Heatmap, filters for overbought/oversold (1m/5m: 80+ red / 20 or below green; 15m+: 75+ red / 25 or below green), multi-TF confluence (4+ timeframes near their zone, same side) and your starred watchlist; click a coin to load it. Data loads only when the window opens; <b>Live</b> refreshes every 60 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
       <li><b>Inflow/Outflow button:</b> estimated money flow like CoinGlass, but honest: it is <b>not</b> real exchange inflow. Netflow = aggressive buy $ − aggressive sell $ from Binance futures taker volume. Green bars = buyers pushing money in, red = sellers pushing out, yellow line = price. <b>Money Flow Score −100 to +100</b> mixes short timeframe (15m/1h) and long timeframe (4h/24h): both same side = INFLOW STRONG / OUTFLOW STRONG; short against long = bounce inside the bigger flow, be careful. Interval can be 1m to 4h (5m default) and the panel auto-refreshes every 10 seconds while open, so the last bar stays live. History table shows netflow for 1m to 7d, today vs yesterday. Hint only — confirm with footprint before entry.</li>
-      <li><b>Direction line (Verdict card):</b> one compact line — <b>Direction LONG / SHORT / WAIT + score</b>, <b>Retail Long %</b> (all accounts), <b>Top Trader Long %</b> (big traders, position size) and <b>Taker Buy %</b> (aggressive buyers, 5m, Binance futures, updates every 60 seconds). Score = Top Trader 40% + Taker Buy 40% + Retail contrarian 20% (when retail is too crowded long, that counts against long). <b>Liq Magnet UP/DOWN (est)</b> is only an estimate from crowded ratios: many longs = long liquidations sit below, magnet DOWN; many shorts = short liquidations sit above, magnet UP. CoinGlass lesson: <b>a liquidation magnet is not a guarantee</b> — price goes there only if real buying/selling pushes it. Whales vs retail often disagree: small accounts can be 70% long while whale money is mostly short. Direction line is a hint, footprint decides the entry.</li>
+      <li><b>Direction line (Footprint Candles title bar):</b> one compact line — <b>Direction LONG / SHORT / WAIT + score</b>, <b>Retail Long %</b> (all accounts), <b>Top Trader Long %</b> (big traders, position size) and <b>Taker Buy %</b> (aggressive buyers, 5m, Binance futures, updates every 60 seconds). Score = Top Trader 40% + Taker Buy 40% + Retail contrarian 20% (when retail is too crowded long, that counts against long). <b>Liq Magnet UP/DOWN (est)</b> is only an estimate from crowded ratios: many longs = long liquidations sit below, magnet DOWN; many shorts = short liquidations sit above, magnet UP. CoinGlass lesson: <b>a liquidation magnet is not a guarantee</b> — price goes there only if real buying/selling pushes it. Whales vs retail often disagree: small accounts can be 70% long while whale money is mostly short. Direction line is a hint, footprint decides the entry.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -817,7 +817,6 @@ function fmtBox(qty,price){if(!qty)return"0";
   return valueMode==="usd"?fmtMoney(qty*(price||0)):fmtVol(qty)}
 function unitWord(){return symbol.indexOf("XAU")===0?"gold (ounce)":SYMBOLS[symbol].unit}
 function updateUnitNotes(){var u=unitWord();
-  $("mainNote").textContent="Number = how much "+u+" traded, not dollars · yellow line = POC";
   $("vpNote").textContent="Right number = total "+u+" traded at that price · LVN = low-volume row · ⏱ = candles at price"}
 function fmtSigned(v){if(!v)return"0";return(v>0?"+":"−")+fmtVol(Math.abs(v))}
 function fmtPrice(p){if(p===null||p===undefined)return"—";
@@ -1120,9 +1119,6 @@ function setFeedLabel(){
   $("feedText").textContent=isQuoteView()
     ?"Feed: XAUUSD quote ticks — not real volume, price movement only"
     :"Feed: Binance "+feedName()+" · "+symbol+" · Farq: PKT UTC+5";
-  $("mainNote").textContent=isQuoteView()
-    ?"XAUUSD quote ticks — not real volume, price movement only · up tick buy, down tick sell"
-    :"Real buy/sell value at every price inside each candle · yellow line = POC · last candle is LIVE";
   $("cvdTitle").textContent=isQuoteView()?"CVD — Tick Buy − Sell (quote ticks)":"CVD — Total Buy − Sell"}
 function feedUrl(){return tradeEndpoints()[feedIdx].url}
 function updateDiag(){
@@ -2131,7 +2127,7 @@ setInterval(function(){var now=Date.now(),ms=obMinuteStart(now);
 
 /* ---------- resizable sections header->footer (desktop), layout saved ---------- */
 /* LAYOUT-LOGIC-START */
-var LAYOUT_DEF={headH:46,diagH:24,obH:20,stripH:162,cols:[1.25,1.1,1.1,1,1.15]};
+var LAYOUT_DEF={headH:46,diagH:24,obH:20,stripH:148,cols:[1.25,1.1,1.1,1,1.15]};
 var LAYOUT_LIMITS={headH:[34,90],diagH:[16,60],obH:[12,48],stripH:[90,340]};
 function layoutClamp(k,v){var L=LAYOUT_LIMITS[k];v=+v;if(!isFinite(v))v=LAYOUT_DEF[k];
   return Math.max(L[0],Math.min(L[1],v))}
