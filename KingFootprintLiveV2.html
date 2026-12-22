@@ -247,7 +247,7 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 .shadow-overlay{position:absolute;inset:0;z-index:5;pointer-events:none}
 .shadow-wick{position:absolute;right:15px;width:2px;z-index:2;background:#94a3b8}
 .shadow-body{position:absolute;right:6px;width:20px;z-index:3;border:1.5px dashed #cbd5e1;border-radius:2px;min-height:3px;box-sizing:border-box}
-.shadow-lab{position:absolute;right:30px;z-index:4;transform:translateY(-50%);text-align:center;font-size:10px;font-weight:900;line-height:1.25;color:#e2e8f0;background:rgba(11,14,17,.9);border:1px solid #64748b;border-radius:5px;padding:2px 5px;white-space:normal;overflow:hidden}
+.shadow-lab{position:absolute;right:4px;z-index:9;transform:translateY(-50%);text-align:center;font-size:9.5px;font-weight:900;line-height:1.25;color:#e2e8f0;background:rgba(11,14,17,.9);border:1px solid #64748b;border-radius:5px;padding:2px 5px;white-space:nowrap;overflow:hidden;max-width:calc(100% - 8px);pointer-events:none}
 .strip{display:grid;grid-template-columns:1.25fr 1.1fr 1.1fr 1fr 1.15fr;gap:6px;min-height:0}
 .sectablewrap{flex:1;min-height:0;overflow:hidden}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);
@@ -873,7 +873,7 @@ img,canvas{max-width:100%}
       <li><b>Inflow/Outflow button:</b> estimated money flow like CoinGlass, but honest: it is <b>not</b> real exchange inflow. Netflow = aggressive buy $ − aggressive sell $ from Binance futures taker volume. Green bars = buyers pushing money in, red = sellers pushing out, yellow line = price. <b>Money Flow Score −100 to +100</b> mixes short timeframe (15m/1h) and long timeframe (4h/24h): both same side = INFLOW STRONG / OUTFLOW STRONG; short against long = bounce inside the bigger flow, be careful. Interval can be 1m to 4h (5m default) and the panel auto-refreshes every 10 seconds while open, so the last bar stays live. History table shows netflow for 1m to 7d, today vs yesterday. Hint only — confirm with footprint before entry.</li>
       <li><b>Direction line (title bar):</b> one compact line — <b>Direction LONG / SHORT / WAIT + score</b>, <b>Retail Long %</b> (all accounts), <b>Top Trader Long %</b> (big traders, position size) and <b>Taker Buy %</b> (aggressive buyers, 5m, Binance futures, updates every 60 seconds). Score = Top Trader 40% + Taker Buy 40% + Retail contrarian 20% (when retail is too crowded long, that counts against long). <b>Liq Magnet UP/DOWN (est)</b> is only an estimate from crowded ratios: many longs = long liquidations sit below, magnet DOWN; many shorts = short liquidations sit above, magnet UP. CoinGlass lesson: <b>a liquidation magnet is not a guarantee</b> — price goes there only if real buying/selling pushes it. Whales vs retail often disagree: small accounts can be 70% long while whale money is mostly short. Direction line is a hint, footprint decides the entry. <b>Liq ↑3% / ↓3% (est)</b> guesses how much liquidation money sits within a 3% move: up = shorts forced to buy if price rises, down = longs forced to sell if price falls. Hover the line for 1% / 3% / 5%. It is built from Binance Open Interest split by retail/top long % with assumed leverage buckets — an estimate, <b>not CoinGlass real liquidation data</b>. Bigger side = stronger magnet that way, still not a guarantee. <b>Gap BUY +x% to price / SELL -x% to price / No gap</b> is the live order-book gap prediction on the main screen (depth20, every second): a big bid wall with a thin ask side means price can move up to the next ask wall before real sell orders block it, and the sell mirror below. Walls can cancel/spoof, so treat it as an early indication only — footprint confirmation still decides.</li>
       <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls; if a big bid wall sits with a thin ask side, the banner shows <b>BUY gap +x% move possible</b> to the next ask wall (sell mirror). Walls can cancel/spoof — confirm with footprint before entry.</li>
-      <li><b>Shadow candle (grey, inside the live candle):</b> next-move projection from the live order book, drawn inside the existing live candle column — no extra space. A big wall on one side with thin/empty orders on the other side means price can jump fast through the empty block to the next wall — the grey shadow candle at the right edge of the live candle shows that side, with <b>Gap +x.xx% to price</b> (up) or <b>Gap -x.xx%</b> (down). <b>Light grey = weak gap, dark grey = strong gap</b> (gap size + imbalance + wall strength). It updates with every depth tick: <b>if the wall cancels/spoofs, the shadow disappears at once</b>; no clear gap = no shadow. Estimate only, not a signal — the BUY/SELL sound formula is unchanged, footprint confirmation still decides. The Live Chart draws the same grey shadow candle right of the last candle.</li>
+      <li><b>Shadow candle (grey, inside the live candle):</b> next-move projection from the live order book, drawn inside the existing live candle column — no extra space. A big wall on one side with thin/empty orders on the other side means price can jump fast through the empty block to the next wall — the grey shadow candle at the right edge of the live candle shows that side, and its <b>Gap +x.xx% to price</b> (up) or <b>Gap -x.xx%</b> (down) label sits on the previous candle's side so the live candle numbers and price tag stay visible. <b>Light grey = weak gap, dark grey = strong gap</b> (gap size + imbalance + wall strength). It updates with every depth tick: <b>if the wall cancels/spoofs, the shadow disappears at once</b>; no clear gap = no shadow. Estimate only, not a signal — the BUY/SELL sound formula is unchanged, footprint confirmation still decides. The Live Chart draws the same grey shadow candle right of the last candle.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -2339,10 +2339,14 @@ function shadowTick(){var now=Date.now();
   dirGapRender();shadowPaint()}
 function shadowPaint(){
   var board=$("board");if(!board)return;
-  var live=board.querySelectorAll(".candle")[5];
+  var candles=board.querySelectorAll(".candle");
+  var live=candles[candles.length-1];
+  var prev=candles.length>1?candles[candles.length-2]:null;
   var body=live?live.querySelector(".cbody"):null;
-  if(!body)return;
+  var prevBody=prev?prev.querySelector(".cbody"):null;
   var old=$("shadowOverlay");if(old)old.remove();
+  var oldLab=$("shadowLabel");if(oldLab)oldLab.remove();
+  if(!body)return;
   var sh=shadowNow();
   if(!sh||!fpScale)return; /* no gap / wall cancel = shadow gayab */
   var top=fpScale.top,span=fpScale.nRows*fpScale.db;
@@ -2361,9 +2365,16 @@ function shadowPaint(){
   ov.id="shadowOverlay";ov.className="shadow-overlay";
   ov.title="Shadow candle = next-move projection from the live order-book gap. Grey = estimate only: big wall one side + thin orders the other side, price can jump through the empty block to the next wall. Light grey = weak gap, dark grey = strong gap. If the wall cancels/spoofs, the shadow disappears at once. Not a signal — footprint confirmation decides.";
   ov.innerHTML='<div class="shadow-wick" style="top:'+bodyTop+'%;height:'+bodyH+'%;opacity:'+alpha+'"></div>'
-    +'<div class="shadow-body" style="top:'+bodyTop+'%;height:'+bodyH+'%;background:'+fill+'"></div>'
-    +'<div class="shadow-lab" style="top:'+labY+'%">'+arrow+' Gap '+sign+sh.pct.toFixed(2)+'%<br>to '+fmtPrice(sh.to)+(beyond?" "+arrow:"")+'</div>';
-  body.appendChild(ov)}
+    +'<div class="shadow-body" style="top:'+bodyTop+'%;height:'+bodyH+'%;background:'+fill+'"></div>';
+  body.appendChild(ov);
+  /* Label previous candle ke area me (live candle ke left side), taake live
+     candle ke numbers aur right price tag ki visibility khatam na ho.
+     Shadow khud live candle ke andar hi rehti hai. */
+  var lab=document.createElement("div");
+  lab.id="shadowLabel";lab.className="shadow-lab";lab.style.top=labY+"%";
+  lab.innerHTML=arrow+' Gap '+sign+sh.pct.toFixed(2)+'%<br>to '+fmtPrice(sh.to)+(beyond?" "+arrow:"");
+  if(!prevBody){lab.style.right="auto";lab.style.left="4px"}
+  (prevBody||body).appendChild(lab)}
 function obRender(){dirGapRender();shadowPaint();
   var sm=obSmoothAvg(obSamples,Date.now(),5000),v=sm.n?sm:obValues(),bp=obBuyPct(v.bid,v.ask),sp=obCur?obSpoofPct(obCur.spoof,obCur.wallSeen):0;
   var total=100+sp,bw=Math.max(18,bp/total*100),sw=Math.max(18,(100-bp)/total*100),ow=Math.max(14,100-bw-sw);
