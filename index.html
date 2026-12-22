@@ -195,13 +195,21 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 @media (max-width:1150px){.mainhead .note{display:none}.maxblock{font-size:11px}}
 .unitseg{display:flex;gap:3px;margin-left:auto}.unitseg button{background:var(--panel2);color:var(--muted);border:1px solid var(--line2);border-radius:7px;padding:2px 9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.unitseg button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#141414}
 .mainhead .right{margin-left:0;color:var(--muted);font-size:12px;font-weight:700}
-.board{display:grid;grid-template-columns:82px repeat(6,minmax(0,1fr));min-height:0}
-.axis{display:grid;grid-template-rows:44px minmax(0,1fr);border-right:1px solid var(--line);background:var(--panel2)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 82px;min-height:0}
+.boardwrap{position:relative;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
+.boardwrap .board{min-height:0;height:100%}
+.curline{position:absolute;left:0;right:0;border-top:2px solid var(--amber);box-shadow:0 0 6px var(--amber);z-index:6;pointer-events:none;transform:translateY(-1px)}
+.axis .curtag{position:absolute;left:2px;right:2px;transform:translateY(-50%);background:var(--amber);color:#141414;border-radius:4px;font-size:11px;font-weight:900;text-align:center;padding:1px 0;z-index:7;pointer-events:none;white-space:nowrap;overflow:hidden}
+.fp-band{position:absolute;left:0;background:rgba(240,185,11,.14);border-top:1px dashed rgba(240,185,11,.8);border-bottom:1px dashed rgba(240,185,11,.8);z-index:8;pointer-events:none;display:none}
+.fp-vline{position:absolute;top:44px;bottom:0;border-left:1px dashed rgba(240,185,11,.8);z-index:8;pointer-events:none;display:none}
+.fp-read{position:absolute;z-index:9;pointer-events:none;display:none;background:rgba(11,14,17,.92);color:#e8edf2;border:1px solid var(--amber);border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:800;line-height:1.35;white-space:nowrap}
+.fp-read .b{color:#16c784}.fp-read .s{color:#f6465d}
+.axis{display:grid;grid-template-rows:44px minmax(0,1fr);border-left:1px solid var(--line);background:var(--panel2);position:relative;z-index:5}
 .axis .ahead{display:flex;align-items:center;justify-content:center;color:var(--muted);
   font-size:10px;font-weight:900;letter-spacing:.05em;border-bottom:1px solid var(--line);text-align:center}
 .axisrows{position:relative;overflow:hidden}
-.axisrow{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:flex-end;gap:4px;
-  padding:0 4px 0 2px;color:var(--muted);font-size:11px;font-weight:800;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.axisrow{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;
+  padding:0 2px 0 6px;color:var(--muted);font-size:11px;font-weight:800;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
 .axisrow.poc{color:var(--amber-text);background:var(--amber-dim)}
 .axisrow .poctag{flex:none;background:var(--amber);color:#141414;border-radius:4px;
   font-size:9px;font-weight:900;padding:0 4px;line-height:1.5}
@@ -538,8 +546,8 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   main{height:68dvh;min-height:430px;grid-template-rows:auto minmax(0,1fr)}
   .mainhead{flex-wrap:wrap;height:auto;white-space:normal;padding:6px 8px}
   .unitseg button{min-height:38px;padding:6px 12px}
-  .board{grid-template-columns:76px repeat(6,minmax(150px,1fr));overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-  .axis{position:sticky;left:0;z-index:5}
+  .board{grid-template-columns:repeat(6,minmax(150px,1fr)) 76px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .axis{position:sticky;right:0;z-index:5}
   .candle{scroll-snap-align:end}
   .cell{font-size:14px}
   .strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
@@ -590,7 +598,7 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   .golddual{gap:5px}.golddual .gp{font-size:14px}.golddual .farq{font-size:10px;padding:3px 3px}
   .golddual .lab{font-size:7px;letter-spacing:0}
   main{height:62dvh;min-height:400px}
-  .board{grid-template-columns:70px repeat(6,minmax(142px,1fr))}
+  .board{grid-template-columns:repeat(6,minmax(142px,1fr)) 70px}
   .strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .strip .card:nth-child(5){grid-column:1/-1}
   .card{padding:8px 7px}
@@ -687,7 +695,7 @@ img,canvas{max-width:100%}
       <span class="right" id="histStatus"></span>
       <span class="right" id="countdown"></span>
     </div>
-    <div class="board" id="board"></div>
+    <div class="boardwrap" id="boardWrap"><div class="board" id="board"></div><div class="fp-band" id="fpBand"></div><div class="fp-vline" id="fpVline"></div><div class="fp-read" id="fpRead"></div></div>
   </main>
   <section class="strip">
     <div class="card sec-card">
@@ -1742,19 +1750,23 @@ function renderBoard(){
   var pocIdx=list.map(function(c,i){var best=null,bt=-1;
     Object.keys(aggs[i]).forEach(function(k){var t=aggs[i][k].buy+aggs[i][k].sell;
       if(t>bt){bt=t;best=+k}});return best});
-  var html='<div class="axis"><div class="ahead">PRICE<br>'+(factor>1?"row $"+fmtVol(db):"")+'</div><div class="axisrows">';
+  var curY=lastPrice!==null?yPct(lastPrice):null;
+  var axisHtml='<div class="axis"><div class="ahead">PRICE<br>'+(factor>1?"row $"+fmtVol(db):"")+'</div><div class="axisrows">';
   for(var r=0;r<nRows;r++){var idx=topIdx-1-r;
     var isPoc=pocIdx[5]===idx;
-    html+='<div class="axisrow'+(isPoc?" poc":"")+'" style="top:'+(r*rowPct)+'%;height:'+rowPct+'%">'
+    axisHtml+='<div class="axisrow'+(isPoc?" poc":"")+'" style="top:'+(r*rowPct)+'%;height:'+rowPct+'%">'
       +"<span>"+fmtPrice(idx*db)+"</span>"
       +(isPoc?'<span class="poctag">POC</span>':"")+"</div>"}
-  html+="</div></div>";
+  if(curY!==null)axisHtml+='<div class="curtag" style="top:'+curY+'%">'+fmtPrice(lastPrice)+"</div>";
+  axisHtml+="</div></div>";
+  var html="";
   list.forEach(function(c,ci){
     var isLive=ci===5;
     html+='<div class="candle'+(isLive?" live":"")+'">';
     if(!c){
       html+='<div class="chead"><div class="time">—</div><div class="pct">wait</div></div>'
-        +'<div class="cbody"><div class="emptycol">candle<br>forming</div></div></div>';
+        +'<div class="cbody"><div class="emptycol">candle<br>forming</div>'
+        +(curY!==null?'<div class="curline" style="top:'+curY+'%"></div>':"")+"</div></div>";
       return}
     var total=c.buy+c.sell;
     html+='<div class="chead"><div class="time">'+fmtPKT(c.start)
@@ -1783,9 +1795,52 @@ function renderBoard(){
       html+='<div class="fprow'+(isP?" poc":"")+'" style="top:'+(r2*rowPct)+'%;height:'+rowPct+'%">'
         +'<div class="'+bCls+'">'+(isMaxB?'<span class="maxtag">★ MAX</span>':"")+fmtBox(a.buy,idx2*db)+'</div><div class="lane"></div>'
         +'<div class="'+sCls+'">'+(isMaxS?'<span class="maxtag">★ MAX</span>':"")+fmtBox(a.sell,idx2*db)+"</div></div>"}
+    if(curY!==null)html+='<div class="curline" style="top:'+curY+'%"></div>';
     html+="</div></div>"});
+  html+=axisHtml;
   board.innerHTML=html;
-  if(window.innerWidth<=900&&!board.dataset.mobScrolled){board.dataset.mobScrolled="1";board.scrollLeft=board.scrollWidth}}
+  fpScale={top:topIdx*db,topIdx:topIdx,db:db,nRows:nRows,aggs:aggs,
+    starts:list.map(function(c){return c?c.start:null}),
+    axisW:(board.querySelector(".axis")||{}).offsetWidth||82};
+  if(window.innerWidth<=900&&!board.dataset.mobScrolled){board.dataset.mobScrolled="1";board.scrollLeft=board.scrollWidth}
+  fpCrossRefresh()}
+
+/* ---------- Footprint crosshair: hover/tap price+time readout, row highlight ---------- */
+var fpScale=null,fpHover=null;
+function fpCrossHide(){fpHover=null;["fpBand","fpVline","fpRead"].forEach(function(id){var e=$(id);if(e)e.style.display="none"})}
+function fpCrossRefresh(){if(fpHover)fpCrossShow(fpHover.x,fpHover.y)}
+function fpCrossShow(x,y){
+  var wrap=$("boardWrap"),board=$("board");if(!wrap||!board||!fpScale)return;
+  var W=wrap.clientWidth,H=wrap.clientHeight,headH=44,bodyH=H-headH;
+  if(bodyH<=0||y<headH||y>H){fpCrossHide();return}
+  fpHover={x:x,y:y};
+  var frac=(y-headH)/bodyH;
+  var price=fpScale.top-frac*fpScale.nRows*fpScale.db;
+  var idx=Math.max(fpScale.topIdx-fpScale.nRows,Math.min(fpScale.topIdx-1,Math.floor(price/fpScale.db+1e-9)));
+  var rowTop=headH+((fpScale.top-(idx+1)*fpScale.db)/(fpScale.nRows*fpScale.db))*bodyH;
+  var rowH=bodyH/fpScale.nRows;
+  var band=$("fpBand"),vl=$("fpVline"),read=$("fpRead");
+  band.style.display="block";band.style.top=rowTop+"px";band.style.height=rowH+"px";
+  band.style.right=fpScale.axisW+"px";
+  var contentW=board.scrollWidth,colW=Math.max(1,(contentW-fpScale.axisW)/6);
+  var ci=Math.floor((x+board.scrollLeft)/colW);
+  var inAxis=x>W-fpScale.axisW;
+  if(ci>=0&&ci<6&&!inAxis){vl.style.display="block";vl.style.left=x+"px"}else vl.style.display="none";
+  var a=(ci>=0&&ci<6&&fpScale.aggs[ci]&&fpScale.aggs[ci][idx])||{buy:0,sell:0};
+  var when=(ci>=0&&ci<6&&fpScale.starts[ci])?fmtPKT(fpScale.starts[ci]):"—";
+  read.innerHTML="Price <b>"+fmtPrice(price)+"</b> · row "+fmtPrice(idx*fpScale.db)
+    +"<br>"+when+' · <span class="b">BUY '+fmtBox(a.buy,idx*fpScale.db)
+    +'</span> · <span class="s">SELL '+fmtBox(a.sell,idx*fpScale.db)+"</span>";
+  read.style.display="block";
+  var rw=read.offsetWidth,rh=read.offsetHeight;
+  read.style.left=Math.max(4,Math.min(W-rw-4,x+14))+"px";
+  read.style.top=Math.max(4,Math.min(H-rh-4,y+14))+"px"}
+(function(){var wrap=$("boardWrap");if(!wrap)return;
+  function pos(e){var r=wrap.getBoundingClientRect();fpCrossShow(e.clientX-r.left,e.clientY-r.top)}
+  wrap.addEventListener("pointermove",pos);
+  wrap.addEventListener("pointerdown",pos);
+  wrap.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")fpCrossHide()});
+  var board=$("board");if(board)board.addEventListener("scroll",fpCrossRefresh)})();
 
 /* ---------- Sound alerts: 85% confirmation BUY/SELL, weak par CLOSE TRADE ---------- */
 /* SIGNAL-LOGIC-START */
@@ -2973,19 +3028,31 @@ function lcDrawInner(){var cv=$("lcCanvas");if(!cv||!lc.open)return;var wrap=$("
     x.fillStyle="rgba(11,14,17,.85)";x.fillRect(4,sy+3,x.measureText(_lt).width+10,16);
     x.fillStyle=color;x.fillText(_lt,9,sy+11);x.font="700 10.5px sans-serif"})}
   var lcLast=rows[rows.length-1];
-  if(lcLast){var ly=Y(lcLast.c);x.strokeStyle="#f0b90b";x.setLineDash([2,3]);
-    x.beginPath();x.moveTo(0,ly);x.lineTo(plotW,ly);x.stroke();x.setLineDash([]);
-    x.fillStyle="#f0b90b";x.fillRect(plotW+2,ly-9,axisW-4,18);x.fillStyle="#111";
-    x.font="900 10.5px sans-serif";x.fillText(lcFmt(lcLast.c),plotW+6,ly)}
+  lc._scale={hi:hi,lo:lo,mainH:mainH,plotW:plotW,axisW:axisW};
+  if(lcLast){var ly=Y(lcLast.c);x.strokeStyle="#f0b90b";x.lineWidth=1.8;x.setLineDash([6,3]);
+    x.beginPath();x.moveTo(0,ly);x.lineTo(plotW,ly);x.stroke();x.setLineDash([]);x.lineWidth=1;
+    x.fillStyle="#f0b90b";x.fillRect(plotW+1,ly-10,axisW-2,20);x.fillStyle="#111";
+    x.font="900 11px sans-serif";x.fillText(lcFmt(lcLast.c),plotW+5,ly)}
   if(lc.mouse&&lc.mouse.x<plotW){x.strokeStyle=txt;x.setLineDash([4,4]);
     x.beginPath();x.moveTo(lc.mouse.x,0);x.lineTo(lc.mouse.x,H-sub);x.stroke();
-    x.beginPath();x.moveTo(0,lc.mouse.y);x.lineTo(plotW,lc.mouse.y);x.stroke();x.setLineDash([])}}
+    x.beginPath();x.moveTo(0,lc.mouse.y);x.lineTo(plotW,lc.mouse.y);x.stroke();x.setLineDash([]);
+    if(lc.mouse.y<=mainH){var _cp=hi-(lc.mouse.y-8)/Math.max(1,mainH-16)*(hi-lo);
+      x.fillStyle=light?"#334155":"#2b3644";x.fillRect(plotW+1,lc.mouse.y-9,axisW-2,18);
+      x.fillStyle="#fff";x.font="900 10.5px sans-serif";x.fillText(lcFmt(_cp),plotW+5,lc.mouse.y)}
+    var _ci=Math.floor(lc.mouse.x/plotW*rows.length);
+    if(_ci>=0&&_ci<rows.length){var _d=new Date(rows[_ci].t);
+      var _tt=pad(_d.getHours())+":"+pad(_d.getMinutes());
+      x.font="900 10px sans-serif";var _tw=x.measureText(_tt).width+10;
+      var _tx=Math.max(0,Math.min(plotW-_tw,lc.mouse.x-_tw/2));
+      x.fillStyle=light?"#334155":"#2b3644";x.fillRect(_tx,H-sub-19,_tw,16);
+      x.fillStyle="#fff";x.fillText(_tt,_tx+5,H-sub-11)}}}
 function lcTipShow(e){var wrap=$("lcWrap"),r=wrap.getBoundingClientRect(),vis=lcVisible();
   var mx=e.clientX-r.left,my=e.clientY-r.top;lc.mouse={x:mx,y:my};
   var plotW=r.width-72,idx=Math.floor(mx/plotW*vis.rows.length);
   var tip=$("lcTip");if(idx<0||idx>=vis.rows.length){tip.style.display="none";lcDraw();return}
   var c=vis.rows[idx],chg=c.o?(c.c-c.o)/c.o*100:0,d=new Date(c.t);
-  tip.innerHTML=d.toLocaleString()+"<br>O "+lcFmt(c.o)+" · H "+lcFmt(c.h)+"<br>L "+lcFmt(c.l)+" · C "+lcFmt(c.c)+
+  var _sc=lc._scale,_cur=_sc&&my<=_sc.mainH?_sc.hi-(my-8)/Math.max(1,_sc.mainH-16)*(_sc.hi-_sc.lo):null;
+  tip.innerHTML=d.toLocaleString()+(_cur!==null?" · Cursor "+lcFmt(_cur):"")+"<br>O "+lcFmt(c.o)+" · H "+lcFmt(c.h)+"<br>L "+lcFmt(c.l)+" · C "+lcFmt(c.c)+
     "<br>Change "+(chg>=0?"+":"")+chg.toFixed(2)+"% · Vol "+fmtVol(c.v);
   tip.style.display="block";tip.style.left=Math.min(r.width-190,mx+14)+"px";
   tip.style.top=Math.max(6,Math.min(r.height-90,my+12))+"px";lcDraw()}
@@ -3059,8 +3126,10 @@ lcCv.addEventListener("pointermove",function(e){
     var per=Math.max(1.5,($("lcWrap").clientWidth-72)/Math.max(10,lc.view));
     lc.offset=Math.max(0,Math.min(Math.max(0,lc.candles.length-20),lc.drag.off+Math.round(dx/per)));lcDraw()}
   else if(e.pointerType==="mouse")lcTipShow(e)});
-function lcPtrEnd(e){lcPtrs.delete(e.pointerId);if(lcPtrs.size<2)lcPinch=null;
-  if(lcPtrs.size===0){lc.drag=null;lcCv.classList.remove("dragging")}}
+function lcPtrEnd(e){var wasTap=lc.drag&&!lc.drag.moved&&lcPtrs.size===1;
+  lcPtrs.delete(e.pointerId);if(lcPtrs.size<2)lcPinch=null;
+  if(lcPtrs.size===0){lc.drag=null;lcCv.classList.remove("dragging");
+    if(wasTap&&e.type==="pointerup")lcTipShow(e)}}
 lcCv.addEventListener("pointerup",lcPtrEnd);lcCv.addEventListener("pointercancel",lcPtrEnd);
 lcCv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&!lc.drag){lc.mouse=null;$("lcTip").style.display="none";lcDraw()}});
 lcCv.addEventListener("wheel",function(e){e.preventDefault();e.stopPropagation();
