@@ -1878,7 +1878,11 @@ function fpCrossRefresh(){if(fpHover)fpCrossShow(fpHover.x,fpHover.y)}
 function fpCrossShow(x,y){
   var wrap=$("boardWrap"),board=$("board");if(!wrap||!board||!fpScale)return;
   var W=wrap.clientWidth,H=wrap.clientHeight,headH=44,bodyH=H-headH;
-  if(bodyH<=0||y<headH||y>H){fpCrossHide();return}
+  var rightW0=(fpScale.axisW||82)+(fpScale.wmrW||0);
+  var contentW0=board.scrollWidth,colW0=Math.max(1,(contentW0-rightW0)/5);
+  var ci0=Math.floor((x+board.scrollLeft)/colW0);
+  /* Crosshair/readout only over the candle area: hide over PRICE axis + WMR panel (sticky right) */
+  if(bodyH<=0||y<headH||y>H||x<0||x>W-rightW0||ci0<0||ci0>=5){fpCrossHide();return}
   fpHover={x:x,y:y};
   var frac=(y-headH)/bodyH;
   var price=fpScale.top-frac*fpScale.nRows*fpScale.db;
@@ -1900,7 +1904,7 @@ function fpCrossShow(x,y){
     +'</span> · <span class="s">SELL '+fmtBox(a.sell,idx*fpScale.db)+"</span>";
   read.style.display="block";
   var rw=read.offsetWidth,rh=read.offsetHeight;
-  read.style.left=Math.max(4,Math.min(W-rw-4,x+14))+"px";
+  read.style.left=Math.max(4,Math.min(W-rightW-rw-4,x+14))+"px";
   read.style.top=Math.max(4,Math.min(H-rh-4,y+14))+"px"}
 (function(){var wrap=$("boardWrap");if(!wrap)return;
   function pos(e){var r=wrap.getBoundingClientRect();fpCrossShow(e.clientX-r.left,e.clientY-r.top)}
