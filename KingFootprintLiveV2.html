@@ -301,11 +301,11 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
   text-transform:uppercase;white-space:nowrap;overflow:hidden}
 .verdict{font-size:clamp(16px,1.25vw,18px);font-weight:900;text-align:center;border-radius:8px;
   padding:2px 6px;border:2px solid var(--line2);background:var(--panel2);color:var(--muted);
-  line-height:1.1;min-height:48px;box-sizing:border-box;display:flex;align-items:center;
+  line-height:1.1;min-height:42px;box-sizing:border-box;display:flex;align-items:center;
   justify-content:center;white-space:normal;overflow:visible;overflow-wrap:break-word;flex:none}
 .verdict-card h3{margin-bottom:2px}
-.verdict-card .subline{margin-top:2px;font-size:10px;line-height:1.3;flex:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;min-height:26px}
-.verdict-card .absorb{margin-top:2px;min-height:34px;padding:3px 6px}
+.verdict-card .subline{margin-top:2px;font-size:10px;line-height:1.3;flex:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;min-height:20px}
+.verdict-card .absorb{margin-top:2px;min-height:26px;padding:3px 6px}
 .exhaust{display:none;box-sizing:border-box;margin-top:1px;min-height:13px;padding:0 2px;
   font-size:10px;line-height:1.3;font-weight:900;color:var(--amber-text);white-space:normal;
   overflow-wrap:break-word;flex:none}
@@ -315,6 +315,12 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 .verdict-card .pctcorner{padding-top:3px}
 .verdict-card .totals{font-size:14px;line-height:1.2}
 .verdict-card .splitbar{height:7px;margin-top:3px}
+.wmrprob{margin-top:5px;flex:none}
+.wmrprob .lab{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden}
+.wmrprob .lab .down{color:var(--sell-text)}.wmrprob .lab .up{color:var(--buy-text)}
+.wmrprob .track{height:11px;border-radius:6px;overflow:hidden;background:var(--panel2);border:1px solid var(--line2);margin-top:2px}
+.wmrprob .fill{height:100%;width:0%;transition:width .6s ease}
+.wmrprob .fill.down{background:var(--sell)}.wmrprob .fill.up{background:var(--buy)}
 .verdict.buy{background:var(--buy-strong);border-color:var(--buy);color:var(--on-buy)}
 .verdict.sell{background:var(--sell-strong);border-color:var(--sell);color:var(--on-sell)}
 .totals{display:flex;justify-content:space-between;font-weight:900;font-size:15px;margin-top:5px}
@@ -592,9 +598,18 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   main{height:68dvh;min-height:430px;grid-template-rows:auto minmax(0,1fr)}
   .mainhead{flex-wrap:wrap;height:auto;white-space:normal;padding:6px 8px}
   .unitseg button{min-height:38px;padding:6px 12px}
-  .board{grid-template-columns:repeat(5,minmax(150px,1fr)) 76px 168px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-  .axis{position:sticky;right:168px;z-index:5}
+  .board{grid-template-columns:repeat(5,minmax(140px,1fr)) 66px 172px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .axis{position:sticky;right:172px;z-index:5}
   .wmrpanel{position:sticky;right:0;z-index:6}
+  .wmrbody{padding:4px 5px}
+  .wmrtable{table-layout:fixed;font-size:10px}
+  .wmrtable th{font-size:8.5px;padding:1px 1px;white-space:nowrap}
+  .wmrtable td{padding:2px 1px}
+  .wmrtable th:nth-child(1),.wmrtable td:nth-child(1){width:26px}
+  .wmrtable th:nth-child(2),.wmrtable td:nth-child(2){width:28px}
+  .wmr-long{display:none}
+  .wmrhead .t{font-size:13px}.wmrhead .v{font-size:12px}
+  .wmrhot{font-size:9.5px}.wmrnote{font-size:8.5px}
   .candle{scroll-snap-align:end}
   .cell{font-size:14px}
   .strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
@@ -606,7 +621,15 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   .strip .card:nth-child(2){order:5}
   .card{min-height:150px;padding:9px 11px}
   .card h3{font-size:12px;white-space:normal}
-  .verdict{font-size:clamp(20px,5.5vw,24px);padding:6px;min-height:76px}
+  .verdict-card{min-height:0;padding:8px 10px}
+  .verdict{font-size:clamp(17px,5vw,20px);padding:5px 6px;min-height:42px}
+  .verdict-card .subline{min-height:0;font-size:10.5px}
+  .verdict-card .absorb{display:none;min-height:0}
+  .verdict-card .absorb.show{display:block}
+  .verdict-card .totals{font-size:16px}
+  .verdict-card .splitbar{height:9px}
+  .wmrprob .lab{font-size:11.5px}
+  .wmrprob .track{height:13px}
   table{font-size:11.5px}th{font-size:9px;padding:1px 1px}td{padding:3px 1px}
   .bbnums .val{font-size:26px}.cvdnum{font-size:26px}
   /* Every Second + VPVR: fixed minmax(0,...) columns so nothing clips on mobile */
@@ -645,17 +668,24 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   .golddual{gap:5px}.golddual .gp{font-size:14px}.golddual .farq{font-size:10px;padding:3px 3px}
   .golddual .lab{font-size:7px;letter-spacing:0}
   main{height:62dvh;min-height:400px}
-  .board{grid-template-columns:repeat(5,minmax(142px,1fr)) 70px 152px}
-  .axis{right:152px}
+  .board{grid-template-columns:repeat(5,minmax(134px,1fr)) 60px 172px}
+  .axis{right:172px}
+  .wmrtable{font-size:9.5px}
+  .wmrtable .pct{padding:0 2px}
   .strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .strip .card:nth-child(5){grid-column:1/-1}
   .card{padding:8px 7px}
-  .verdict{font-size:clamp(20px,6vw,26px);min-height:82px}
+  .verdict{font-size:clamp(17px,5.2vw,20px);min-height:40px}
   .totals{font-size:17px}
   .sec-card table{font-size:10px}
   .vp-card .vprow{grid-template-columns:minmax(0,70px) minmax(0,1fr) minmax(0,36px) minmax(0,24px);font-size:9.5px}
 }
 @media (max-width:400px){.logo span{display:none}
+  .board{grid-template-columns:repeat(5,minmax(128px,1fr)) 56px 166px}
+  .axis{right:166px}
+  .wmrtable{font-size:9px}.wmrtable th{font-size:8px}
+  .wmrtable th:nth-child(1),.wmrtable td:nth-child(1){width:23px}
+  .wmrtable th:nth-child(2),.wmrtable td:nth-child(2){width:25px}
   .sec-card table{font-size:9.5px}.sec-card th{font-size:8px}
   .vp-card .vprow{grid-template-columns:minmax(0,64px) minmax(0,1fr) minmax(0,34px) minmax(0,23px);font-size:9px}
   .vp-card .vprow .vl,.vp-card .vprow .vt{font-size:9px}
@@ -782,6 +812,10 @@ img,canvas{max-width:100%}
       <div class="pctcorner">
         <div class="totals" style="margin-top:0"><span class="b" id="buyPctBig">BUY —</span><span class="s" id="sellPctBig">SELL —</span></div>
         <div class="splitbar"><i id="splitFill" style="width:0%"></i></div>
+      </div>
+      <div class="wmrprob" id="wmrProb" title="Past reversal frequency for the current timeframe. Not a guarantee.">
+        <div class="lab"><span id="wmrProbLab">WMR reversal chance — loading…</span><span id="wmrProbPct"></span></div>
+        <div class="track"><div class="fill" id="wmrProbFill"></div></div>
       </div>
     </div>
   </section>
@@ -917,7 +951,7 @@ img,canvas{max-width:100%}
       <li><b>Direction line (title bar):</b> one compact line — <b>Direction LONG / SHORT / WAIT + score</b>, <b>Retail Long %</b> (all accounts), <b>Top Trader Long %</b> (big traders, position size) and <b>Taker Buy %</b> (aggressive buyers, 5m, Binance futures, updates every 60 seconds). Score = Top Trader 40% + Taker Buy 40% + Retail contrarian 20% (when retail is too crowded long, that counts against long). <b>Liq Magnet UP/DOWN (est)</b> is only an estimate from crowded ratios: many longs = long liquidations sit below, magnet DOWN; many shorts = short liquidations sit above, magnet UP. CoinGlass lesson: <b>a liquidation magnet is not a guarantee</b> — price goes there only if real buying/selling pushes it. Whales vs retail often disagree: small accounts can be 70% long while whale money is mostly short. Direction line is a hint, footprint decides the entry. <b>Liq ↑3% / ↓3% (est)</b> guesses how much liquidation money sits within a 3% move: up = shorts forced to buy if price rises, down = longs forced to sell if price falls. Hover the line for 1% / 3% / 5%. It is built from Binance Open Interest split by retail/top long % with assumed leverage buckets — an estimate, <b>not CoinGlass real liquidation data</b>. Bigger side = stronger magnet that way, still not a guarantee.</li>
       <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls. Walls can cancel/spoof — confirm with footprint before entry.</li>
       <li><b>Shadow candle (grey, inside the live candle):</b> next-move projection from the live order book, drawn inside the existing live candle column — no extra space. A big wall on one side with thin/empty orders on the other side means price can jump fast through the empty block to the next wall — the grey shadow candle at the right edge of the live candle shows that side,. <b>Light grey = weak gap, dark grey = strong gap</b> (gap size + imbalance + wall strength). It updates with every depth tick: <b>if the wall cancels/spoofs, the shadow disappears at once</b>; no clear gap = no shadow. Estimate only, not a signal — the BUY/SELL sound formula is unchanged, footprint confirmation still decides. The Live Chart draws the same grey shadow candle right of the last candle.</li>
-      <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 1m/5m/15m/1h/4h/1D plus reversal history from the last 1000 candles of each timeframe: <b>Fell from 80+</b> = price turned down, for example 4 of 14 times (29%). <b>Rose from 20-</b> = price turned up, for example 5 of 8 times (63%). A turn means WMR came back below 70, or above 30, within 15 candles. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL. <b>Red numbers</b> = price fell / down side, <b>green numbers</b> = price rose / up side; stronger % gets a stronger colour background. <b>Tap any number</b> for its full meaning. The <b>Hot reversal</b> line shows the timeframe + zone that reversed most often (at least 8 times) — stay alert there.</li>
+      <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 1m/5m/15m/1h/4h/1D plus reversal history from the last 1000 candles of each timeframe: <b>Fell from 80+</b> = price turned down, for example 4 of 14 times (29%). <b>Rose from 20-</b> = price turned up, for example 5 of 8 times (63%). A turn means WMR came back below 70, or above 30, within 15 candles. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL. <b>Red numbers</b> = price fell / down side, <b>green numbers</b> = price rose / up side; stronger % gets a stronger colour background. <b>Tap any number</b> for its full meaning. The <b>Hot reversal</b> line shows the timeframe + zone that reversed most often (at least 8 times) — stay alert there. The <b>WMR probability bar</b> under the Verdict BUY/SELL bar shows the same chance for your current timeframe, so you can read BUY/SELL, Bulls/Bears and WMR reversal together.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -1980,7 +2014,7 @@ function renderStrip(){
   $("statLine").textContent="Delta "+fmtSigned(delta)+" "+SYMBOLS[symbol].unit
     +" · Volume "+fmtVol(total)+" · "+c.trades+" trades · "
     +(c.open===null?"—":fmtPrice(c.open)+" → "+fmtPrice(c.close));
-  renderPriceStrip();renderBullsBears();checkSound(bp,sp,c.trades);
+  renderPriceStrip();renderBullsBears();renderWmrProb();checkSound(bp,sp,c.trades);
   renderAbsorption();renderExhaustion();
   /* per-second last 10 */
   var now=Date.now(),off=Math.floor((now-c.start)/1000);
@@ -2451,6 +2485,31 @@ setInterval(function(){var now=Date.now(),ms=obMinuteStart(now);
     while(obSamples.length&&now-obSamples[0].t>6000)obSamples.shift()}
   obRender()},1000);
 
+/* WMR-PROB-START */
+function wmrProbInfo(row){ /* current TF row -> relevant reversal chance */
+  if(!row||row.cur===null||row.cur===undefined||!row.st)return null;
+  var down=row.cur>=50; /* upper half: fell-from-80+ chance, lower half: rose-from-20- */
+  var rev=down?row.st.hiRev:row.st.loRev,hit=down?row.st.hiHit:row.st.loHit;
+  return{tf:row.tf,cur:row.cur,dir:down?"down":"up",rev:rev,hit:hit,
+    pct:hit?Math.round(rev/hit*100):null,inZone:down?row.cur>=80:row.cur<=20}}
+/* WMR-PROB-END */
+function renderWmrProb(){
+  var lab=$("wmrProbLab"),pctEl=$("wmrProbPct"),fill=$("wmrProbFill");
+  if(!lab||!fill)return;
+  var rows=(typeof wmrCache!=="undefined"&&wmrCache.sym===feedSymbol())?wmrCache.rows:null;
+  var g=wmrSelTf(),row=rows?rows.filter(function(r){return r.tf===g.tf})[0]:null;
+  var info=wmrProbInfo(row);
+  if(!info){lab.textContent="WMR "+g.tf+" reversal chance — loading…";pctEl.textContent="";fill.style.width="0%";return}
+  var zone=info.dir==="down"?"fell from 80+":"rose from 20-";
+  var head=info.inZone
+    ?"WMR "+info.tf+" "+info.cur.toFixed(0)+(info.dir==="down"?" HIGH":" LOW")+" — "+zone
+    :"WMR "+info.tf+" "+info.cur.toFixed(0)+" — if "+(info.dir==="down"?"80+":"20-")+", "+zone;
+  lab.innerHTML=head+' <span class="'+info.dir+'">'+info.rev+"/"+info.hit+"</span>";
+  pctEl.textContent=info.pct===null?"no sample":info.pct+"%";
+  pctEl.className=info.dir;
+  fill.className="fill "+info.dir;
+  fill.style.width=(info.pct===null?0:info.pct)+"%"}
+
 /* ---------- WMR200 panel (right of PRICE): value text + TF reversal stats ----------
    WMR = Williams %R(200) converted 0-100: (close - lowest low 200) / (highest high 200
    - lowest low 200) * 100. 80+ = price high, 20- = price low, 50 = middle.
@@ -2515,7 +2574,7 @@ function wmrRevCell(rev,hit,dir){ /* dir: "down" fell = red, "up" rose = green *
   if(!hit)return"—";
   var pct=Math.round(rev/hit*100);
   return '<span class="cnt-'+dir+'">'+rev+'<span class="tot">/'+hit+'</span></span>'
-    +' · <span class="pct pct-'+dir+" "+wmrPctCls(pct)+'">'+pct+"%</span>"}
+    +'·<span class="pct pct-'+dir+" "+wmrPctCls(pct)+'">'+pct+"%</span>"}
 function wmrHot(rows){ /* sab se zyada reversal probability, sample kam se kam 8 */
   var best=null;
   (rows||[]).forEach(function(r){if(!r||!r.st)return;
@@ -2604,8 +2663,8 @@ function wmrPanelHtml(){
     +'<div class="wmrhead"><div class="t">WMR200 · '+g.tf+'</div>'
     +'<div class="v'+cls+'">'+(cur===null?"loading…":cur.toFixed(1)+" · "+wmrZone(cur))+"</div></div>"
     +'<div class="wmrbody"><table class="wmrtable"><thead><tr><th>Time</th><th>Now</th>'
-    +'<th title="WMR hit 80 or more, then fell below 70 within 15 candles">Fell from 80+</th>'
-    +'<th title="WMR hit 20 or less, then rose above 30 within 15 candles">Rose from 20-</th></tr></thead><tbody>';
+    +'<th title="WMR hit 80 or more, then fell below 70 within 15 candles">Fell <span class="wmr-long">from </span>80+</th>'
+    +'<th title="WMR hit 20 or less, then rose above 30 within 15 candles">Rose <span class="wmr-long">from </span>20-</th></tr></thead><tbody>';
   WMR_TFS.forEach(function(t){
     var r=rows?rows.filter(function(x){return x.tf===t.tf})[0]:null;
     var v=r?r.cur:null,st=r?r.st:null;
