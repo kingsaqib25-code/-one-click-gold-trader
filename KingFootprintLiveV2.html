@@ -956,6 +956,16 @@ function fmtSigned(v){if(!v)return"0";return(v>0?"+":"−")+fmtVol(Math.abs(v))}
 function fmtPrice(p){if(p===null||p===undefined)return"—";
   return p.toLocaleString("en-US",{minimumFractionDigits:SYMBOLS[symbol].priceDec,maximumFractionDigits:SYMBOLS[symbol].priceDec})}
 function fmtPct(a,t){return t?(a/t*100).toFixed(1)+"%":"—"}
+/* Browser tab: name ki jagah live price + symbol + buy/sell% (favicon K waisa hi) */
+function updateTabTitle(){
+  var price=(lastPrice!==null&&lastPrice!==undefined)?lastPrice:seedPrice;
+  if(price===null||price===undefined||!isFinite(price)){document.title="King Footprint Live";return}
+  var short=symbol.replace(/USDT$/,"");
+  var t=fmtPrice(price)+" "+short;
+  var c=current,total=c?(c.buy+c.sell):0;
+  if(total>0){var bp=c.buy/total*100,sp=100-bp;
+    t+=" "+(bp>=sp?("B"+Math.round(bp)+"%"):("S"+Math.round(sp)+"%"))}
+  if(document.title!==t)document.title=t}
 function pad(n){return(n<10?"0":"")+n}
 var pktFmt=null;
 try{pktFmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"})}catch(e){}
@@ -2592,8 +2602,9 @@ $("layoutResetBtn").addEventListener("click",function(){
 window.addEventListener("resize",function(){applyLayout()});
 /* ---------- main loop ---------- */
 applyTheme(document.documentElement.dataset.theme==="light"?"light":"dark");
-updateClocks();
+updateClocks();updateTabTitle();
 setInterval(function(){updateClocks();updateDelayUI();updateDiag()},250);
+setInterval(updateTabTitle,1000);
 $("retryBtn").addEventListener("click",function(){cyclesFailed=0;spotFail=0;pollSpotQuote();spotConnect();futConnect();restartConnection()});
 resetCandles();seedLastPrice();seedBullsBears();connect();updateDiag();obReset();obConnect();
 pollSpotQuote();setInterval(pollSpotQuote,1000);
