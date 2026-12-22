@@ -195,7 +195,8 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 @media (max-width:1150px){.mainhead .note{display:none}.maxblock{font-size:11px}}
 .unitseg{display:flex;gap:3px;margin-left:auto}.unitseg button{background:var(--panel2);color:var(--muted);border:1px solid var(--line2);border-radius:7px;padding:2px 9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.unitseg button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#141414}
 .mainhead .right{margin-left:0;color:var(--muted);font-size:12px;font-weight:700}
-.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 82px;min-height:0}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 82px 178px;min-height:0}
+@media (max-width:1200px){.board{grid-template-columns:repeat(5,minmax(0,1fr)) 76px 152px}}
 .boardwrap{position:relative;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
 .boardwrap .board{min-height:0;height:100%}
 .curline{position:absolute;left:0;right:0;border-top:2px solid var(--amber);box-shadow:0 0 6px var(--amber);z-index:6;pointer-events:none;transform:translateY(-1px)}
@@ -247,6 +248,25 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 .shadow-overlay{position:absolute;inset:0;z-index:5;pointer-events:none}
 .shadow-wick{position:absolute;right:15px;width:2px;z-index:2;background:#94a3b8}
 .shadow-body{position:absolute;right:6px;width:20px;z-index:3;border:1.5px dashed #cbd5e1;border-radius:2px;min-height:3px;box-sizing:border-box}
+.wmrpanel{display:grid;grid-template-rows:44px minmax(0,1fr);border-left:1px solid var(--line);background:var(--panel2);min-width:0;overflow:hidden}
+.wmrhead{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-bottom:1px solid var(--line);text-align:center;line-height:1.15;padding:2px 4px;overflow:hidden}
+.wmrhead .t{font-size:12px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+.wmrhead .v{font-size:11px;font-weight:900;white-space:nowrap;color:var(--muted)}
+.wmrhead .v.hi{color:var(--sell-text)}.wmrhead .v.lo{color:var(--buy-text)}
+.wmrbody{display:flex;flex-direction:column;gap:4px;padding:5px 6px;min-height:0;overflow:hidden}
+.wmrgauge{position:relative;flex:1 1 auto;min-height:64px;margin:1px 8px 1px 24px;border:1px solid var(--line2);border-radius:6px;overflow:visible;background:linear-gradient(to bottom,rgba(246,70,93,.38) 0 20%,rgba(246,70,93,.10) 20% 35%,transparent 35% 65%,rgba(22,199,132,.10) 65% 80%,rgba(22,199,132,.38) 80% 100%)}
+.wmrline{position:absolute;left:0;right:0;border-top:1px dashed var(--muted);opacity:.75}
+.wmrline span{position:absolute;left:-24px;top:-7px;width:20px;text-align:right;font-size:10px;font-weight:900;color:var(--muted)}
+.wmrmark{position:absolute;left:-5px;right:-5px;height:3px;border-radius:2px;background:var(--amber);box-shadow:0 0 7px var(--amber);transform:translateY(50%);z-index:3}
+.wmrmark span{position:absolute;right:-6px;top:-9px;background:var(--amber);color:#141414;border-radius:4px;font-size:10px;font-weight:900;padding:0 4px;line-height:1.5;white-space:nowrap}
+.wmrtable{width:100%;border-collapse:collapse;font-size:10px;font-weight:800;flex:none}
+.wmrtable th{font-size:8.5px;color:var(--muted);font-weight:900;text-align:right;padding:1px 2px;white-space:nowrap}
+.wmrtable th:first-child{text-align:left}
+.wmrtable td{text-align:right;padding:2px 2px;border-top:1px solid var(--line);white-space:nowrap}
+.wmrtable td:first-child{text-align:left;font-weight:900}
+.wmrtable tr.sel td{background:var(--amber-dim)}
+.wmrtable .hi{color:var(--sell-text)}.wmrtable .lo{color:var(--buy-text)}
+.wmrnote{flex:none;font-size:8.5px;line-height:1.3;color:var(--muted);font-weight:700}
 .strip{display:grid;grid-template-columns:1.25fr 1.1fr 1.1fr 1fr 1.15fr;gap:6px;min-height:0}
 .sectablewrap{flex:1;min-height:0;overflow:hidden}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);
@@ -403,9 +423,6 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
 .lc-ind label{display:inline-flex;gap:4px;align-items:center;font-weight:800}
 .lc-ind input{accent-color:var(--amber);margin:0}
 .lc-status{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
-.lc-gap{flex:none;padding:6px 10px;font-size:12.5px;font-weight:900;border-bottom:1px solid var(--line);background:var(--panel2);white-space:normal}
-.lc-gap.buy{color:#16c784;background:rgba(22,199,132,.12)}
-.lc-gap.sell{color:#f6465d;background:rgba(246,70,93,.12)}
 .lc-chartwrap{position:relative;flex:1 1 auto;min-height:260px;overflow:hidden;background:#0b0e11}
 :root[data-theme="light"] .lc-chartwrap{background:#fff}
 #chartModal .sheet{position:relative;min-width:min(520px,96vw);min-height:420px}
@@ -549,8 +566,9 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   main{height:68dvh;min-height:430px;grid-template-rows:auto minmax(0,1fr)}
   .mainhead{flex-wrap:wrap;height:auto;white-space:normal;padding:6px 8px}
   .unitseg button{min-height:38px;padding:6px 12px}
-  .board{grid-template-columns:repeat(6,minmax(150px,1fr)) 76px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-  .axis{position:sticky;right:0;z-index:5}
+  .board{grid-template-columns:repeat(5,minmax(150px,1fr)) 76px 168px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .axis{position:sticky;right:168px;z-index:5}
+  .wmrpanel{position:sticky;right:0;z-index:6}
   .candle{scroll-snap-align:end}
   .cell{font-size:14px}
   .strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
@@ -601,7 +619,8 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
   .golddual{gap:5px}.golddual .gp{font-size:14px}.golddual .farq{font-size:10px;padding:3px 3px}
   .golddual .lab{font-size:7px;letter-spacing:0}
   main{height:62dvh;min-height:400px}
-  .board{grid-template-columns:repeat(6,minmax(142px,1fr)) 70px}
+  .board{grid-template-columns:repeat(5,minmax(142px,1fr)) 70px 152px}
+  .axis{right:152px}
   .strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .strip .card:nth-child(5){grid-column:1/-1}
   .card{padding:8px 7px}
@@ -870,8 +889,9 @@ img,canvas{max-width:100%}
       <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button opens the <b>RSI Heatmap</b>: multi-timeframe RSI(14) table (1m/5m/15m/1H/4H/12H/1D) like CoinGlass RSI Heatmap, filters for overbought/oversold (1m/5m: 80+ red / 20 or below green; 15m+: 75+ red / 25 or below green), multi-TF confluence (4+ timeframes near their zone, same side) and your starred watchlist; click a coin to load it. Data loads only when the window opens; <b>Live</b> refreshes every 60 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
       <li><b>Inflow/Outflow button:</b> estimated money flow like CoinGlass, but honest: it is <b>not</b> real exchange inflow. Netflow = aggressive buy $ − aggressive sell $ from Binance futures taker volume. Green bars = buyers pushing money in, red = sellers pushing out, yellow line = price. <b>Money Flow Score −100 to +100</b> mixes short timeframe (15m/1h) and long timeframe (4h/24h): both same side = INFLOW STRONG / OUTFLOW STRONG; short against long = bounce inside the bigger flow, be careful. Interval can be 1m to 4h (5m default) and the panel auto-refreshes every 10 seconds while open, so the last bar stays live. History table shows netflow for 1m to 7d, today vs yesterday. Hint only — confirm with footprint before entry.</li>
       <li><b>Direction line (title bar):</b> one compact line — <b>Direction LONG / SHORT / WAIT + score</b>, <b>Retail Long %</b> (all accounts), <b>Top Trader Long %</b> (big traders, position size) and <b>Taker Buy %</b> (aggressive buyers, 5m, Binance futures, updates every 60 seconds). Score = Top Trader 40% + Taker Buy 40% + Retail contrarian 20% (when retail is too crowded long, that counts against long). <b>Liq Magnet UP/DOWN (est)</b> is only an estimate from crowded ratios: many longs = long liquidations sit below, magnet DOWN; many shorts = short liquidations sit above, magnet UP. CoinGlass lesson: <b>a liquidation magnet is not a guarantee</b> — price goes there only if real buying/selling pushes it. Whales vs retail often disagree: small accounts can be 70% long while whale money is mostly short. Direction line is a hint, footprint decides the entry. <b>Liq ↑3% / ↓3% (est)</b> guesses how much liquidation money sits within a 3% move: up = shorts forced to buy if price rises, down = longs forced to sell if price falls. Hover the line for 1% / 3% / 5%. It is built from Binance Open Interest split by retail/top long % with assumed leverage buckets — an estimate, <b>not CoinGlass real liquidation data</b>. Bigger side = stronger magnet that way, still not a guarantee.</li>
-      <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls; if a big bid wall sits with a thin ask side, the banner shows <b>BUY gap +x% move possible</b> to the next ask wall (sell mirror). Walls can cancel/spoof — confirm with footprint before entry.</li>
+      <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls. Walls can cancel/spoof — confirm with footprint before entry.</li>
       <li><b>Shadow candle (grey, inside the live candle):</b> next-move projection from the live order book, drawn inside the existing live candle column — no extra space. A big wall on one side with thin/empty orders on the other side means price can jump fast through the empty block to the next wall — the grey shadow candle at the right edge of the live candle shows that side,. <b>Light grey = weak gap, dark grey = strong gap</b> (gap size + imbalance + wall strength). It updates with every depth tick: <b>if the wall cancels/spoofs, the shadow disappears at once</b>; no clear gap = no shadow. Estimate only, not a signal — the BUY/SELL sound formula is unchanged, footprint confirmation still decides. The Live Chart draws the same grey shadow candle right of the last candle.</li>
+      <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Gauge lines at <b>80 / 50 / 20</b>: above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 1m/5m/15m/1h plus reversal history from the last 1000 candles of each timeframe: <b>↓80→70</b> = how many times WMR hit 80+ and came back below 70 within 15 candles (price turned down from high), <b>↑20→30</b> = hit 20 or below and came back above 30 within 15 candles (price turned up from low), as <b>reversed/total · %</b>. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -1710,10 +1730,10 @@ function renderExhaustion(){
     ?"Price pushed up but buying delta faded — buyers tired at top. Hint only, signal unchanged. Keep SL."
     :"Price pushed down but selling delta faded — sellers tired at bottom. Hint only, signal unchanged. Keep SL.";
   if(card)card.classList.add("has-exhaust")}
-/* ---------- board: 5 completed + live candle columns ---------- */
+/* ---------- board: 4 completed + live candle columns + PRICE + WMR200 panel ---------- */
 function displayedCandles(){
-  var list=completed.slice(-5);
-  while(list.length<5)list.unshift(null);
+  var list=completed.slice(-4);
+  while(list.length<4)list.unshift(null);
   list.push(current);return list}
 function renderBoard(){
   var list=displayedCandles();
@@ -1756,7 +1776,7 @@ function renderBoard(){
   var curY=lastPrice!==null?yPct(lastPrice):null;
   var axisHtml='<div class="axis"><div class="ahead">PRICE<br>'+(factor>1?"row $"+fmtVol(db):"")+'</div><div class="axisrows">';
   for(var r=0;r<nRows;r++){var idx=topIdx-1-r;
-    var isPoc=pocIdx[5]===idx;
+    var isPoc=pocIdx[4]===idx;
     axisHtml+='<div class="axisrow'+(isPoc?" poc":"")+'" style="top:'+(r*rowPct)+'%;height:'+rowPct+'%">'
       +"<span>"+fmtPrice(idx*db)+"</span>"
       +(isPoc?'<span class="poctag">POC</span>':"")+"</div>"}
@@ -1764,7 +1784,7 @@ function renderBoard(){
   axisHtml+="</div></div>";
   var html="";
   list.forEach(function(c,ci){
-    var isLive=ci===5;
+    var isLive=ci===4;
     html+='<div class="candle'+(isLive?" live":"")+'">';
     if(!c){
       html+='<div class="chead"><div class="time">—</div><div class="pct">wait</div></div>'
@@ -1800,11 +1820,12 @@ function renderBoard(){
         +'<div class="'+sCls+'">'+(isMaxS?'<span class="maxtag">★ MAX</span>':"")+fmtBox(a.sell,idx2*db)+"</div></div>"}
     if(curY!==null)html+='<div class="curline" style="top:'+curY+'%"></div>';
     html+="</div></div>"});
-  html+=axisHtml;
+  html+=axisHtml+wmrPanelHtml();
   board.innerHTML=html;
   fpScale={top:topIdx*db,topIdx:topIdx,db:db,nRows:nRows,aggs:aggs,
     starts:list.map(function(c){return c?c.start:null}),
-    axisW:(board.querySelector(".axis")||{}).offsetWidth||82};
+    axisW:(board.querySelector(".axis")||{}).offsetWidth||82,
+    wmrW:(board.querySelector(".wmrpanel")||{}).offsetWidth||178,nC:5};
   shadowPaint();
   if(window.innerWidth<=900&&!board.dataset.mobScrolled){board.dataset.mobScrolled="1";board.scrollLeft=board.scrollWidth}
   fpCrossRefresh()}
@@ -1825,13 +1846,14 @@ function fpCrossShow(x,y){
   var rowH=bodyH/fpScale.nRows;
   var band=$("fpBand"),vl=$("fpVline"),read=$("fpRead");
   band.style.display="block";band.style.top=rowTop+"px";band.style.height=rowH+"px";
-  band.style.right=fpScale.axisW+"px";
-  var contentW=board.scrollWidth,colW=Math.max(1,(contentW-fpScale.axisW)/6);
+  var rightW=fpScale.axisW+(fpScale.wmrW||0);
+  band.style.right=rightW+"px";
+  var contentW=board.scrollWidth,colW=Math.max(1,(contentW-rightW)/5);
   var ci=Math.floor((x+board.scrollLeft)/colW);
-  var inAxis=x>W-fpScale.axisW;
-  if(ci>=0&&ci<6&&!inAxis){vl.style.display="block";vl.style.left=x+"px"}else vl.style.display="none";
-  var a=(ci>=0&&ci<6&&fpScale.aggs[ci]&&fpScale.aggs[ci][idx])||{buy:0,sell:0};
-  var when=(ci>=0&&ci<6&&fpScale.starts[ci])?fmtPKT(fpScale.starts[ci]):"—";
+  var inAxis=x>W-rightW;
+  if(ci>=0&&ci<5&&!inAxis){vl.style.display="block";vl.style.left=x+"px"}else vl.style.display="none";
+  var a=(ci>=0&&ci<5&&fpScale.aggs[ci]&&fpScale.aggs[ci][idx])||{buy:0,sell:0};
+  var when=(ci>=0&&ci<5&&fpScale.starts[ci])?fmtPKT(fpScale.starts[ci]):"—";
   read.innerHTML="Price <b>"+fmtPrice(price)+"</b> · row "+fmtPrice(idx*fpScale.db)
     +"<br>"+when+' · <span class="b">BUY '+fmtBox(a.buy,idx*fpScale.db)
     +'</span> · <span class="s">SELL '+fmtBox(a.sell,idx*fpScale.db)+"</span>";
@@ -2044,7 +2066,7 @@ function loadSymbol(sym){closeCoinsMenu();if(sym===symbol){syncSymbolUI(sym);ret
   resetCandles();setFeedLabel();updateUnitNotes();
   if(feedSymbol()!==prevFeed)restartConnection();
   else{seedBullsBears();renderPriceStrip(true);updateDelayUI();updateDiag()}
-  spotConnect();futConnect();obReset();obConnect();flowStripLoad(true);dirLoad(true)}
+  spotConnect();futConnect();obReset();obConnect();flowStripLoad(true);dirLoad(true);wmrLoad(true)}
 wireSeg("symbolSeg","data-sym",loadSymbol);
 $("coinsBtn").addEventListener("click",function(e){e.stopPropagation();
   var w=$("coinsMenuWrap"),open=w.classList.toggle("open");
@@ -2300,7 +2322,6 @@ function obValues(){var bid=0,ask=0,i;
   for(i=0;i<Math.min(10,obBids.length);i++)bid+=obBids[i][0]*obBids[i][1];
   for(i=0;i<Math.min(10,obAsks.length);i++)ask+=obAsks[i][0]*obAsks[i][1];
   return{bid:bid,ask:ask}}
-function dirGapRender(){}
 /* ---------- Shadow candle: order-book gap projection (estimate only) ----------
    Bara wall ek side + khali/thin orders dusri side = price khali block se
    tez guzar kar next wall tak ja sakti hai. Grey shadow candle wahi dikhati
@@ -2326,7 +2347,7 @@ function shadowNow(){
   return sh.side==="none"?null:sh}
 function shadowTick(){var now=Date.now();
   if(now-shadowLastPaint<120)return;shadowLastPaint=now;
-  dirGapRender();shadowPaint()}
+  shadowPaint()}
 function shadowPaint(){
   var board=$("board");if(!board)return;
   var candles=board.querySelectorAll(".candle");
@@ -2354,7 +2375,7 @@ function shadowPaint(){
     +'<div class="shadow-body" style="top:'+bodyTop+'%;height:'+bodyH+'%;background:'+fill+'"></div>';
   body.appendChild(ov);
 }
-function obRender(){dirGapRender();shadowPaint();
+function obRender(){shadowPaint();
   var sm=obSmoothAvg(obSamples,Date.now(),5000),v=sm.n?sm:obValues(),bp=obBuyPct(v.bid,v.ask),sp=obCur?obSpoofPct(obCur.spoof,obCur.wallSeen):0;
   var total=100+sp,bw=Math.max(18,bp/total*100),sw=Math.max(18,(100-bp)/total*100),ow=Math.max(14,100-bw-sw);
   var sum=bw+sw+ow;bw=bw/sum*100;sw=sw/sum*100;ow=100-bw-sw;
@@ -2389,6 +2410,102 @@ setInterval(function(){var now=Date.now(),ms=obMinuteStart(now);
     obSamples.push({t:now,bid:v.bid,ask:v.ask});
     while(obSamples.length&&now-obSamples[0].t>6000)obSamples.shift()}
   obRender()},1000);
+
+/* ---------- WMR200 panel (right of PRICE): gauge 20/50/80 + TF reversal stats ----------
+   WMR = Williams %R(200) converted 0-100: (close - lowest low 200) / (highest high 200
+   - lowest low 200) * 100. 80+ = price high, 20- = price low, 50 = middle.
+   Reversal history per TF from last 1000 klines: an EPISODE starts when WMR first
+   crosses into 80+ (or 20-). Reversed = WMR back below 70 (or above 30) within the
+   next 15 candles. Episodes without 15 candles after them are not counted.
+   Past frequency only, not a guarantee. Signal formula ko nahi chheda. */
+/* WMR-LOGIC-START */
+function wmrSeries(kl){ /* kl: [[t,o,h,l,c],...] -> WMR200 array, null jab tak 200 candles na hon */
+  var out=new Array(kl.length).fill(null);
+  for(var i=199;i<kl.length;i++){
+    var hi=-Infinity,lo=Infinity;
+    for(var j=i-199;j<=i;j++){var h=+kl[j][2],l=+kl[j][3];
+      if(h>hi)hi=h;if(l<lo)lo=l}
+    var c=+kl[i][4];
+    out[i]=hi>lo?(c-lo)/(hi-lo)*100:50}
+  return out}
+function wmrRevStats(w){ /* w: wmrSeries output -> {hiHit,hiRev,loHit,loRev} */
+  var st={hiHit:0,hiRev:0,loHit:0,loRev:0},i,k;
+  for(i=0;i<w.length;i++){
+    if(w[i]===null)continue;
+    var prev=i>0?w[i-1]:null;
+    if(w[i]>=80&&(prev===null||prev<80)&&i+15<w.length){
+      st.hiHit++;
+      for(k=i+1;k<=i+15;k++){if(w[k]!==null&&w[k]<70){st.hiRev++;break}}}
+    if(w[i]<=20&&(prev===null||prev>20)&&i+15<w.length){
+      st.loHit++;
+      for(k=i+1;k<=i+15;k++){if(w[k]!==null&&w[k]>30){st.loRev++;break}}}}
+  return st}
+function wmrZone(v){return v===null||v===undefined?"—":v>=80?"HIGH 80+":v<=20?"LOW 20-":v>=65?"upper":v<=35?"lower":"mid"}
+/* WMR-LOGIC-END */
+var WMR_TFS=[{tf:"1m",sec:60},{tf:"5m",sec:300},{tf:"15m",sec:900},{tf:"1h",sec:3600}];
+var wmrCache={sym:null,at:0,rows:null,loading:false};
+function wmrGaugeTf(){ /* selected candle TF ke sab se qareeb table TF */
+  var pick=WMR_TFS[0];
+  WMR_TFS.forEach(function(t){if(candleSec>=t.sec)pick=t});
+  return pick}
+function wmrLoad(force){
+  var sym=feedSymbol(),now=Date.now();
+  if(wmrCache.loading)return;
+  if(!force&&wmrCache.sym===sym&&wmrCache.rows&&now-wmrCache.at<25000)return;
+  wmrCache.loading=true;
+  var jobs=WMR_TFS.map(function(t){
+    return fetch("https://fapi.binance.com/fapi/v1/klines?symbol="+sym
+      +"&interval="+t.tf+"&limit=1000",{cache:"no-store"})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(function(kl){
+        if(!Array.isArray(kl)||kl.length<210)return{tf:t.tf,sec:t.sec,cur:null,st:null,n:0};
+        var w=wmrSeries(kl),cur=null;
+        for(var i=w.length-1;i>=0;i--){if(w[i]!==null){cur=w[i];break}}
+        return{tf:t.tf,sec:t.sec,cur:cur,st:wmrRevStats(w),n:kl.length}})
+      .catch(function(){return{tf:t.tf,sec:t.sec,cur:null,st:null,n:0}})});
+  Promise.all(jobs).then(function(rows){
+    wmrCache.loading=false;
+    if(sym!==feedSymbol())return; /* coin badal gaya, purana result phenko */
+    if(rows.some(function(r){return r.cur!==null})){
+      wmrCache={sym:sym,at:Date.now(),rows:rows,loading:false};dirty=true}
+    else if(wmrCache.sym!==sym){wmrCache={sym:sym,at:Date.now(),rows:rows,loading:false};dirty=true}
+  }).catch(function(){wmrCache.loading=false})}
+function wmrRevCell(rev,hit){
+  if(!hit)return"—";
+  return rev+"/"+hit+" · "+Math.round(rev/hit*100)+"%"}
+function wmrPanelHtml(){
+  var g=wmrGaugeTf(),rows=(wmrCache.sym===feedSymbol())?wmrCache.rows:null;
+  var grow=rows?rows.filter(function(r){return r.tf===g.tf})[0]:null;
+  var cur=grow?grow.cur:null;
+  var cls=cur===null?"":cur>=80?" hi":cur<=20?" lo":"";
+  var html='<div class="wmrpanel" title="WMR200 = Williams %R over 200 candles, 0-100. '
+    +'80+ price high, 20- price low, 50 middle. Table: current WMR per timeframe and '
+    +'reversal history from last 1000 candles: hit 80+ then back below 70 within 15 '
+    +'candles (down turn), hit 20- then back above 30 within 15 candles (up turn). '
+    +'Past frequency, not a guarantee. Wait for WMR to turn, confirm with footprint, keep SL.">'
+    +'<div class="wmrhead"><div class="t">WMR200 · '+g.tf+'</div>'
+    +'<div class="v'+cls+'">'+(cur===null?"loading…":cur.toFixed(1)+" · "+wmrZone(cur))+"</div></div>"
+    +'<div class="wmrbody"><div class="wmrgauge">';
+  [80,50,20].forEach(function(v){
+    html+='<div class="wmrline" style="bottom:'+v+'%"><span>'+v+"</span></div>"});
+  if(cur!==null){
+    var y=Math.max(0,Math.min(100,cur));
+    html+='<div class="wmrmark" style="bottom:'+y+'%"><span>'+cur.toFixed(0)+"</span></div>"}
+  html+='</div><table class="wmrtable"><thead><tr><th>TF</th><th>WMR</th>'
+    +'<th title="Hit 80+ then back below 70 within 15 candles">↓80→70</th>'
+    +'<th title="Hit 20- then back above 30 within 15 candles">↑20→30</th></tr></thead><tbody>';
+  WMR_TFS.forEach(function(t){
+    var r=rows?rows.filter(function(x){return x.tf===t.tf})[0]:null;
+    var v=r?r.cur:null,st=r?r.st:null;
+    var vc=v===null?"":v>=80?"hi":v<=20?"lo":"";
+    html+='<tr'+(t.tf===g.tf?' class="sel"':"")+'><td>'+t.tf+'</td>'
+      +'<td class="'+vc+'">'+(v===null?"—":v.toFixed(0))+"</td>"
+      +"<td>"+(st?wmrRevCell(st.hiRev,st.hiHit):"—")+"</td>"
+      +"<td>"+(st?wmrRevCell(st.loRev,st.loHit):"—")+"</td></tr>"});
+  html+='</tbody></table><div class="wmrnote">Rev = wapas palta / total dafa · last 1000 candles/TF · past ≠ guarantee</div>'
+    +"</div></div>";
+  return html}
+wmrLoad(true);setInterval(function(){wmrLoad(false)},30000);
 
 /* ---------- resizable sections header->footer (desktop), layout saved ---------- */
 /* LAYOUT-LOGIC-START */
