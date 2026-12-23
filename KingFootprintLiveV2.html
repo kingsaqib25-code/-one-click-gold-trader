@@ -839,6 +839,48 @@ img,canvas{max-width:100%}
   .wmrhot{padding:2px 4px;font-size:8px;line-height:1.15}
   .wmrnote{font-size:7px;line-height:1.1}
 }
+
+/* Desktop only: VPVR left candle area synced rows, WMR full-length right dock
+   adjustable width, CVD in old VPVR place, Verdict right of Bulls/Bears.
+   Mobile untouched. */
+#wmrDock{display:none}
+@media (min-width:901px){
+  .app{grid-template-columns:minmax(0,1fr) var(--wmrW,258px);
+    grid-template-areas:"head head" "diag diag" "ob ob" "main wmr" "strip wmr"}
+  .app>header{grid-area:head}.app>.diagbar{grid-area:diag}.app>.obwrap{grid-area:ob}
+  .app>main{grid-area:main;min-width:0}.app>.strip{grid-area:strip;min-width:0}
+  #wmrDock{grid-area:wmr;display:block;position:relative;min-height:0;min-width:0;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    box-shadow:var(--shadow);overflow:hidden}
+  #wmrDockInner{height:100%;min-height:0}
+  #wmrDock .wmrpanel{height:100%;border-left:0}
+  #wmrDock .wmrbody{overflow-y:auto;overflow-x:hidden}
+  #wmrDock .wmrtable{table-layout:fixed}
+  #wmrDock .wmrtable th{font-size:7.5px;overflow:hidden;text-overflow:ellipsis}
+  .wmr-rz{position:absolute;left:0;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:20}
+  .wmr-rz::after{content:"";position:absolute;left:3px;top:50%;width:4px;height:54px;
+    margin-top:-27px;border-radius:3px;background:var(--line2)}
+  .wmr-rz:hover::after{background:#f97316}
+  .board{grid-template-columns:148px repeat(5,minmax(0,1fr)) 82px}
+  .vpcol{display:grid;grid-template-rows:44px minmax(0,1fr);border-right:1px solid var(--line);
+    background:var(--panel2);min-width:0;overflow:hidden}
+  .vpcol .vphead{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border-bottom:1px solid var(--line);font-size:10px;font-weight:900;letter-spacing:.04em;
+    color:var(--muted);line-height:1.2;text-align:center;padding:2px}
+  .vpcol .vphead b{color:var(--text);font-size:11px}
+  .vprows{position:relative;overflow:hidden}
+  .vpsyncrow{position:absolute;left:0;right:0;display:flex;align-items:center;gap:3px;
+    padding:0 4px;border-top:1px solid var(--line);font-size:9.5px;font-weight:900;overflow:hidden}
+  .vpsyncrow .bar{flex:none;max-width:calc(100% - 42px);min-width:0;height:65%;display:flex;border-radius:3px;overflow:hidden;background:var(--panel)}
+  .vpsyncrow .bar i{display:block;height:100%}
+  .vpsyncrow .bar .vs{background:var(--sell)}.vpsyncrow .bar .vb{background:var(--buy)}
+  .vpsyncrow .vl{flex:none;margin-left:auto;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+  .vpsyncrow.poc{background:var(--amber-dim);color:var(--amber-text)}
+  .vpsyncrow.va{background:rgba(240,185,11,.05)}
+  .strip .vp-card{display:none}
+  .strip .sec-card{order:1}.strip .cvd-card{order:2}
+  .strip .bb-card{order:3}.strip .verdict-card{order:4}
+}
 @media (min-width:901px) and (max-width:1150px){
   .mainhead{grid-template-columns:210px 104px minmax(0,1fr) 178px;gap:5px}
   .mainhead .maxblock{font-size:11px}
@@ -924,13 +966,13 @@ img,canvas{max-width:100%}
       <div id="vpBody"></div>
       <div class="subline" id="vpMeta">Waiting for data…</div>
     </div>
-    <div class="card">
+    <div class="card cvd-card">
       <h3 id="cvdTitle">CVD — Total Buy − Sell</h3>
       <div class="cvdnum" id="cvdBig">0</div>
       <canvas id="cvdChart" width="360" height="90" aria-label="CVD chart"></canvas>
       <div class="subline" id="cvdSub">Since page opened</div>
     </div>
-    <div class="card">
+    <div class="card bb-card">
       <h3>Bulls vs Bears — 1m Candle · EMA 13</h3>
       <div class="bbnums">
         <div><div class="lab bb-bull">BULLS (buyers)</div><div class="val bb-bull" id="bullsVal">—</div></div>
@@ -952,6 +994,7 @@ img,canvas{max-width:100%}
       </div>
     </div>
   </section>
+  <aside id="wmrDock" aria-label="WMR200 panel"><div class="wmr-rz" title="Drag: WMR panel width"></div><div id="wmrDockInner"></div></aside>
 </div>
 <div class="modal" id="scanModal" role="dialog" aria-label="Oversold overbought RSI heatmap">
   <div class="sheet">
@@ -1875,22 +1918,60 @@ function renderBoard(){
         +'<div class="'+sCls+'">'+(isMaxS?'<span class="maxtag">★ MAX</span>':"")+fmtBox(a.sell,idx2*db)+"</div></div>"}
     if(curY!==null)html+='<div class="curline" style="top:'+curY+'%"></div>';
     html+="</div></div>"});
+  var desktopLayout=window.innerWidth>900;
+  var vpHtml="";
+  if(desktopLayout){
+    var vpAgg={},vpMax=0,vpPoc=null,vpTot=0;
+    Object.keys(sessionRows).forEach(function(k){var r=sessionRows[k];
+      var idx=Math.floor(r.price/db+1e-9);
+      var a=vpAgg[idx]||(vpAgg[idx]={buy:0,sell:0});a.buy+=r.buy;a.sell+=r.sell});
+    Object.keys(vpAgg).forEach(function(k){var t=vpAgg[k].buy+vpAgg[k].sell;vpTot+=t;
+      if(t>vpMax){vpMax=t;vpPoc=+k}});
+    var vaSet={};
+    if(vpPoc!==null){var sorted=Object.keys(vpAgg).map(Number).sort(function(a,b){return b-a});
+      var pi=sorted.indexOf(vpPoc),vaT=pi,vaB=pi,vaV=vpMax;
+      while(vaV<vpTot*.70&&(vaT>0||vaB<sorted.length-1)){
+        var up=vaT>0?vpAgg[sorted[vaT-1]].buy+vpAgg[sorted[vaT-1]].sell:-1;
+        var dn=vaB<sorted.length-1?vpAgg[sorted[vaB+1]].buy+vpAgg[sorted[vaB+1]].sell:-1;
+        if(up>=dn){vaT--;vaV+=up}else{vaB++;vaV+=dn}}
+      for(var vi=vaT;vi<=vaB;vi++)vaSet[sorted[vi]]=1}
+    vpHtml='<div class="vpcol" title="VPVR synced to candle price rows: bar = volume at price, green buy / red sell, POC + value area">'
+      +'<div class="vphead"><b>VPVR</b><span>vol by price · synced</span></div><div class="vprows">';
+    for(var vr=0;vr<nRows;vr++){var vidx=topIdx-1-vr;var va2=vpAgg[vidx]||{buy:0,sell:0};
+      var vt=va2.buy+va2.sell;
+      vpHtml+='<div class="vpsyncrow'+(vidx===vpPoc?" poc":vaSet[vidx]?" va":"")
+        +'" style="top:'+(vr*rowPct)+'%;height:'+rowPct+'%">'
+        +'<span class="bar" style="width:'+(vpMax?Math.max(vt?4:0,vt/vpMax*100):0)+'%">'
+        +'<i class="vb" style="width:'+(vt?va2.buy/vt*100:0)+'%"></i>'
+        +'<i class="vs" style="width:'+(vt?va2.sell/vt*100:0)+'%"></i></span>'
+        +'<span class="vl">'+(vt?fmtBox(vt,vidx*db):"")+(vidx===vpPoc?" POC":"")+'</span></div>'}
+    if(curY!==null)vpHtml+='<div class="curline" style="top:'+curY+'%"></div>';
+    vpHtml+="</div></div>"}
   var wmrHtml=wmrPanelHtml();
-  var prevWmrPanel=board.querySelector(".wmrpanel");
+  var prevWmrPanel=document.querySelector(".wmrpanel");
   var prevWmrBody=prevWmrPanel?prevWmrPanel.querySelector(".wmrbody"):null;
   var wmrST=prevWmrBody?prevWmrBody.scrollTop:0;
   var reuseWmr=(prevWmrPanel&&renderBoard._wmrHtml===wmrHtml)?prevWmrPanel:null;
   if(reuseWmr&&reuseWmr.parentNode)reuseWmr.parentNode.removeChild(reuseWmr);
-  html+=axisHtml+(reuseWmr?'<div id="wmrSlot"></div>':wmrHtml);
-  board.innerHTML=html;
-  if(reuseWmr){var wmrSlot=$("wmrSlot");if(wmrSlot&&wmrSlot.parentNode)wmrSlot.parentNode.replaceChild(reuseWmr,wmrSlot)}
+  if(desktopLayout){
+    board.innerHTML=vpHtml+html+axisHtml;
+    var dock=$("wmrDockInner");
+    if(dock){
+      if(reuseWmr){if(reuseWmr.parentNode!==dock){dock.innerHTML="";dock.appendChild(reuseWmr)}}
+      else if(renderBoard._wmrHtml!==wmrHtml||!dock.querySelector(".wmrpanel"))dock.innerHTML=wmrHtml}
+  }else{
+    html+=axisHtml+(reuseWmr?'<div id="wmrSlot"></div>':wmrHtml);
+    board.innerHTML=html;
+    if(reuseWmr){var wmrSlot=$("wmrSlot");if(wmrSlot&&wmrSlot.parentNode)wmrSlot.parentNode.replaceChild(reuseWmr,wmrSlot)}
+  }
   renderBoard._wmrHtml=wmrHtml;
-  var newWmrBody=board.querySelector(".wmrbody");
+  var newWmrBody=document.querySelector(".wmrbody");
   if(newWmrBody&&wmrST>0&&newWmrBody.scrollTop!==wmrST)newWmrBody.scrollTop=wmrST;
   fpScale={top:topIdx*db,topIdx:topIdx,db:db,nRows:nRows,aggs:aggs,
     starts:list.map(function(c){return c?c.start:null}),
     axisW:(board.querySelector(".axis")||{}).offsetWidth||82,
-    wmrW:(board.querySelector(".wmrpanel")||{}).offsetWidth||178,nC:5};
+    vpW:desktopLayout?((board.querySelector(".vpcol")||{}).offsetWidth||148):0,
+    wmrW:desktopLayout?0:((board.querySelector(".wmrpanel")||{}).offsetWidth||178),nC:5};
   shadowPaint();
   if(window.innerWidth<=900&&!board.dataset.mobScrolled){board.dataset.mobScrolled="1";board.scrollLeft=board.scrollWidth}
   fpCrossRefresh()}
@@ -1903,10 +1984,11 @@ function fpCrossShow(x,y){
   var wrap=$("boardWrap"),board=$("board");if(!wrap||!board||!fpScale)return;
   var W=wrap.clientWidth,H=wrap.clientHeight,headH=44,bodyH=H-headH;
   var rightW0=(fpScale.axisW||82)+(fpScale.wmrW||0);
-  var contentW0=board.scrollWidth,colW0=Math.max(1,(contentW0-rightW0)/5);
-  var ci0=Math.floor((x+board.scrollLeft)/colW0);
+  var leftW0=fpScale.vpW||0;
+  var contentW0=board.scrollWidth,colW0=Math.max(1,(contentW0-rightW0-leftW0)/5);
+  var ci0=Math.floor((x+board.scrollLeft-leftW0)/colW0);
   /* Crosshair/readout only over the candle area: hide over PRICE axis + WMR panel (sticky right) */
-  if(bodyH<=0||y<headH||y>H||x<0||x>W-rightW0||ci0<0||ci0>=5){fpCrossHide();return}
+  if(bodyH<=0||y<headH||y>H||x<leftW0||x>W-rightW0||ci0<0||ci0>=5){fpCrossHide();return}
   fpHover={x:x,y:y};
   var frac=(y-headH)/bodyH;
   var price=fpScale.top-frac*fpScale.nRows*fpScale.db;
@@ -1916,9 +1998,9 @@ function fpCrossShow(x,y){
   var band=$("fpBand"),vl=$("fpVline"),read=$("fpRead");
   band.style.display="block";band.style.top=rowTop+"px";band.style.height=rowH+"px";
   var rightW=fpScale.axisW+(fpScale.wmrW||0);
-  band.style.right=rightW+"px";
-  var contentW=board.scrollWidth,colW=Math.max(1,(contentW-rightW)/5);
-  var ci=Math.floor((x+board.scrollLeft)/colW);
+  band.style.left=(fpScale.vpW||0)+"px";band.style.right=rightW+"px";
+  var contentW=board.scrollWidth,colW=Math.max(1,(contentW-rightW-(fpScale.vpW||0))/5);
+  var ci=Math.floor((x+board.scrollLeft-(fpScale.vpW||0))/colW);
   var inAxis=x>W-rightW;
   if(ci>=0&&ci<5&&!inAxis){vl.style.display="block";vl.style.left=x+"px"}else vl.style.display="none";
   var a=(ci>=0&&ci<5&&fpScale.aggs[ci]&&fpScale.aggs[ci][idx])||{buy:0,sell:0};
@@ -3143,7 +3225,7 @@ function applyLayout(){
   r.setProperty("--stripH",layout.stripH+"px");
   var strip=document.querySelector(".strip");
   if(strip)strip.style.gridTemplateColumns=layoutDesktop()
-    ?layout.cols.map(function(c){return c+"fr"}).join(" "):"";
+    ?[layout.cols[0],layout.cols[2],layout.cols[3],layout.cols[4]].map(function(c){return c+"fr"}).join(" "):"";
   positionHandles()}
 function saveLayout(){try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(layout))}catch(e){}}
 function positionHandles(){
@@ -3196,6 +3278,23 @@ function dragHandle(el,onMove){
     el.addEventListener("pointerup",up);
     el.addEventListener("pointercancel",up)})}
 makeHandles();applyLayout();
+(function(){var w=258;try{w=+localStorage.getItem("kingfp-wmr-w")||258}catch(e){}
+  w=Math.max(200,Math.min(380,w));
+  document.documentElement.style.setProperty("--wmrW",w+"px");
+  var h=document.querySelector(".wmr-rz");if(!h)return;
+  h.addEventListener("pointerdown",function(e){
+    if(window.innerWidth<=900)return;e.preventDefault();
+    try{h.setPointerCapture(e.pointerId)}catch(err){}
+    var x0=e.clientX,w0=w;document.body.classList.add("rz-drag");
+    function mv(ev){w=Math.max(200,Math.min(380,w0-(ev.clientX-x0)));
+      document.documentElement.style.setProperty("--wmrW",w+"px")}
+    function up(){h.removeEventListener("pointermove",mv);
+      h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);
+      document.body.classList.remove("rz-drag");
+      try{localStorage.setItem("kingfp-wmr-w",String(Math.round(w)))}catch(err){}
+      renderBoard()}
+    h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);
+    h.addEventListener("pointercancel",up)})})();
 $("layoutResetBtn").addEventListener("click",function(){
   layout=layoutMerge(null);saveLayout();applyLayout();renderBoard()});
 window.addEventListener("resize",function(){applyLayout()});
