@@ -292,7 +292,7 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 .wmrranges .rcell.down .rp.mid{background:var(--sell-dim)}.wmrranges .rcell.up .rp.mid{background:var(--buy-dim)}
 .wmrranges .rcell .rp.weak{opacity:.62}
 .wmrpop .rlist{margin:0 0 6px;padding-left:16px}.wmrpop .rlist li{margin:1px 0}
-.wmrpop{position:fixed;z-index:90;width:min(340px,92vw);background:var(--panel);color:var(--text);
+.wmrpop{position:fixed;z-index:90;width:min(340px,92vw);max-height:86dvh;overflow-y:auto;background:var(--panel);color:var(--text);
   border:1.5px solid var(--amber);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;
   font-size:12.5px;line-height:1.45;display:none}
 .wmrpop.show{display:block}
@@ -1070,7 +1070,7 @@ img,canvas{max-width:100%}
       <li><b>Inflow/Outflow button:</b> estimated money flow like CoinGlass, but honest: it is <b>not</b> real exchange inflow. Netflow = aggressive buy $ − aggressive sell $ from Binance futures taker volume. Green bars = buyers pushing money in, red = sellers pushing out, yellow line = price. <b>Money Flow Score −100 to +100</b> mixes short timeframe (15m/1h) and long timeframe (4h/24h): both same side = INFLOW STRONG / OUTFLOW STRONG; short against long = bounce inside the bigger flow, be careful. Interval can be 1m to 4h (5m default) and the panel auto-refreshes every 10 seconds while open, so the last bar stays live. History table shows netflow for 1m to 7d, today vs yesterday. Hint only — confirm with footprint before entry.</li>
       <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls. Walls can cancel/spoof — confirm with footprint before entry.</li>
       <li><b>Shadow candle (grey, inside the live candle):</b> next-move projection from the live order book, drawn inside the existing live candle column — no extra space. A big wall on one side with thin/empty orders on the other side means price can jump fast through the empty block to the next wall — the grey shadow candle at the right edge of the live candle shows that side,. <b>Light grey = weak gap, dark grey = strong gap</b> (gap size + imbalance + wall strength). It updates with every depth tick: <b>if the wall cancels/spoofs, the shadow disappears at once</b>; no clear gap = no shadow. Estimate only, not a signal — the BUY/SELL sound formula is unchanged, footprint confirmation still decides. The Live Chart draws the same grey shadow candle right of the last candle.</li>
-      <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 30s/1m/5m/15m/30m/1h/4h/12h/1D plus reversal history from the last 1000 candles of each timeframe (30s is built from 1-second candles, so its history is shorter — approximate): <b>Fell from 80+</b> = price turned down, for example 4 of 14 times (29%). <b>Rose from 20-</b> = price turned up, for example 5 of 8 times (63%). A turn means WMR came back below 70, or above 30, within 15 candles. Below the table, the <b>range box</b> splits the selected timeframe deeper: <b>80-85, 85-90, 90-95, 95-100</b> fell ranges and <b>20-15, 15-10, 10-5, 5-0</b> rose ranges, each with its own count and % (range = deepest WMR reached in that episode). Tap any range for clear English. The model probability also uses range depth and blends the current range record. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL. <b>Red numbers</b> = price fell / down side, <b>green numbers</b> = price rose / up side; stronger % gets a stronger colour background. <b>Tap any number</b> for its full meaning. The <b>Hot reversal</b> line shows the timeframe + exact range that reversed most often (at least 8 times) — stay alert there. The thin <b>WMR probability bar</b> in the timer row above the candles (desktop; below the candles on mobile), with its % inside at the right end over the WMR panel, shows a <b>model probability</b> for your current timeframe: it studied why past WMR 80+/20- episodes reversed or not (order block near price, rejection wick, volume, aggressive flow, swing liquidity, POC/EMA200 distance, Bulls/Bears) and fitted logistic regression with Bayesian smoothing — <b>tap the bar</b> for the top reasons, sample size and an honesty check. Read BUY/SELL, Bulls/Bears and WMR reversal together.</li>
+      <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 30s/1m/5m/15m/30m/1h/4h/12h/1D plus reversal history from the last 1000 candles of each timeframe (30s is built from 1-second candles, so its history is shorter — approximate): <b>Fell from 80+</b> = price turned down, for example 4 of 14 times (29%). <b>Rose from 20-</b> = price turned up, for example 5 of 8 times (63%). A turn means WMR came back below 70, or above 30, within 15 candles. Below the table, the <b>range box</b> splits the selected timeframe deeper: <b>80-85, 85-90, 90-95, 95-100</b> fell ranges and <b>20-15, 15-10, 10-5, 5-0</b> rose ranges, each showing turned-before-going-deeper / reached that level and its % — cumulative cross stats, so episodes that crossed to 85+/90+/95+ (or 15-/10-/5-) stay counted in the shallower range and pull its % down. Tap any range for the full cross path in clear English. The model probability also uses range depth and blends the current range record. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL. <b>Red numbers</b> = price fell / down side, <b>green numbers</b> = price rose / up side; stronger % gets a stronger colour background. <b>Tap any number</b> for its full meaning. The <b>Hot reversal</b> line shows the timeframe + exact range that reversed most often (at least 8 times) — stay alert there. The thin <b>WMR probability bar</b> in the timer row above the candles (desktop; below the candles on mobile), with its % inside at the right end over the WMR panel, shows a <b>model probability</b> for your current timeframe: it studied why past WMR 80+/20- episodes reversed or not (order block near price, rejection wick, volume, aggressive flow, swing liquidity, POC/EMA200 distance, Bulls/Bears) and fitted logistic regression with Bayesian smoothing — <b>tap the bar</b> for the top reasons, sample size and an honesty check. Read BUY/SELL, Bulls/Bears and WMR reversal together.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -2554,9 +2554,33 @@ function wmrRangeIdx(v,dir){ /* deepest range index 0..3; zone se bahar = pehli 
   return v<=5?3:v<=10?2:v<=15?1:0}
 function wmrRangeLabel(dir,idx){return WMR_RANGES[dir][Math.max(0,Math.min(3,idx|0))]}
 function wmrEmptyRanges(dir){return WMR_RANGES[dir].map(function(l){return{label:l,hit:0,rev:0}})}
+var WMR_LEVELS={down:["80+","85+","90+","95+"],up:["20-","15-","10-","5-"]};
+function wmrCrossStats(ranges,dir){ /* CUMULATIVE cross/touch stats deepest ranges se:
+     reached[i] = kitne episodes level i tak pohanchay (80+ / 85+ / 90+ / 95+),
+     deeper[i] = un me se kitne aglay level tak gaye, turnedBefore[i] = kitne
+     agla level cross kiye BAGHAIR turn hue (aakhri level par = eventually turned),
+     eventual[i] = reached me se kitne 15 candles ke andar turn hue.
+     Misal deepest 7/1/0/2 ho to reached 10/3/2/2 aur turn-before-next
+     7/10=70%, 1/3=33%, 0/2=0%, 2/2=100% — yahi adjusted reversal % hai,
+     sirf deepest bucket ka 7/7=100% gumrah karta tha. */
+  var out=[];
+  for(var i=0;i<4;i++){
+    var reached=0,eventual=0;
+    for(var j=i;j<4;j++){reached+=ranges[j].hit;eventual+=ranges[j].rev}
+    var deeper=i<3?reached-ranges[i].hit:0;
+    var turnedBefore=ranges[i].rev;
+    out.push({label:ranges[i].label,level:WMR_LEVELS[dir][i],
+      reached:reached,deeper:deeper,stopped:ranges[i].hit,
+      turnedBefore:turnedBefore,
+      turnBeforePct:reached?Math.round(turnedBefore/reached*100):null,
+      eventual:eventual,
+      eventualPct:reached?Math.round(eventual/reached*100):null})}
+  return out}
 function wmrRevStats(w){ /* episode = pehli dafa 80+/20-; range = episode ki SAB SE
      GEHRI WMR value (15 candles ke andar, reversal se pehle tak) — is liye
-     95-100 tak gaya episode 80-85 me count nahi hota. Ranges ka total = zone total. */
+     95-100 tak gaya episode 80-85 me count nahi hota. Ranges ka total = zone total.
+     Cross stats (hiCross/loCross) cumulative hain: level tak pohanchna,
+     aglay level tak jana, aur agla level cross kiye baghair turn hona. */
   var st={hiHit:0,hiRev:0,loHit:0,loRev:0,
     hiRanges:wmrEmptyRanges("down"),loRanges:wmrEmptyRanges("up")},i,k;
   for(i=0;i<w.length;i++){
@@ -2573,6 +2597,8 @@ function wmrRevStats(w){ /* episode = pehli dafa 80+/20-; range = episode ki SAB
     var rg=(dir==="down"?st.hiRanges:st.loRanges)[wmrRangeIdx(extreme,dir)];
     rg.hit++;rg.rev+=rev;
     if(dir==="down"){st.hiHit++;st.hiRev+=rev}else{st.loHit++;st.loRev+=rev}}
+  st.hiCross=wmrCrossStats(st.hiRanges,"down");
+  st.loCross=wmrCrossStats(st.loRanges,"up");
   return st}
 function wmrZone(v){return v===null||v===undefined?"—":v>=80?"HIGH 80+":v<=20?"LOW 20-":v>=65?"upper":v<=35?"lower":"mid"}
 /* ---- WMR reversal probability MODEL (honest statistics, not magic) ----
@@ -2732,12 +2758,16 @@ function wmrModelFor(kl,w,st){ /* row model: current candle dono directions ki p
     if(st){ /* current range ka asal record model me blend: sample bara = range zyada wazan */
       var idx=wmrRangeIdx(curW,dir);
       var rg=(dir==="down"?st.hiRanges:st.loRanges)[idx];
-      if(rg&&rg.hit>0){
-        var rangeRate=(rg.rev+2)/(rg.hit+4); /* Bayesian smoothing */
-        var wgt=rg.hit/(rg.hit+8);
+      var cr=(dir==="down"?st.hiCross:st.loCross);
+      cr=cr?cr[idx]:null;
+      if(cr&&cr.reached>0){ /* cumulative: level tak pohanchne walon ka eventual rate */
+        var rangeRate=(cr.eventual+2)/(cr.reached+4); /* Bayesian smoothing */
+        var wgt=cr.reached/(cr.reached+8);
         p=(1-wgt)*p+wgt*rangeRate;
-        rangeInfo={idx:idx,label:rg.label,hit:rg.hit,rev:rg.rev,
-          pct:Math.round(rg.rev/rg.hit*100),weight:Math.round(wgt*100)}}}
+        rangeInfo={idx:idx,label:rg.label,level:cr.level,hit:cr.reached,rev:cr.eventual,
+          pct:cr.eventualPct,turnedBefore:cr.turnedBefore,
+          turnBeforePct:cr.turnBeforePct,deeper:cr.deeper,
+          weight:Math.round(wgt*100)}}}
     out[dir]={p:p,reasons:reasons,range:rangeInfo}});
   return out}
 function wmrAgg30s(kl1s){ /* 1s klines -> 30s candles (approx: Binance futures has
@@ -2819,13 +2849,13 @@ function wmrHot(rows){ /* sab se zyada reversal probability, sample kam se kam 8
      Pehle RANGE level (80-85...95-100) par dhoondho; koi range 8+ na ho to zone. */
   var best=null;
   (rows||[]).forEach(function(r){if(!r||!r.st)return;
-    [["down",r.st.hiRanges],["up",r.st.loRanges]].forEach(function(pair){
-      (pair[1]||[]).forEach(function(rg,idx){
-        if(!rg||rg.hit<8)return;
-        var pct=rg.rev/rg.hit*100;
-        if(!best||pct>best.pct||(pct===best.pct&&rg.hit>best.hit))
-          best={tf:r.tf,dir:pair[0],rev:rg.rev,hit:rg.hit,pct:pct,n:r.n,
-            range:idx,rangeLabel:rg.label}})})});
+    [["down",r.st.hiCross],["up",r.st.loCross]].forEach(function(pair){
+      (pair[1]||[]).forEach(function(cr,idx){
+        if(!cr||cr.reached<8)return;
+        var pct=cr.turnedBefore/cr.reached*100;
+        if(!best||pct>best.pct||(pct===best.pct&&cr.reached>best.hit))
+          best={tf:r.tf,dir:pair[0],rev:cr.turnedBefore,hit:cr.reached,pct:pct,n:r.n,
+            range:idx,rangeLabel:cr.label}})})});
   if(best)return best;
   (rows||[]).forEach(function(r){if(!r||!r.st)return;
     [{dir:"down",rev:r.st.hiRev,hit:r.st.hiHit},{dir:"up",rev:r.st.loRev,hit:r.st.loHit}]
@@ -2878,9 +2908,12 @@ function wmrExplainHtml(d){
       +"rejection wick, volume spike, aggressive flow, old swing liquidity, POC and EMA200 distance, "
       +"Bulls/Bears, WMR turning), and fitted a <b>logistic regression</b> with Bayesian smoothing. "
       +"Plain base rate was "+base+"% ("+m.rev+"/"+m.n+" reversed); current conditions move it to <b>"+mp+"%</b>.</p>"
-      +(m[d.dir].range?"<p>Current range <b>"+m[d.dir].range.label+"</b> reversed "
-        +m[d.dir].range.rev+"/"+m[d.dir].range.hit+" · <b>"+m[d.dir].range.pct
-        +"%</b> in the past — that range record is blended into this % (weight "
+      +(m[d.dir].range?"<p>Current range <b>"+m[d.dir].range.label+"</b>: WMR reached "
+        +m[d.dir].range.level+" <b>"+m[d.dir].range.hit+" times</b>; "
+        +m[d.dir].range.turnedBefore+" turned before going deeper (<b>"
+        +m[d.dir].range.turnBeforePct+"%</b>), "+m[d.dir].range.deeper+" went deeper, and "
+        +m[d.dir].range.rev+"/"+m[d.dir].range.hit+" eventually turned within 15 candles (<b>"
+        +m[d.dir].range.pct+"%</b>). That cumulative record is blended into this % (weight "
         +m[d.dir].range.weight+"%). Deeper range is also a model feature.</p>":"")
       +wmrRangeListHtml(row,d.dir)
       +wmrReasonsHtml(row,d.dir)+cal
@@ -2914,16 +2947,26 @@ function wmrExplainHtml(d){
   var histTxt=isFinite(histN)&&histN>0?"last "+histN+" "+tf+" candles":"recent "+tf+" history";
   var body;
   if(hasRange){
-    body="<p>In the "+histTxt+", there were <b>"+hit+" episodes</b> whose <b>deepest WMR was "
-      +rangeLabel+"</b> — price pushed into that exact range, not just past "
-      +(down?"80":"20")+". Price then turned "
-      +(down?'<span class="down">down</span>':'<span class="up">up</span>')
-      +" "+rev+" times — WMR came back "+(down?"below 70":"above 30")
-      +" within 15 candles.</p>"
-      +"<p>So from the <b>"+rangeLabel+" range</b>, price "
-      +(down?"fell back":"rose back")+" <b>"+pct+"% of the time</b> in the past. "
-      +"Compare the other ranges below — deeper is not always stronger.</p>"
-      +wmrRangeListHtml(wmrRowFor(tf),d.dir)}
+    var crRow=wmrRowFor(tf);
+    var cr=crRow&&crRow.st?(down?crRow.st.hiCross:crRow.st.loCross):null;
+    cr=cr?cr[rangeIdx]:null;
+    var nextLevel=rangeIdx<3?WMR_LEVELS[d.dir][rangeIdx+1]:null;
+    body=cr
+      ?"<p>In the "+histTxt+", WMR <b>reached "+cr.level+" "+cr.reached+" times</b> "
+        +"(entered the "+rangeLabel+" range). Of those, <b>"+cr.turnedBefore+" turned "
+        +(down?'<span class="down">down</span>':'<span class="up">up</span>')
+        +(nextLevel?" before crossing "+nextLevel:" within 15 candles")
+        +" — "+cr.turnBeforePct+"%</b>"
+        +(nextLevel?", and <b>"+cr.deeper+" went deeper</b> to "+nextLevel+" or beyond":"")
+        +". Eventually "+cr.eventual+"/"+cr.reached+" ("+cr.eventualPct
+        +"%) turned within 15 candles.</p>"
+        +"<p>That is why the % is <b>"+cr.turnBeforePct+"%</b>, not 100%: episodes that "
+        +"crossed deeper are counted here too, not hidden in the deeper range. "
+        +"Full cross path below.</p>"
+        +wmrRangeListHtml(crRow,d.dir)
+      :"<p>In the "+histTxt+", WMR reached the <b>"+rangeLabel+" range "+hit
+        +" times</b> and turned "+rev+" times ("+pct+"%).</p>"
+        +wmrRangeListHtml(crRow,d.dir)}
   else{
     body=down
     ?"<p>In the "+histTxt+", WMR reached <b>80 or more "+hit+" times</b>. "
@@ -2969,31 +3012,41 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){if(e.key==="Escape")wmrPopHide()});
 function wmrRangeListHtml(row,dir){
   if(!row||!row.st)return "";
-  var ranges=dir==="down"?row.st.hiRanges:row.st.loRanges;
-  if(!ranges)return "";
-  var items=ranges.map(function(rg){
-    var pct=rg.hit?Math.round(rg.rev/rg.hit*100):null;
-    return "<li><b>"+rg.label+"</b>: "+(rg.hit?rg.rev+"/"+rg.hit+" · <b>"+pct+"%</b>":"no sample yet")+"</li>"}).join("");
-  return "<p><b>Range by range</b> ("+row.tf+", deepest WMR reached in each episode):</p>"
+  var cross=dir==="down"?row.st.hiCross:row.st.loCross;
+  if(!cross)return "";
+  var down=dir==="down";
+  var path=cross.map(function(cr){return cr.level+" "+cr.reached}).join(" → ");
+  var items=cross.map(function(cr,idx){
+    if(!cr.reached)return "<li><b>"+cr.label+"</b> ("+cr.level+"): no sample yet</li>";
+    var nextLevel=idx<3?WMR_LEVELS[dir][idx+1]:null;
+    return "<li><b>"+cr.label+"</b>: reached "+cr.level+" <b>"+cr.reached+"×</b> · "
+      +"turned "+(down?"down":"up")+(nextLevel?" before "+nextLevel:"")+" "
+      +cr.turnedBefore+"/"+cr.reached+" · <b>"+cr.turnBeforePct+"%</b>"
+      +(nextLevel?" · "+cr.deeper+" went deeper":"")
+      +" · eventually "+cr.eventual+"/"+cr.reached+" ("+cr.eventualPct+"%)</li>"}).join("");
+  return "<p><b>How far did it go?</b> ("+row.tf+") Entered "+(down?"80+":"20-")
+    +" and crossed deeper: <b>"+path+"</b>. Each % below counts every episode that "
+    +"reached that level — including the ones that went deeper — so the turn % "
+    +"drops when many cross through.</p>"
     +'<ul class="rlist">'+items+"</ul>"}
 function wmrRangesHtml(row){
   var tf=row?row.tf:wmrSelTf().tf,cur=row?row.cur:null;
-  var html='<div class="wmrranges"><div class="rt">'+tf+' ranges · deepest WMR · tap</div>';
+  var html='<div class="wmrranges"><div class="rt">'+tf+' ranges · turn before deeper · tap</div>';
   [["down","Fell"],["up","Rose"]].forEach(function(pair){
     var dir=pair[0];
-    var ranges=row&&row.st?(dir==="down"?row.st.hiRanges:row.st.loRanges):null;
+    var ranges=row&&row.st?(dir==="down"?row.st.hiCross:row.st.loCross):null;
     html+='<div class="rt" style="text-align:left;margin:2px 0 1px">'+pair[1]+" from "
       +(dir==="down"?"80-100":"20-0")+"</div>"+'<div class="rgrid">';
     WMR_RANGES[dir].forEach(function(label,idx){
       var rg=ranges?ranges[idx]:null;
-      var pct=rg&&rg.hit?Math.round(rg.rev/rg.hit*100):null;
+      var pct=rg&&rg.reached?rg.turnBeforePct:null;
       var isCur=cur!==null&&((dir==="down"&&cur>=80&&wmrRangeIdx(cur,dir)===idx)
         ||(dir==="up"&&cur<=20&&wmrRangeIdx(cur,dir)===idx));
       html+='<div class="rcell '+dir+(isCur?" cur":"")+'" data-wmr="range" data-tf="'+tf
         +'" data-dir="'+dir+'" data-range="'+idx+'" data-n="'+(row?row.n:0)
-        +'" data-rev="'+(rg?rg.rev:0)+'" data-hit="'+(rg?rg.hit:0)
+        +'" data-rev="'+(rg?rg.turnedBefore:0)+'" data-hit="'+(rg?rg.reached:0)
         +'" title="Tap for range meaning"><span class="rl">'+label+"</span>"
-        +(rg&&rg.hit?rg.rev+"/"+rg.hit+' <span class="rp '
+        +(rg&&rg.reached?rg.turnedBefore+"/"+rg.reached+' <span class="rp '
           +(pct>=60?"strong":pct>=40?"mid":"weak")+'">'+pct+"%</span>":"—")
         +"</div>"});
     html+="</div>"});
@@ -3027,7 +3080,7 @@ function wmrPanelHtml(){
       +(st?wmrRevCell(st.loRev,st.loHit,"up"):"—")+"</td></tr>"});
   html+='</tbody></table>'+wmrRangesHtml(grow)+wmrHotHtml(rows)
     +'<div class="wmrnote">Tap any number for meaning. Red = fell, green = rose. '
-    +'Ranges = deepest WMR in episode. 30s approx. Past only, not a guarantee.</div>'
+    +'Ranges = turned before going deeper / reached level. 30s approx. Past only, not a guarantee.</div>'
     +"</div></div>";
   return html}
 wmrLoad(true);setInterval(function(){wmrLoad(false)},30000);
