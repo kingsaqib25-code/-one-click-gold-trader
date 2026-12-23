@@ -805,21 +805,28 @@ img,canvas{max-width:100%}
   .status{flex-basis:84px}
 }
 
-/* Desktop only: thin WMR probability bar inside timer row, timer left,
-   WMR heading removed so panel data fits without scroll. Mobile untouched. */
+/* Desktop only: timer row = separate fixed columns, no jitter when live
+   numbers change. Max block | Qty/$ | WMR bar | candle time (right).
+   Compact thin, fits screen. WMR heading removed. Mobile untouched. */
 @media (min-width:901px){
   .app{grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) minmax(0,1fr) var(--stripH,176px)}
-  .mainhead{flex-wrap:nowrap;gap:2px 8px;padding:2px 8px}
-  .mainhead #countdown{order:1}
-  .mainhead .maxblock{order:2}
-  .mainhead .wmrprobwrap{order:4;flex:1 1 auto;min-width:180px;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
-  .mainhead .unitseg{order:3;margin-left:0}
+  .mainhead{display:grid;grid-template-columns:292px 112px minmax(0,1fr) 198px;
+    align-items:center;gap:6px;padding:2px 8px;min-height:26px;overflow:hidden}
+  .mainhead .maxblock{order:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mainhead .unitseg{order:2;margin-left:0;justify-content:center;min-width:0}
+  .mainhead .unitseg button{flex:1 1 0;min-width:0;padding:2px 4px;white-space:nowrap}
+  .mainhead .wmrprobwrap{order:3;min-width:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+  .mainhead #countdown{order:4;justify-content:center;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;min-height:22px;padding:1px 6px;font-size:12px}
   .mainhead .right{display:none}
-  .wmrprob{position:relative;height:20px}
+  .wmrprob{position:relative;height:20px;min-width:0}
   .wmrprob .track{height:20px;margin-top:0;border-radius:6px}
   .wmrprob .fill{opacity:.82}
-  .wmrprob .lab{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
-    padding:0 8px;font-size:11px;line-height:1;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .wmrprob .lab{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:0 8px;font-size:11px;line-height:1;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden}
+  .wmrprob .lab>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .wmrprob .lab>span:last-child{flex:none;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
   .wmrpanel{grid-template-rows:18px minmax(0,1fr)}
   .wmrhead{flex-direction:row;gap:6px;padding:1px 4px}
   .wmrhead .t{display:none}
@@ -831,6 +838,11 @@ img,canvas{max-width:100%}
   .wmrranges .rcell{padding:0 2px;line-height:1.15}
   .wmrhot{padding:2px 4px;font-size:8px;line-height:1.15}
   .wmrnote{font-size:7px;line-height:1.1}
+}
+@media (min-width:901px) and (max-width:1150px){
+  .mainhead{grid-template-columns:210px 104px minmax(0,1fr) 178px;gap:5px}
+  .mainhead .maxblock{font-size:11px}
+  .mainhead #countdown{font-size:11px}
 }
 </style>
 </head>
@@ -2505,8 +2517,8 @@ function renderWmrProb(){
   fill.style.width=(info.pct===null?0:info.pct)+"%"}
 
 
-/* Desktop only: move thin WMR bar into timer row (above candles, ending over
-   WMR panel side) and timer to left; restore original places on mobile. */
+/* Desktop only: move thin WMR bar into timer row, candle time at right end;
+   restore original places on mobile. */
 (function(){
   var mq=window.matchMedia("(min-width:901px)");
   function place(){
@@ -2515,8 +2527,8 @@ function renderWmrProb(){
         unit=document.getElementById("unitSeg"),maxb=document.getElementById("maxBlockInfo");
     if(!wrap||!head||!main)return;
     if(mq.matches){
-      if(timer&&head.firstChild!==timer)head.insertBefore(timer,head.firstChild);
       if(wrap.parentNode!==head)head.appendChild(wrap);
+      if(timer&&head.lastChild!==timer)head.appendChild(timer);
     }else{
       if(wrap.parentNode!==main.parentNode||wrap.previousElementSibling!==main)
         main.parentNode.insertBefore(wrap,main.nextSibling);
