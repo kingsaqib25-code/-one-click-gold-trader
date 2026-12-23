@@ -756,6 +756,44 @@ img,canvas{max-width:100%}
   #candleSeg{flex-basis:150px}
   header .seg button,header .hbtn{font-size:11px;padding:3px 6px}
 }
+
+/* Compact middle panel: inflow + last-60s only (spot/futures/diff removed) */
+.diagbar{padding:2px 8px}
+.pxstrip{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0;border:0;padding:0}
+.flowstrip{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;border:0;padding:0;white-space:nowrap}
+.flowitem{display:inline-flex;align-items:baseline;gap:4px;min-width:0}
+.flowitem span{color:var(--muted);font-size:10.5px;font-weight:800}
+.flowstrip b{font-size:12px}
+.flowstrip #flowBtn{min-height:22px;padding:2px 8px;font-size:11px}
+.pxstrip .chg{display:flex;align-items:baseline;gap:5px;flex:none;margin-left:auto;font-size:13px}
+.pxstrip .chg small{display:inline;font-size:9px}
+#pxSpark{display:block;width:96px;height:20px;flex:none}
+.unitseg{gap:2px}
+.unitseg button{min-height:24px;padding:2px 7px;font-size:11px;line-height:1.1;border-radius:6px}
+@media (max-width:900px){
+  .diagbar{min-height:0;padding:4px 6px}
+  .pxstrip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 7px}
+  .flowstrip{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:4px;width:100%}
+  .flowitem{justify-content:center;gap:3px;padding:2px 1px;border-radius:5px;background:var(--panel2)}
+  .flowitem span{font-size:9.5px}
+  .flowstrip b{font-size:10.5px}
+  .flowstrip #flowBtn{min-height:24px;padding:2px 6px;font-size:10px}
+  .pxstrip .chg{grid-column:1;justify-self:start;margin:0;font-size:12px;line-height:1}
+  .pxstrip .chg small{font-size:8.5px}
+  #pxSpark{grid-column:2;width:84px;height:18px}
+  .mainhead{gap:4px 6px;padding:4px 6px}
+  .maxblock{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .unitseg{margin-left:auto;flex:none}
+  .unitseg button{min-height:26px;padding:2px 8px;font-size:11px}
+  #countdown{flex:none;font-size:11px}
+}
+@media (max-width:400px){
+  .flowstrip{gap:3px}
+  .flowitem span{font-size:9px}
+  .flowstrip b{font-size:10px}
+  .flowstrip #flowBtn{padding:2px 5px;font-size:9.5px}
+  #pxSpark{width:72px}
+}
 </style>
 </head>
 <body>
@@ -800,13 +838,8 @@ img,canvas{max-width:100%}
     <button type="button" class="hbtn" id="themeBtn" aria-label="Light or dark theme">☀ Light</button>
   </header>
   <div class="diagbar" id="diagBar"><button type="button" id="retryBtn">Retry</button>
-    <div class="pxstrip" title="Real-time price movement (orange) — change over the last 60 seconds">
-      <div class="golddual" title="Selected coin: spot price and futures price, both live, with the difference">
-        <div><div class="lab" id="spotLab">XAU SPOT</div><div class="gp" id="spotPrice">—</div></div>
-        <div><div class="lab" id="futLab">XAU FUTURES</div><div class="gp" id="futPrice">—</div></div>
-        <div class="farq"><span id="pxFarq">diff —</span></div>
-        <div class="flowstrip" id="flowStrip" title="Inflow/Outflow estimate (Binance futures aggressive buy $ - sell $): 1m and 5m update every 15 seconds; Short = last 1 hour (15m/1h), Long = last 24 hours (4h/24h), update every 30 seconds. Green + = inflow, red - = outflow."><span>1m</span><b id="flow1m" class="zero">—</b><span>· 5m</span><b id="flow5m" class="zero">—</b><span>· Short (15m/1h)</span><b id="flowShort" class="zero">—</b><span>· Long (4h/24h)</span><b id="flowLong" class="zero">—</b><button type="button" class="hbtn" id="flowBtn" title="Estimated money inflow / outflow from Binance taker volume">Inflow/Outflow</button></div>
-      </div>
+    <div class="pxstrip" title="Inflow/outflow estimate and real-time price movement over the last 60 seconds">
+      <div class="flowstrip" id="flowStrip" title="Inflow/Outflow estimate (Binance futures aggressive buy $ - sell $): 1m and 5m update every 15 seconds; Short = 15m/1h, Long = 4h/24h, update every 30 seconds. Green + = inflow, red - = outflow."><span class="flowitem"><span>1m</span><b id="flow1m" class="zero">—</b></span><span class="flowitem"><span>5m</span><b id="flow5m" class="zero">—</b></span><span class="flowitem" title="Short: 15m/1h"><span>Short</span><b id="flowShort" class="zero">—</b></span><span class="flowitem" title="Long: 4h/24h"><span>Long</span><b id="flowLong" class="zero">—</b></span><button type="button" class="hbtn" id="flowBtn" title="Estimated money inflow / outflow from Binance taker volume">Inflow/Outflow</button></div>
       <div class="chg"><span id="pxChg">—</span><small>last 60 seconds</small></div>
       <canvas id="pxSpark" width="110" height="28" aria-label="Price movement sparkline"></canvas>
     </div></div>
@@ -989,13 +1022,12 @@ img,canvas{max-width:100%}
       <li><b>CVD</b> rising means buyers are strong; falling means sellers are strong. A long <b>VPVR</b> bar means heavy trading at that price.</li>
       <li><b>Three questions before a trade:</b> 1) <b>Where did trading happen?</b> VPVR long bars + POC = accepted prices; <b>LVN</b> (blue tag) = low-volume row, price usually moves fast through it. 2) <b>Who is aggressive?</b> Delta/CVD and buy/sell % show who is pushing. 3) <b>How long did price stay?</b> the ⏱ number in VPVR counts how many visible candles traded at that row (time-at-price, approximate). A level is stronger when a delta outlier, an LVN and single prints all sit at the same price — when price returns there, watch for a fast rejection; if sellers get absorbed, buyers are in control.</li>
       <li><b>Resize everything:</b> drag the bottom edge of the header, price strip, green/orange/red order-book bar, candle window or bottom panels to change heights, and drag handles between bottom panels to change widths. Your layout is saved on this device as the default view. <b>Layout ⟲</b> button resets it. The order-book bar updates once per second with a 5-second average so numbers stay readable. Waiting orders can cancel — it is an estimate, confirm with footprint.</li>
-      <li><b>Price strip (top):</b> shows the <b>selected coin</b> — its live <b>SPOT</b> price and live <b>FUTURES</b> price with the difference, e.g. BTC SPOT / BTC FUTURES. Gold spot comes from the XAUUSD quote, gold futures from Binance XAUUSDT. No price to type, no reaction-time error.</li>
+      <li><b>Middle strip:</b> compact inflow/outflow values (1m, 5m, Short 15m/1h, Long 4h/24h) plus price movement over the last 60 seconds with a small sparkline.</li>
       <li><b>XAUUSD view:</b> spot quote ticks — <b>not real volume, only price movement</b>. Up tick = buy box, down tick = sell box. <b>XAUUSDT view</b> shows the real Binance traded footprint.</li>
       <li><b>Bulls vs Bears (1m, EMA13):</b> Bulls = candle high - EMA13, Bears = candle low - EMA13. <b>Ignore the sign, the bigger number wins.</b> The green/red bar shows strength in percent.</li>
       <li><b>Absorption:</b> heavy selling at the low but price does not fall can mean a big buyer is absorbing. It does not happen every time — always keep a stop loss. <b>Exhaustion</b> line in the Verdict card is the opposite hint: price pushed up but buying delta faded (buyers tired at top), or price pushed down but selling delta faded (sellers tired). Hint only — it does not change the BUY/SELL signal.</li>
       <li><b>Honest note:</b> this is real Binance traded volume, aggressive buy vs sell. These are not long/short positions. MT5 gold has no real volume. No API key needed, only internet.</li>
-      <li><b>Why spot and futures differ:</b> spot and futures prices form in different markets, so a small difference (basis) stays. Direction is almost the same. If a searched coin has no spot pair, the strip honestly shows <b>spot: n/a</b> and futures stays live.</li>
-      <li><b>LIVE badge (top):</b> <span class="g">LIVE · delay 0.2s</span> means fresh data. Yellow <b>DELAYED</b> means data is that many seconds old. Red <b>NO DATA</b> means data stopped — do not trade then. <b>LIVE · clock diff</b> means your PC clock is ahead of Binance; set PC time to automatic.</li>
+            <li><b>LIVE badge (top):</b> <span class="g">LIVE · delay 0.2s</span> means fresh data. Yellow <b>DELAYED</b> means data is that many seconds old. Red <b>NO DATA</b> means data stopped — do not trade then. <b>LIVE · clock diff</b> means your PC clock is ahead of Binance; set PC time to automatic.</li>
       <li><b>If data does not come:</b> the page opens on <b>XAUUSDT</b>. Test <b>BTC</b> — if BTC works, only the gold feed has a problem; if BTC also fails, the browser is blocking data. Open the file in <b>Chrome</b>, previews can block live data.</li>
       <li><b>Coin search:</b> open the <b>Coins</b> menu, type a coin name (like DOGE) and press Enter — USDT is added automatically. <b>Oversold/Overbought</b> button opens the <b>RSI Heatmap</b>: multi-timeframe RSI(14) table (1m/5m/15m/1H/4H/12H/1D) like CoinGlass RSI Heatmap, filters for overbought/oversold (1m/5m: 80+ red / 20 or below green; 15m+: 75+ red / 25 or below green), multi-TF confluence (4+ timeframes near their zone, same side) and your starred watchlist; click a coin to load it. Data loads only when the window opens; <b>Live</b> refreshes every 60 seconds and stops when closed. It is only a hint — check the footprint before entry.</li>
       <li><b>Inflow/Outflow button:</b> estimated money flow like CoinGlass, but honest: it is <b>not</b> real exchange inflow. Netflow = aggressive buy $ − aggressive sell $ from Binance futures taker volume. Green bars = buyers pushing money in, red = sellers pushing out, yellow line = price. <b>Money Flow Score −100 to +100</b> mixes short timeframe (15m/1h) and long timeframe (4h/24h): both same side = INFLOW STRONG / OUTFLOW STRONG; short against long = bounce inside the bigger flow, be careful. Interval can be 1m to 4h (5m default) and the panel auto-refreshes every 10 seconds while open, so the last bar stays live. History table shows netflow for 1m to 7d, today vs yesterday. Hint only — confirm with footprint before entry.</li>
@@ -1042,11 +1074,6 @@ var pricePoints=[]; /* {t,p} har second, aakhri ~130s */
 /* dono gold pair auto: XAUUSD spot quote (biquote poll) + XAUUSDT Binance */
 var spotQuote=null,spotFail=0,spotLastOkAt=0,spotPolling=false,prevSpotMid=null;
 var binanceGoldPrice=null,binanceGoldAt=0;
-/* selected coin strip: spot + futures dono live */
-var selSpotPrice=null,selSpotAt=0,selSpotState="wait"; /* wait|live|na|fail */
-var selFutPrice=null,selFutAt=0;
-var spotWs=null,spotWsGen=0,spotEpIdx=0,spotGotData=false,spotTimer=null,spotRetryTimer=null;
-var futWs=null,futWsGen=0,futRetryTimer=null,futPollTimer=null;
 var sessionRows={},current=null,completed=[],dirty=true;
 var diagMsg="",diagMsgUntil=0;
 var seenAggIds={},histGen=0,histLoading=false;
@@ -1404,10 +1431,6 @@ function seedLastPrice(){
     fetch(urls[i]).then(function(r){return r.json()}).then(function(d){
       var px=parseFloat(d&&d.price);
       if(sym===feedSymbol()&&isFinite(px)&&px>0){seedPrice=px;
-        /* sirf pehla URL futures hai; spot fallback ka price futures me NAHI dalna,
-           warna strip purana/spot price futures keh kar dikhati thi */
-        if(i===0){selFutPrice=px;selFutAt=Date.now()}
-        else if(selSpotPrice===null&&!stripIsGold(sym)){selSpotPrice=px;selSpotAt=Date.now();selSpotState="live"}
         if(sym==="XAUUSDT"){binanceGoldPrice=px;binanceGoldAt=Date.now()}
         if(!isQuoteView()&&lastPrice===null){lastPrice=px;dirty=true;renderAll()}
         renderPriceStrip();updateDiag()}
@@ -1447,8 +1470,6 @@ function connect(){clearTimers();var gen=++wsGen;gotData=false;setFeedLabel();
     if(!gotData){gotData=true;reconnectAttempt=0;cyclesFailed=0;clearTimers();setFeedLabel();updateDiag();updateDelayUI()}
     var px=parseFloat(d.p);
     if(isFinite(px)&&px>0){
-      if(feedName()==="Futures"){selFutPrice=px;selFutAt=recvMs}
-      else{selSpotPrice=px;selSpotAt=recvMs;selSpotState="live"}
       if(feedSymbol()==="XAUUSDT"){binanceGoldPrice=px;binanceGoldAt=recvMs}}
     obOnTrade(px,parseFloat(d.q));renderPriceStrip();if(isQuoteView()){return} /* XAUUSDT stream strip ke liye, candles quote ticks se */
     handleTrade(px,parseFloat(d.q),d.m===false,d.T||recvMs,d.a)};
@@ -1591,130 +1612,7 @@ function pollSpotQuote(){
       renderPriceStrip();updateDelayUI();updateDiag()})
     .catch(function(){spotFail++;renderPriceStrip();updateDelayUI();updateDiag()})
     .then(function(){if(timer)clearTimeout(timer);spotPolling=false})}
-/* ---------- selected coin spot stream (crypto: Binance Spot WS; gold: biquote) ---------- */
-/* STRIP-LOGIC-START */
-function stripBase(sym){return sym==="XAUUSDT"||sym==="XAUUSD"?"XAU":sym.replace(/USDT$/,"")}
-function stripIsGold(sym){return sym==="XAUUSDT"||sym==="XAUUSD"}
-function stripDiff(spot,fut){
-  if(spot===null||fut===null||!isFinite(spot)||!isFinite(fut))return null;
-  return fut-spot}
-function fmtStripNum(p,dec){
-  if(p===null||p===undefined||!isFinite(p))return"—";
-  return p.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})}
-function stripDiffText(spot,fut,dec){
-  var f=stripDiff(spot,fut);
-  if(f===null)return"diff —";
-  var half=Math.pow(10,-dec)/2;
-  if(Math.abs(f)<half)return"diff 0 equal";
-  return"diff "+(f>0?"+":"−")+fmtStripNum(Math.abs(f),dec)
-    +(f>0?" futures higher":" futures lower")}
-/* STRIP-LOGIC-END */
-function spotEndpoints(sym){var q=sym.toLowerCase();
-  return["wss://stream.binance.com:9443/ws/"+q+"@aggTrade",
-         "wss://data-stream.binance.vision/ws/"+q+"@aggTrade"]}
-function spotStop(){
-  spotWsGen++;
-  if(spotTimer){clearTimeout(spotTimer);spotTimer=null}
-  if(spotRetryTimer){clearTimeout(spotRetryTimer);spotRetryTimer=null}
-  if(spotWs){try{spotWs.close()}catch(e){}spotWs=null}}
-function spotConnect(){
-  spotStop();
-  selSpotPrice=null;selSpotAt=0;selSpotState="wait";spotEpIdx=0;
-  if(stripIsGold(feedSymbol())){renderPriceStrip(true);return} /* gold spot biquote poll se */
-  var sym=feedSymbol(),gen=spotWsGen;
-  /* pehle REST se check: spot pair hai bhi ya nahi + seed price */
-  var urls=["https://api.binance.com/api/v3/ticker/price?symbol="+sym,
-            "https://data-api.binance.vision/api/v3/ticker/price?symbol="+sym];
-  (function tryUrl(i){
-    if(gen!==spotWsGen)return;
-    if(i>=urls.length){spotWsOpen(sym,gen);return} /* REST fail, WS phir bhi try */
-    fetch(urls[i],{cache:"no-store"}).then(function(r){return r.json()})
-    .then(function(d){
-      if(gen!==spotWsGen)return;
-      var px=parseFloat(d&&d.price);
-      if(isFinite(px)&&px>0){selSpotPrice=px;selSpotAt=Date.now();
-        selSpotState="live";renderPriceStrip(true);spotWsOpen(sym,gen)}
-      else if(d&&d.code===-1121){selSpotState="na";renderPriceStrip(true)}
-      else tryUrl(i+1)})
-    .catch(function(){tryUrl(i+1)})})(0)}
-function spotWsOpen(sym,gen){
-  if(gen!==spotWsGen||sym!==feedSymbol())return;
-  var eps=spotEndpoints(sym);
-  if(spotEpIdx>=eps.length){ /* dono endpoint khamosh: spot pair shayad hai hi nahi */
-    if(selSpotState!=="live")selSpotState="na";
-    renderPriceStrip(true);
-    spotRetryTimer=setTimeout(function(){if(gen===spotWsGen){spotEpIdx=0;spotWsOpen(sym,gen)}},30000);
-    return}
-  spotGotData=false;
-  var sock;try{sock=new WebSocket(eps[spotEpIdx])}catch(e){spotEpIdx++;spotWsOpen(sym,gen);return}
-  spotWs=sock;
-  spotTimer=setTimeout(function(){
-    if(gen!==spotWsGen||spotGotData)return;
-    try{sock.close()}catch(e){}
-    spotEpIdx++;spotWsOpen(sym,gen)},6000);
-  sock.onmessage=function(ev){
-    if(gen!==spotWsGen)return;
-    var d;try{d=JSON.parse(ev.data)}catch(e){return}
-    if(!d||d.e!=="aggTrade")return;
-    var px=parseFloat(d.p);
-    if(!isFinite(px)||px<=0)return;
-    spotGotData=true;
-    if(spotTimer){clearTimeout(spotTimer);spotTimer=null}
-    selSpotPrice=px;selSpotAt=Date.now();selSpotState="live";
-    renderPriceStrip()};
-  sock.onclose=function(){
-    if(gen!==spotWsGen)return;
-    if(spotTimer){clearTimeout(spotTimer);spotTimer=null}
-    if(spotWs===sock)spotWs=null;
-    if(spotGotData){ /* data aa raha tha, gir gaya: wahi endpoint dobara */
-      spotRetryTimer=setTimeout(function(){if(gen===spotWsGen)spotWsOpen(sym,gen)},3000)}
-    else{spotEpIdx++;spotWsOpen(sym,gen)}};
-  sock.onerror=function(){if(gen!==spotWsGen)return;try{sock.close()}catch(e){}}}
-
-/* ---------- strip futures stream: ALAG connection, hamesha futures ----------
-   Root cause fix: main feed agar Spot fallback par gir jaye to pehle
-   selFutPrice seed price par jam jata tha (BTC futures $22 purana dikha).
-   Ab strip ka futures price apni alag fstream aggTrade connection se
-   har trade par update hota hai; WS ruk jaye to 1s REST poll backup hai. */
-function futStop(){futWsGen++;
-  if(futRetryTimer){clearTimeout(futRetryTimer);futRetryTimer=null}
-  if(futPollTimer){clearInterval(futPollTimer);futPollTimer=null}
-  if(futWs){try{futWs.close()}catch(e){}futWs=null}}
-function futPollOnce(sym,gen){
-  fetch("https://fapi.binance.com/fapi/v1/ticker/price?symbol="+sym,{cache:"no-store"})
-   .then(function(r){return r.json()}).then(function(d){
-     if(gen!==futWsGen||sym!==feedSymbol())return;
-     var px=parseFloat(d&&d.price);
-     if(isFinite(px)&&px>0){selFutPrice=px;selFutAt=Date.now();
-       if(sym==="XAUUSDT"){binanceGoldPrice=px;binanceGoldAt=selFutAt}
-       renderPriceStrip()}}).catch(function(){})}
-function futConnect(){
-  futStop();var sym=feedSymbol(),gen=futWsGen;
-  futPollOnce(sym,gen);
-  /* backup: futures price 3s se purana ho to har second REST se taza karo */
-  futPollTimer=setInterval(function(){
-    if(gen!==futWsGen)return;
-    if(Date.now()-selFutAt>3000)futPollOnce(sym,gen);
-    renderPriceStrip()},1000);
-  var sock;
-  try{sock=new WebSocket("wss://fstream.binance.com/market/ws/"+sym.toLowerCase()+"@aggTrade")}
-  catch(e){futRetryTimer=setTimeout(function(){if(gen===futWsGen)futConnect()},3000);return}
-  futWs=sock;
-  sock.onmessage=function(ev){
-    if(gen!==futWsGen||sym!==feedSymbol())return;
-    var d;try{d=JSON.parse(ev.data)}catch(e){return}
-    if(!d||d.e!=="aggTrade")return;
-    var px=parseFloat(d.p);
-    if(!isFinite(px)||px<=0)return;
-    selFutPrice=px;selFutAt=Date.now();
-    if(sym==="XAUUSDT"){binanceGoldPrice=px;binanceGoldAt=selFutAt}
-    renderPriceStrip()};
-  sock.onclose=function(){
-    if(gen!==futWsGen)return;
-    if(futWs===sock)futWs=null;
-    futRetryTimer=setTimeout(function(){if(gen===futWsGen)futConnect()},3000)};
-  sock.onerror=function(){if(gen!==futWsGen)return;try{sock.close()}catch(e){}}}
-/* ---------- selected coin price strip (spot + futures + diff + last 60s) ---------- */
+/* ---------- compact middle strip (inflow values are painted separately; last 60s here) ---------- */
 var lastStripAt=0,stripTrailTimer=null;
 function renderPriceStrip(force){
   var now=Date.now();
@@ -1723,19 +1621,6 @@ function renderPriceStrip(force){
       stripTrailTimer=null;renderPriceStrip(true)},500-(now-lastStripAt));
     return}
   lastStripAt=now;
-  var fs=feedSymbol(),base=stripBase(fs),dec=SYMBOLS[fs].priceDec;
-  var spot=stripIsGold(fs)?(spotQuote?spotQuote.mid:null):selSpotPrice;
-  var fut=selFutPrice!==null?selFutPrice:(stripIsGold(fs)?binanceGoldPrice:null);
-  $("spotLab").textContent=base+" SPOT";
-  $("futLab").textContent=base+" FUTURES";
-  $("spotPrice").textContent=spot!==null?fmtStripNum(spot,dec)
-    :(!stripIsGold(fs)&&selSpotState==="na"?"spot: n/a"
-      :(stripIsGold(fs)&&spotFail>=3?"no data":"—"));
-  var futAge=selFutAt?Math.floor((now-selFutAt)/1000):null;
-  $("futPrice").textContent=fut!==null?fmtStripNum(fut,dec)
-    +(futAge!==null&&futAge>=3?" · "+futAge+"s old":""):"—";
-  $("futPrice").title=futAge!==null?"Futures price age: "+futAge+"s":"";
-  $("pxFarq").textContent=stripDiffText(spot,fut,dec);
   var chg=$("pxChg"),ref=null;
   for(var i=pricePoints.length-1;i>=0;i--)
     if(now-pricePoints[i].t>=55000){ref=pricePoints[i].p;break}
@@ -2186,13 +2071,13 @@ function loadSymbol(sym){closeCoinsMenu();if(sym===symbol){syncSymbolUI(sym);ret
   var prevFeed=feedSymbol();
   symbol=sym;bucketAuto=true;bucket=SYMBOLS[symbol].bucket;$("bucketInput").value=bucket;updateBucketAutoUI();
   lastPrice=isQuoteView()&&spotQuote?spotQuote.mid:null;
-  prevPrice=null;seedPrice=null;selFutPrice=null;selFutAt=0;
+  prevPrice=null;seedPrice=null;
   sessionRows={};pricePoints=[];
   cvd=0;cvdPoints=[];cvdStartMs=Date.now();symChangedAt=Date.now();
   resetCandles();setFeedLabel();updateUnitNotes();
   if(feedSymbol()!==prevFeed)restartConnection();
   else{seedBullsBears();renderPriceStrip(true);updateDelayUI();updateDiag()}
-  spotConnect();futConnect();obReset();obConnect();flowStripLoad(true);dirLoad(true);wmrLoad(true)}
+  obReset();obConnect();flowStripLoad(true);dirLoad(true);wmrLoad(true)}
 wireSeg("symbolSeg","data-sym",loadSymbol);
 $("coinsBtn").addEventListener("click",function(e){e.stopPropagation();
   var w=$("coinsMenuWrap"),open=w.classList.toggle("open");
@@ -3164,11 +3049,10 @@ applyTheme(document.documentElement.dataset.theme==="light"?"light":"dark");
 updateClocks();updateTabTitle();
 setInterval(function(){updateClocks();updateDelayUI();updateDiag()},250);
 setInterval(updateTabTitle,1000);
-$("retryBtn").addEventListener("click",function(){cyclesFailed=0;spotFail=0;pollSpotQuote();spotConnect();futConnect();restartConnection()});
+$("retryBtn").addEventListener("click",function(){cyclesFailed=0;spotFail=0;pollSpotQuote();restartConnection()});
 
 resetCandles();seedLastPrice();seedBullsBears();connect();updateDiag();obReset();obConnect();
 pollSpotQuote();setInterval(pollSpotQuote,1000);
-spotConnect();futConnect();
 var lastCvdSec=-1,lastRender=0;
 setInterval(function(){
   var now=Date.now(),secNow=Math.floor(now/1000);
