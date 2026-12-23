@@ -2939,6 +2939,12 @@ function wmrExplainHtml(d){
   var down=d.dir==="down";
   var rangeIdx=parseInt(d.range,10),hasRange=isFinite(rangeIdx)&&rangeIdx>=0;
   var rangeLabel=hasRange?wmrRangeLabel(d.dir,rangeIdx):null;
+  /* Title bhi CROSS stats se: dataset par bharosa nahi, warna purana
+     deepest-bucket % (7/7=100%) title me reh sakta hai. */
+  var crRow0=hasRange?wmrRowFor(tf):null;
+  var cr0=crRow0&&crRow0.st?(down?crRow0.st.hiCross:crRow0.st.loCross):null;
+  cr0=cr0?cr0[rangeIdx]:null;
+  if(cr0&&cr0.reached){rev=cr0.turnedBefore;hit=cr0.reached;pct=cr0.turnBeforePct}
   var title=(d.wmr==="hot"?"🔥 Hot reversal — ":"")+tf+" — "
     +(down?'<span class="down">Fell from '+(rangeLabel||"80+")+"</span>"
           :'<span class="up">Rose from '+(rangeLabel||"20-")+"</span>")
@@ -3238,7 +3244,8 @@ window.addEventListener("appinstalled",function(){deferredInstall=null;var b=$("
   }catch(e){try{window.open(location.href,"_blank")}catch(_){}}
 });})();
 try{if(location.protocol==="https:"&&"serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js").catch(function(){})}}catch(e){}
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"})
+    .then(function(r){if(r&&r.update)r.update()}).catch(function(){})}}catch(e){}
 
 /* ---------- Inflow/Outflow (estimated netflow) ---------- */
 function flowNetflow(k){ /* kline: [t,o,h,l,c,vol,closeTime,quoteVol,trades,takerBuyBase,takerBuyQuote] */
