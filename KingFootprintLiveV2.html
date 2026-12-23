@@ -45,7 +45,7 @@ body{margin:0;background:var(--bg);color:var(--text);overflow:hidden;
   font-variant-numeric:tabular-nums}
 button,input{font:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--amber);outline-offset:1px}
-.app{height:100dvh;display:grid;grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) minmax(0,1fr) auto var(--stripH,176px);gap:6px;padding:6px;position:relative}
+.app{height:100dvh;display:grid;grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) auto minmax(0,1fr) auto var(--stripH,176px);gap:6px;padding:6px;position:relative}
 /* V2 futuristic order-book bar: green BUY waiting, orange SPOOF, red SELL waiting */
 .obwrap{display:grid;grid-template-rows:minmax(0,1fr);min-height:0;position:relative}
 .obbar{display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--line2);background:var(--panel2)}
@@ -324,6 +324,16 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 .wmrprob .track{height:13px;border-radius:6px;overflow:hidden;background:var(--panel2);border:1px solid var(--line2);margin-top:2px}
 .wmrprob .fill{height:100%;width:0%;transition:width .6s ease}
 .wmrprob .fill.down{background:var(--sell)}.wmrprob .fill.up{background:var(--buy)}
+.xchwrap{display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;gap:6px;min-width:0}
+.xchcell{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:3px 9px;min-width:0;overflow:hidden}
+.xchcell .lab{font-size:9.5px;font-weight:900;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+.xchcell .row{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}
+.xchcell .px{font-size:15px;font-weight:900;line-height:1.15}
+.xchcell .bp{font-size:12px;font-weight:900}
+.xchcell .bp.up{color:var(--buy-text)}.xchcell .bp.down{color:var(--sell-text)}.xchcell .bp.na{color:var(--muted)}
+.xchcell .bar{height:6px;border-radius:4px;overflow:hidden;background:var(--sell);margin-top:2px}
+.xchcell .bar i{display:block;height:100%;background:var(--buy);transition:width .5s}
+@media (max-width:900px){.xchwrap{grid-template-columns:1fr 1fr;gap:4px}.xchcell{padding:3px 7px}.xchcell .px{font-size:13.5px}.xchcell .bp{font-size:11px}}
 .verdict.buy{background:var(--buy-strong);border-color:var(--buy);color:var(--on-buy)}
 .verdict.sell{background:var(--sell-strong);border-color:var(--sell);color:var(--on-sell)}
 .totals{display:flex;justify-content:space-between;font-weight:900;font-size:15px;margin-top:5px}
@@ -527,7 +537,7 @@ table.flow td:first-child,table.flow th:first-child{text-align:left;position:sti
 }
 @media (max-width:900px){
   body{overflow:auto;-webkit-text-size-adjust:100%}
-  .app{height:auto;min-height:100dvh;grid-template-rows:auto auto auto auto auto auto;gap:6px;padding:6px}
+  .app{height:auto;min-height:100dvh;grid-template-rows:auto auto auto auto auto auto auto;gap:6px;padding:6px}
   /* Mobile header: exactly 3 compact rows (~118px), nothing clipped.
      Row 1 logo + LIVE + PKT clock + sound/theme icons
      Row 2 coin pills (scroll-x) + Row/Auto
@@ -768,6 +778,12 @@ img,canvas{max-width:100%}
   <div class="obwrap" title="Futuristic order book: waiting BUY orders (green) vs waiting SELL orders (red), orange = spoofing rate this minute. Waiting orders can cancel — estimate, confirm with footprint.">
     <div class="obbar"><i class="obb" id="obBuy" style="width:42%">BUY waiting…</i><i class="obsp" id="obSpoof" style="width:16%">SPOOF 0%</i><i class="obs" id="obSell" style="width:42%">SELL waiting…</i></div>
   </div>
+  <div class="xchwrap" id="xchWrap" title="All exchanges (free public data, no API key): Binance + Bybit + OKX live price and aggressive Buy% of the last 60 seconds, weighted by dollar value. ALL = combined. Signal formula unchanged — confirm with footprint.">
+    <div class="xchcell"><div class="lab">BINANCE · BUY% 60s</div><div class="row"><span class="px" id="xchBinPx">—</span><span class="bp na" id="xchBinBp">—</span></div></div>
+    <div class="xchcell"><div class="lab">BYBIT · BUY% 60s</div><div class="row"><span class="px" id="xchByPx">—</span><span class="bp na" id="xchByBp">—</span></div></div>
+    <div class="xchcell"><div class="lab">OKX · BUY% 60s</div><div class="row"><span class="px" id="xchOkPx">—</span><span class="bp na" id="xchOkBp">—</span></div></div>
+    <div class="xchcell"><div class="lab">ALL EXCHANGES COMBINED · 60s</div><div class="row"><span class="bp na" id="xchAllBp">waiting…</span></div><div class="bar"><i id="xchAllBar" style="width:50%"></i></div></div>
+  </div>
   <main>
     <div class="mainhead">
       <div class="dirline" id="dirLine" title="Direction estimate from Binance futures (5m, updates every 60s): Top Trader Long 40% + Taker Buy 40% + Retail contrarian 20%. Liq numbers are an ESTIMATE: Open Interest split by retail/top long %, liquidation distance guessed from leverage buckets. Not CoinGlass real liquidation data. A liquidation magnet is not a guarantee — price needs a push. Confirm with footprint."><span>Direction:</span><b id="dirDir" class="wait">WAIT</b><b id="dirScore" class="wait">—</b><span>· Retail</span><b id="dirRetail">—</b><span>· Top</span><b id="dirTop">—</b><span>· Taker</span><b id="dirTaker">—</b><span>· Magnet</span><b id="dirMagnet" class="wait">— est</b><span>· Liq</span><b id="dirLiq" class="wait" title="Estimated liquidations if price moves: up = shorts forced to buy, down = longs forced to sell. Hover the Direction line for 1% / 3% / 5%.">— est</b></div>
@@ -958,6 +974,7 @@ img,canvas{max-width:100%}
       <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls. Walls can cancel/spoof — confirm with footprint before entry.</li>
       <li><b>Shadow candle (grey, inside the live candle):</b> next-move projection from the live order book, drawn inside the existing live candle column — no extra space. A big wall on one side with thin/empty orders on the other side means price can jump fast through the empty block to the next wall — the grey shadow candle at the right edge of the live candle shows that side,. <b>Light grey = weak gap, dark grey = strong gap</b> (gap size + imbalance + wall strength). It updates with every depth tick: <b>if the wall cancels/spoofs, the shadow disappears at once</b>; no clear gap = no shadow. Estimate only, not a signal — the BUY/SELL sound formula is unchanged, footprint confirmation still decides. The Live Chart draws the same grey shadow candle right of the last candle.</li>
       <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 30s/1m/5m/15m/30m/1h/4h/12h/1D plus reversal history from the last 1000 candles of each timeframe (30s is built from 1-second candles, so its history is shorter — approximate): <b>Fell from 80+</b> = price turned down, for example 4 of 14 times (29%). <b>Rose from 20-</b> = price turned up, for example 5 of 8 times (63%). A turn means WMR came back below 70, or above 30, within 15 candles. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL. <b>Red numbers</b> = price fell / down side, <b>green numbers</b> = price rose / up side; stronger % gets a stronger colour background. <b>Tap any number</b> for its full meaning. The <b>Hot reversal</b> line shows the timeframe + zone that reversed most often (at least 8 times) — stay alert there. The <b>WMR probability bar</b> below the WMR panel, above the Verdict card, shows a <b>model probability</b> for your current timeframe: it studied why past WMR 80+/20- episodes reversed or not (order block near price, rejection wick, volume, aggressive flow, swing liquidity, POC/EMA200 distance, Bulls/Bears) and fitted logistic regression with Bayesian smoothing — <b>tap the bar</b> for the top reasons, sample size and an honesty check. Read BUY/SELL, Bulls/Bears and WMR reversal together.</li>
+      <li><b>All exchanges strip:</b> Binance + Bybit + OKX free public trade data (no API key), live price and aggressive Buy% of the last 60 seconds weighted by dollar value, plus ALL combined. Gold may show n/a on an exchange that does not list it. This is extra confirmation only — the signal formula is unchanged.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -1404,7 +1421,7 @@ function connect(){clearTimers();var gen=++wsGen;gotData=false;setFeedLabel();
       if(feedName()==="Futures"){selFutPrice=px;selFutAt=recvMs}
       else{selSpotPrice=px;selSpotAt=recvMs;selSpotState="live"}
       if(feedSymbol()==="XAUUSDT"){binanceGoldPrice=px;binanceGoldAt=recvMs}}
-    obOnTrade(px,parseFloat(d.q));renderPriceStrip();if(isQuoteView()){return} /* XAUUSDT stream strip ke liye, candles quote ticks se */
+    obOnTrade(px,parseFloat(d.q));xchOnBinance(px,parseFloat(d.q),d.m===false,recvMs);renderPriceStrip();if(isQuoteView()){return} /* XAUUSDT stream strip ke liye, candles quote ticks se */
     handleTrade(px,parseFloat(d.q),d.m===false,d.T||recvMs,d.a)};
   sock.onclose=function(ev){if(gen!==wsGen)return;clearTimers();
     sockState="closed";sockCode=ev&&ev.code?"code "+ev.code:"";updateDiag();
@@ -2146,7 +2163,7 @@ function loadSymbol(sym){closeCoinsMenu();if(sym===symbol){syncSymbolUI(sym);ret
   resetCandles();setFeedLabel();updateUnitNotes();
   if(feedSymbol()!==prevFeed)restartConnection();
   else{seedBullsBears();renderPriceStrip(true);updateDelayUI();updateDiag()}
-  spotConnect();futConnect();obReset();obConnect();flowStripLoad(true);dirLoad(true);wmrLoad(true)}
+  spotConnect();futConnect();obReset();obConnect();xchConnect();flowStripLoad(true);dirLoad(true);wmrLoad(true)}
 wireSeg("symbolSeg","data-sym",loadSymbol);
 $("coinsBtn").addEventListener("click",function(e){e.stopPropagation();
   var w=$("coinsMenuWrap"),open=w.classList.toggle("open");
@@ -3019,9 +3036,127 @@ updateClocks();updateTabTitle();
 setInterval(function(){updateClocks();updateDelayUI();updateDiag()},250);
 setInterval(updateTabTitle,1000);
 $("retryBtn").addEventListener("click",function(){cyclesFailed=0;spotFail=0;pollSpotQuote();spotConnect();futConnect();restartConnection()});
+
+/* ---------- All exchanges: Bybit + OKX public trades (free, no key) ----------
+   Binance numbers main aggTrade feed se ate hain. Bybit/OKX apni alag
+   public WebSocket se. Buy% = last 60s aggressive buy $ / total $.
+   Signal formula bilkul nahi chheda — sirf extra confirmation strip. */
+/* XCH-LOGIC-START */
+function xchMapBybit(sym){return sym} /* BTCUSDT, ETHUSDT, SOLUSDT, XAUUSDT same */
+function xchMapOkx(sym){var m=/^([A-Z0-9]+)USDT$/.exec(sym);return m?m[1]+"-USDT-SWAP":null}
+function xchParseBybit(d){ /* {topic,data:[{T,s,S,v,p}]} S=Buy/Sell taker side */
+  if(!d||!Array.isArray(d.data))return[];
+  var out=[];for(var i=0;i<d.data.length;i++){var t=d.data[i];
+    var px=parseFloat(t.p),qty=parseFloat(t.v);
+    if(isFinite(px)&&px>0&&isFinite(qty)&&qty>0)
+      out.push({px:px,qty:qty,buy:t.S==="Buy",t:+t.T||Date.now()})}
+  return out}
+function xchParseOkx(d){ /* {arg,data:[{instId,px,sz,side,ts}]} side=buy/sell taker */
+  if(!d||!Array.isArray(d.data))return[];
+  var out=[];for(var i=0;i<d.data.length;i++){var t=d.data[i];
+    var px=parseFloat(t.px),qty=parseFloat(t.sz);
+    if(isFinite(px)&&px>0&&isFinite(qty)&&qty>0)
+      out.push({px:px,qty:qty,buy:t.side==="buy",t:+t.ts||Date.now()})}
+  return out}
+function xchBuyPct(trades,now){ /* trades {t,usd,buy}, last 60s */
+  var b=0,tot=0,cut=now-60000;
+  for(var i=trades.length-1;i>=0;i--){var tr=trades[i];
+    if(tr.t<cut)break;tot+=tr.usd;if(tr.buy)b+=tr.usd}
+  return tot>0?{pct:b/tot*100,usd:tot}:null}
+/* XCH-LOGIC-END */
+var xchState={bin:{px:null,at:0,trades:[],na:false},
+              by:{px:null,at:0,trades:[],na:false},
+              ok:{px:null,at:0,trades:[],na:false}};
+var xchGen=0,xchByWs=null,xchOkWs=null,xchByPing=null,xchOkPing=null;
+var xchByRetry=null,xchOkRetry=null,xchByTry=0,xchOkTry=0,xchRenderAt=0;
+function xchPush(key,px,qty,buy,t){
+  var st=xchState[key];st.px=px;st.at=Date.now();st.na=false;
+  st.trades.push({t:t||Date.now(),usd:px*qty,buy:!!buy});
+  if(st.trades.length>30000)st.trades.splice(0,st.trades.length-30000);
+  var now=Date.now();if(now-xchRenderAt>500){xchRenderAt=now;xchRender()}}
+function xchOnBinance(px,qty,buy,t){if(isFinite(px)&&px>0&&isFinite(qty)&&qty>0)xchPush("bin",px,qty,buy,t)}
+function xchCell(pxId,bpId,key,now){
+  var st=xchState[key],pxEl=$(pxId),bpEl=$(bpId);if(!pxEl||!bpEl)return;
+  if(st.na){pxEl.textContent="n/a";bpEl.textContent="not listed";bpEl.className="bp na";return}
+  pxEl.textContent=st.px!==null?fmtPrice(st.px):"—";
+  var r=xchBuyPct(st.trades,now);
+  if(!r){bpEl.textContent=st.px!==null?"…":"waiting…";bpEl.className="bp na";return}
+  bpEl.textContent="Buy "+r.pct.toFixed(0)+"%";
+  bpEl.className="bp "+(r.pct>=50?"up":"down")}
+function xchRender(){
+  var now=Date.now();
+  ["bin","by","ok"].forEach(function(k){var tr=xchState[k].trades,cut=now-65000,i=0;
+    while(i<tr.length&&tr[i].t<cut)i++;if(i)tr.splice(0,i)});
+  xchCell("xchBinPx","xchBinBp","bin",now);
+  xchCell("xchByPx","xchByBp","by",now);
+  xchCell("xchOkPx","xchOkBp","ok",now);
+  var all=xchState.bin.trades.concat(xchState.by.trades,xchState.ok.trades)
+    .sort(function(a,b){return a.t-b.t});
+  var r=xchBuyPct(all,now),bpEl=$("xchAllBp"),bar=$("xchAllBar");
+  if(!bpEl||!bar)return;
+  if(!r){bpEl.textContent="waiting…";bpEl.className="bp na";bar.style.width="50%";return}
+  bpEl.textContent="BUY "+r.pct.toFixed(1)+"% · SELL "+(100-r.pct).toFixed(1)+"%";
+  bpEl.className="bp "+(r.pct>=50?"up":"down");
+  bar.style.width=r.pct.toFixed(1)+"%"}
+function xchStop(){
+  xchGen++;
+  [xchByPing,xchOkPing].forEach(function(t){if(t)clearInterval(t)});
+  [xchByRetry,xchOkRetry].forEach(function(t){if(t)clearTimeout(t)});
+  xchByPing=xchOkPing=xchByRetry=xchOkRetry=null;
+  if(xchByWs){try{xchByWs.close()}catch(e){}xchByWs=null}
+  if(xchOkWs){try{xchOkWs.close()}catch(e){}xchOkWs=null}}
+function xchConnect(){
+  xchStop();var gen=xchGen,sym=feedSymbol();
+  xchState={bin:{px:null,at:0,trades:[],na:false},
+            by:{px:null,at:0,trades:[],na:false},
+            ok:{px:null,at:0,trades:[],na:false}};
+  xchByTry=0;xchOkTry=0;xchRender();
+  xchByConnect(gen,sym);xchOkConnect(gen,sym)}
+function xchByConnect(gen,sym){
+  if(gen!==xchGen)return;
+  var sock;try{sock=new WebSocket("wss://stream.bybit.com/v5/public/linear")}
+  catch(e){xchByRetry=setTimeout(function(){xchByConnect(gen,sym)},3000);return}
+  xchByWs=sock;
+  sock.onopen=function(){if(gen!==xchGen)return;
+    try{sock.send(JSON.stringify({op:"subscribe",args:["publicTrade."+xchMapBybit(sym)]}))}catch(e){}
+    if(xchByPing)clearInterval(xchByPing);
+    xchByPing=setInterval(function(){try{sock.send(JSON.stringify({op:"ping"}))}catch(e){}},20000)};
+  sock.onmessage=function(ev){if(gen!==xchGen)return;var d;
+    try{d=JSON.parse(ev.data)}catch(e){return}
+    if(d&&d.op==="subscribe"&&d.success===false){xchState.by.na=true;xchRender();return}
+    var ts=xchParseBybit(d);
+    for(var i=0;i<ts.length;i++)xchPush("by",ts[i].px,ts[i].qty,ts[i].buy,ts[i].t);
+    if(ts.length)xchByTry=0};
+  sock.onclose=function(){if(gen!==xchGen||xchState.by.na)return;
+    xchByTry++;var wait=Math.min(15000,1000*Math.pow(2,Math.min(xchByTry,4)));
+    xchByRetry=setTimeout(function(){xchByConnect(gen,sym)},wait)};
+  sock.onerror=function(){try{sock.close()}catch(e){}}}
+function xchOkConnect(gen,sym){
+  if(gen!==xchGen)return;
+  var inst=xchMapOkx(sym);
+  if(!inst){xchState.ok.na=true;xchRender();return}
+  var sock;try{sock=new WebSocket("wss://ws.okx.com:8443/ws/v5/public")}
+  catch(e){xchOkRetry=setTimeout(function(){xchOkConnect(gen,sym)},3000);return}
+  xchOkWs=sock;
+  sock.onopen=function(){if(gen!==xchGen)return;
+    try{sock.send(JSON.stringify({op:"subscribe",args:[{channel:"trades",instId:inst}]}))}catch(e){}
+    if(xchOkPing)clearInterval(xchOkPing);
+    xchOkPing=setInterval(function(){try{sock.send("ping")}catch(e){}},25000)};
+  sock.onmessage=function(ev){if(gen!==xchGen)return;
+    if(ev.data==="pong")return;var d;
+    try{d=JSON.parse(ev.data)}catch(e){return}
+    if(d&&d.event==="error"){xchState.ok.na=true;xchRender();return}
+    var ts=xchParseOkx(d);
+    for(var i=0;i<ts.length;i++)xchPush("ok",ts[i].px,ts[i].qty,ts[i].buy,ts[i].t);
+    if(ts.length)xchOkTry=0};
+  sock.onclose=function(){if(gen!==xchGen||xchState.ok.na)return;
+    xchOkTry++;var wait=Math.min(15000,1000*Math.pow(2,Math.min(xchOkTry,4)));
+    xchOkRetry=setTimeout(function(){xchOkConnect(gen,sym)},wait)};
+  sock.onerror=function(){try{sock.close()}catch(e){}}}
+
 resetCandles();seedLastPrice();seedBullsBears();connect();updateDiag();obReset();obConnect();
 pollSpotQuote();setInterval(pollSpotQuote,1000);
-spotConnect();futConnect();
+spotConnect();futConnect();xchConnect();setInterval(xchRender,1000);
 var lastCvdSec=-1,lastRender=0;
 setInterval(function(){
   var now=Date.now(),secNow=Math.floor(now/1000);
