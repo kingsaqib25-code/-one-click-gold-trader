@@ -857,19 +857,19 @@ img,canvas{max-width:100%}
   #wmrDock .wmrhead{flex-direction:row;gap:8px;padding:1px 8px}
   #wmrDock .wmrhead .t{display:block;font-size:11px}
   #wmrDock .wmrhead .v{font-size:12.5px}
-  #wmrDock .wmrbody{overflow:hidden;gap:4px;padding:5px 10px}
-  #wmrDock .wmrtable{table-layout:fixed;font-size:11.5px;line-height:1.25}
-  #wmrDock .wmrtable th{font-size:9.5px;line-height:1.15;padding:1px 3px;white-space:normal;overflow:visible}
-  #wmrDock .wmrtable td{padding:1.5px 3px}
+  #wmrDock .wmrbody{overflow:hidden;gap:6px;padding:6px 10px 8px;height:100%;box-sizing:border-box}
+  #wmrDock .wmrtable{table-layout:fixed;font-size:12.5px;line-height:1.3;flex:1.35 1 0;min-height:0}
+  #wmrDock .wmrtable th{font-size:10px;line-height:1.15;padding:2px 3px;white-space:normal;overflow:visible;vertical-align:middle}
+  #wmrDock .wmrtable td{padding:2px 3px;vertical-align:middle}
   #wmrDock .wmrtable th:nth-child(1),#wmrDock .wmrtable td:nth-child(1){width:36px}
   #wmrDock .wmrtable th:nth-child(2),#wmrDock .wmrtable td:nth-child(2){width:40px}
-  #wmrDock .wmrranges{padding:4px 6px}
-  #wmrDock .wmrranges .rt{font-size:9.5px;margin-bottom:2px;line-height:1.2}
-  #wmrDock .wmrranges .rgrid{gap:3px}
-  #wmrDock .wmrranges .rcell{font-size:11px;padding:2px 3px;line-height:1.2}
-  #wmrDock .wmrranges .rcell .rl{display:inline;font-size:9.5px;margin-right:4px}
-  #wmrDock .wmrhot{font-size:10.5px;line-height:1.25;padding:5px 8px}
-  #wmrDock .wmrnote{font-size:9px;line-height:1.25}
+  #wmrDock .wmrranges{padding:6px;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #wmrDock .wmrranges .rt{font-size:10px;margin-bottom:4px;line-height:1.2;flex:none}
+  #wmrDock .wmrranges .rgrid{gap:4px;flex:1;min-height:0;grid-auto-rows:1fr}
+  #wmrDock .wmrranges .rcell{font-size:12px;padding:3px;line-height:1.25;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+  #wmrDock .wmrranges .rcell .rl{display:inline;font-size:10px;margin-right:0}
+  #wmrDock .wmrhot{font-size:11px;line-height:1.3;padding:7px 9px;margin-top:0;flex:none}
+  #wmrDock .wmrnote{font-size:9.5px;line-height:1.35;flex:none}
   .wmr-rz{position:absolute;left:0;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:20}
   .wmr-rz::after{content:"";position:absolute;left:3px;top:50%;width:4px;height:54px;
     margin-top:-27px;border-radius:3px;background:var(--line2)}
@@ -898,12 +898,13 @@ img,canvas{max-width:100%}
 }
 @media (min-width:901px) and (max-height:760px){
   #wmrDock .wmrpanel{grid-template-rows:26px minmax(0,1fr)}
-  #wmrDock .wmrbody{gap:3px;padding:4px 8px}
-  #wmrDock .wmrtable{font-size:10.5px}
+  #wmrDock .wmrbody{gap:4px;padding:4px 8px 6px}
+  #wmrDock .wmrtable{font-size:11px}
   #wmrDock .wmrtable td{padding:1px 3px}
-  #wmrDock .wmrranges .rcell{font-size:10px;padding:1px 2px}
-  #wmrDock .wmrhot{font-size:9.5px;padding:4px 6px}
-  #wmrDock .wmrnote{font-size:8.5px}
+  #wmrDock .wmrranges{padding:4px 5px}
+  #wmrDock .wmrranges .rcell{font-size:10.5px;padding:1px 2px}
+  #wmrDock .wmrhot{font-size:10px;padding:5px 7px}
+  #wmrDock .wmrnote{font-size:9px}
 }
 @media (min-width:901px) and (max-width:1150px){
   .mainhead{grid-template-columns:210px 104px minmax(0,1fr) 178px;gap:5px}
