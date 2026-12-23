@@ -795,6 +795,20 @@ img,canvas{max-width:100%}
   .flowstrip #flowBtn{padding:2px 5px;font-size:9.5px}
   #pxSpark{width:72px}
 }
+/* UTC beside PKT in header: mobile stacked compact, no extra header height */
+@media (max-width:900px){
+  .clocks{flex-direction:column;gap:0;align-items:flex-start;justify-content:center;line-height:1.05}
+  .clocks::before{display:none}
+  .clocks .clock{display:flex!important;align-items:baseline;gap:3px;text-align:left;line-height:1.05}
+  .clocks .clock .lab{display:inline;font-size:7.5px;letter-spacing:.02em;min-width:21px}
+  .clocks .clock:first-child .lab{font-size:0}
+  .clocks .clock:first-child .lab::after{content:"PKT";font-size:7.5px}
+  .clocks .clock .t{font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+}
+@media (max-width:400px){
+  .clocks .clock .t{font-size:10px}
+  .status{flex-basis:84px}
+}
 </style>
 </head>
 <body>
