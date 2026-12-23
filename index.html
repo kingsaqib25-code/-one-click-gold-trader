@@ -711,6 +711,38 @@ img,canvas{max-width:100%}
   .obwrap{top:env(safe-area-inset-top)}
 }
 @media (min-width:901px){.pwabar{display:contents}}
+
+/* Mobile header compact fix: 4 short rows, no stretched buttons, nothing cut */
+@media (max-width:900px){
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px;height:auto}
+  header>*{flex:none;min-width:0}
+  .logo{order:1;font-size:12px}
+  .status{order:2;flex:1 1 104px;max-width:150px;height:32px;min-height:32px;padding:2px 6px;font-size:10.5px;overflow:hidden}
+  #statusText{overflow:hidden;text-overflow:ellipsis}
+  .clocks{order:3}
+  #guideBtn{order:4}#soundBtn{order:5}#themeBtn{order:6}
+  #guideBtn,#soundBtn,#themeBtn{width:32px;min-width:32px;height:32px;min-height:32px}
+  #symbolSeg{order:7;flex:1 1 220px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .bucket{order:8;gap:3px}
+  .bucket input{width:34px;height:32px;min-height:32px;padding:2px 3px;font-size:11.5px}
+  .autopill{height:32px;min-height:32px;padding:2px 7px;font-size:10.5px}
+  #candleSeg{order:9;flex:1 1 168px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  #coinsMenuWrap{order:10}
+  #liveChartBtn{order:11}
+  #scanBtn{order:12;flex:1 1 150px}
+  .pwabar{order:13;display:flex;gap:4px;flex:none}
+  header .seg button,header .hbtn{min-height:32px;height:32px;padding:3px 7px;font-size:11.5px;white-space:nowrap}
+  #candleSeg button{padding:3px 5px;font-size:11px}
+  .pwabar .hbtn{flex:none;min-height:32px;height:32px;padding:3px 8px;font-size:11px}
+  #layoutResetBtn{display:none!important}
+}
+@media (max-width:400px){
+  .status{flex-basis:92px;font-size:10px}
+  .clock .t{font-size:10.5px}
+  #symbolSeg{flex-basis:200px}
+  #candleSeg{flex-basis:150px}
+  header .seg button,header .hbtn{font-size:11px;padding:3px 6px}
+}
 </style>
 </head>
 <body>
@@ -1322,6 +1354,8 @@ function updateDelayUI(){
 /* websocket trades */
 function setStatus(kind,text,lock){
   if(lock!==undefined)statusLocked=!!lock;
+  if(setStatus._t===text&&setStatus._k===kind)return;
+  setStatus._t=text;setStatus._k=kind;
   $("statusText").textContent=text;
   $("statusPill").className="status"+(kind==="live"?" live":kind==="delayed"?" delayed":kind==="down"?" down":"");
   $("statusDot").className="dot"+(kind==="live"?" live":kind==="delayed"?" delayed":kind==="down"?" down":"")}
@@ -1397,8 +1431,7 @@ function connect(){clearTimers();var gen=++wsGen;gotData=false;setFeedLabel();
     msgCount++;
     var recvMs=Date.now();
     noteDelay(tradeDelay,d.E||d.T,recvMs);
-    if(!gotData){gotData=true;reconnectAttempt=0;cyclesFailed=0;clearTimers();setFeedLabel();updateDiag()}
-    updateDelayUI();
+    if(!gotData){gotData=true;reconnectAttempt=0;cyclesFailed=0;clearTimers();setFeedLabel();updateDiag();updateDelayUI()}
     var px=parseFloat(d.p);
     if(isFinite(px)&&px>0){
       if(feedName()==="Futures"){selFutPrice=px;selFutAt=recvMs}
@@ -3033,9 +3066,9 @@ setInterval(function(){
     dirty=true}
   var rolled=rollover(now);
   renderCountdown();
-  if((dirty||rolled)&&now-lastRender>=200){lastRender=now;renderAll()}
+  if((dirty||rolled)&&now-lastRender>=120){lastRender=now;renderAll()}
   else if(secNow!==renderAll._s){renderAll._s=secNow;renderStrip()}
-},200);
+},100);
 $("soundBtn").addEventListener("click",function(){
   soundOn=!soundOn;
   this.textContent=soundOn?"🔊 Sound ON":"🔇 Sound OFF";
