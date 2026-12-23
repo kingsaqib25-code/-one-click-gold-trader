@@ -804,6 +804,34 @@ img,canvas{max-width:100%}
   .clocks .clock .t{font-size:10px}
   .status{flex-basis:84px}
 }
+
+/* Desktop only: thin WMR probability bar inside timer row, timer left,
+   WMR heading removed so panel data fits without scroll. Mobile untouched. */
+@media (min-width:901px){
+  .app{grid-template-rows:var(--headH,46px) var(--diagH,24px) var(--obH,20px) minmax(0,1fr) var(--stripH,176px)}
+  .mainhead{flex-wrap:nowrap;gap:2px 8px;padding:2px 8px}
+  .mainhead #countdown{order:1}
+  .mainhead .maxblock{order:2}
+  .mainhead .wmrprobwrap{order:4;flex:1 1 auto;min-width:180px;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+  .mainhead .unitseg{order:3;margin-left:0}
+  .mainhead .right{display:none}
+  .wmrprob{position:relative;height:20px}
+  .wmrprob .track{height:20px;margin-top:0;border-radius:6px}
+  .wmrprob .fill{opacity:.82}
+  .wmrprob .lab{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+    padding:0 8px;font-size:11px;line-height:1;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .wmrpanel{grid-template-rows:18px minmax(0,1fr)}
+  .wmrhead{flex-direction:row;gap:6px;padding:1px 4px}
+  .wmrhead .t{display:none}
+  .wmrhead .v{font-size:10.5px}
+  .wmrbody{gap:2px;padding:3px 5px}
+  .wmrtable{font-size:9.5px}
+  .wmrtable td{padding:0 2px}
+  .wmrranges{padding:2px 3px}
+  .wmrranges .rcell{padding:0 2px;line-height:1.15}
+  .wmrhot{padding:2px 4px;font-size:8px;line-height:1.15}
+  .wmrnote{font-size:7px;line-height:1.1}
+}
 </style>
 </head>
 <body>
@@ -1042,7 +1070,7 @@ img,canvas{max-width:100%}
       <li><b>Inflow/Outflow button:</b> estimated money flow like CoinGlass, but honest: it is <b>not</b> real exchange inflow. Netflow = aggressive buy $ − aggressive sell $ from Binance futures taker volume. Green bars = buyers pushing money in, red = sellers pushing out, yellow line = price. <b>Money Flow Score −100 to +100</b> mixes short timeframe (15m/1h) and long timeframe (4h/24h): both same side = INFLOW STRONG / OUTFLOW STRONG; short against long = bounce inside the bigger flow, be careful. Interval can be 1m to 4h (5m default) and the panel auto-refreshes every 10 seconds while open, so the last bar stays live. History table shows netflow for 1m to 7d, today vs yesterday. Hint only — confirm with footprint before entry.</li>
       <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls. Walls can cancel/spoof — confirm with footprint before entry.</li>
       <li><b>Shadow candle (grey, inside the live candle):</b> next-move projection from the live order book, drawn inside the existing live candle column — no extra space. A big wall on one side with thin/empty orders on the other side means price can jump fast through the empty block to the next wall — the grey shadow candle at the right edge of the live candle shows that side,. <b>Light grey = weak gap, dark grey = strong gap</b> (gap size + imbalance + wall strength). It updates with every depth tick: <b>if the wall cancels/spoofs, the shadow disappears at once</b>; no clear gap = no shadow. Estimate only, not a signal — the BUY/SELL sound formula is unchanged, footprint confirmation still decides. The Live Chart draws the same grey shadow candle right of the last candle.</li>
-      <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 30s/1m/5m/15m/30m/1h/4h/12h/1D plus reversal history from the last 1000 candles of each timeframe (30s is built from 1-second candles, so its history is shorter — approximate): <b>Fell from 80+</b> = price turned down, for example 4 of 14 times (29%). <b>Rose from 20-</b> = price turned up, for example 5 of 8 times (63%). A turn means WMR came back below 70, or above 30, within 15 candles. Below the table, the <b>range box</b> splits the selected timeframe deeper: <b>80-85, 85-90, 90-95, 95-100</b> fell ranges and <b>20-15, 15-10, 10-5, 5-0</b> rose ranges, each with its own count and % (range = deepest WMR reached in that episode). Tap any range for clear English. The model probability also uses range depth and blends the current range record. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL. <b>Red numbers</b> = price fell / down side, <b>green numbers</b> = price rose / up side; stronger % gets a stronger colour background. <b>Tap any number</b> for its full meaning. The <b>Hot reversal</b> line shows the timeframe + exact range that reversed most often (at least 8 times) — stay alert there. The <b>WMR probability bar</b> below the WMR panel, above the Verdict card, shows a <b>model probability</b> for your current timeframe: it studied why past WMR 80+/20- episodes reversed or not (order block near price, rejection wick, volume, aggressive flow, swing liquidity, POC/EMA200 distance, Bulls/Bears) and fitted logistic regression with Bayesian smoothing — <b>tap the bar</b> for the top reasons, sample size and an honesty check. Read BUY/SELL, Bulls/Bears and WMR reversal together.</li>
+      <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 30s/1m/5m/15m/30m/1h/4h/12h/1D plus reversal history from the last 1000 candles of each timeframe (30s is built from 1-second candles, so its history is shorter — approximate): <b>Fell from 80+</b> = price turned down, for example 4 of 14 times (29%). <b>Rose from 20-</b> = price turned up, for example 5 of 8 times (63%). A turn means WMR came back below 70, or above 30, within 15 candles. Below the table, the <b>range box</b> splits the selected timeframe deeper: <b>80-85, 85-90, 90-95, 95-100</b> fell ranges and <b>20-15, 15-10, 10-5, 5-0</b> rose ranges, each with its own count and % (range = deepest WMR reached in that episode). Tap any range for clear English. The model probability also uses range depth and blends the current range record. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL. <b>Red numbers</b> = price fell / down side, <b>green numbers</b> = price rose / up side; stronger % gets a stronger colour background. <b>Tap any number</b> for its full meaning. The <b>Hot reversal</b> line shows the timeframe + exact range that reversed most often (at least 8 times) — stay alert there. The thin <b>WMR probability bar</b> in the timer row above the candles (desktop; below the candles on mobile), with its % inside at the right end over the WMR panel, shows a <b>model probability</b> for your current timeframe: it studied why past WMR 80+/20- episodes reversed or not (order block near price, rejection wick, volume, aggressive flow, swing liquidity, POC/EMA200 distance, Bulls/Bears) and fitted logistic regression with Bayesian smoothing — <b>tap the bar</b> for the top reasons, sample size and an honesty check. Read BUY/SELL, Bulls/Bears and WMR reversal together.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -2475,6 +2503,31 @@ function renderWmrProb(){
   pctEl.className=info.dir;
   fill.className="fill "+info.dir;
   fill.style.width=(info.pct===null?0:info.pct)+"%"}
+
+
+/* Desktop only: move thin WMR bar into timer row (above candles, ending over
+   WMR panel side) and timer to left; restore original places on mobile. */
+(function(){
+  var mq=window.matchMedia("(min-width:901px)");
+  function place(){
+    var wrap=document.querySelector(".wmrprobwrap"),head=document.querySelector(".mainhead"),
+        main=document.querySelector("main"),timer=document.getElementById("countdown"),
+        unit=document.getElementById("unitSeg"),maxb=document.getElementById("maxBlockInfo");
+    if(!wrap||!head||!main)return;
+    if(mq.matches){
+      if(timer&&head.firstChild!==timer)head.insertBefore(timer,head.firstChild);
+      if(wrap.parentNode!==head)head.appendChild(wrap);
+    }else{
+      if(wrap.parentNode!==main.parentNode||wrap.previousElementSibling!==main)
+        main.parentNode.insertBefore(wrap,main.nextSibling);
+      if(timer&&unit&&timer.previousElementSibling!==unit)
+        head.insertBefore(timer,unit.nextSibling);
+    }
+  }
+  place();
+  if(mq.addEventListener)mq.addEventListener("change",place);
+  else if(mq.addListener)mq.addListener(place);
+})();
 
 /* ---------- WMR200 panel (right of PRICE): value text + TF reversal stats ----------
    WMR = Williams %R(200) converted 0-100: (close - lowest low 200) / (highest high 200
