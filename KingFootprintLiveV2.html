@@ -254,7 +254,7 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 .wmrhead .t{font-size:12px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
 .wmrhead .v{font-size:11px;font-weight:900;white-space:nowrap;color:var(--muted)}
 .wmrhead .v.hi{color:var(--sell-text)}.wmrhead .v.lo{color:var(--buy-text)}
-.wmrbody{display:flex;flex-direction:column;gap:3px;padding:4px 6px;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.wmrbody{display:flex;flex-direction:column;gap:3px;padding:4px 6px;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scroll-behavior:auto}
 .wmrtable{width:100%;border-collapse:collapse;font-size:10px;font-weight:800;flex:none}
 .wmrtable th{font-size:8px;line-height:1.1;color:var(--muted);font-weight:900;text-align:right;padding:1px 2px;white-space:normal}
 .wmrtable th:first-child{text-align:left}
@@ -1842,8 +1842,18 @@ function renderBoard(){
         +'<div class="'+sCls+'">'+(isMaxS?'<span class="maxtag">★ MAX</span>':"")+fmtBox(a.sell,idx2*db)+"</div></div>"}
     if(curY!==null)html+='<div class="curline" style="top:'+curY+'%"></div>';
     html+="</div></div>"});
-  html+=axisHtml+wmrPanelHtml();
+  var wmrHtml=wmrPanelHtml();
+  var prevWmrPanel=board.querySelector(".wmrpanel");
+  var prevWmrBody=prevWmrPanel?prevWmrPanel.querySelector(".wmrbody"):null;
+  var wmrST=prevWmrBody?prevWmrBody.scrollTop:0;
+  var reuseWmr=(prevWmrPanel&&renderBoard._wmrHtml===wmrHtml)?prevWmrPanel:null;
+  if(reuseWmr&&reuseWmr.parentNode)reuseWmr.parentNode.removeChild(reuseWmr);
+  html+=axisHtml+(reuseWmr?'<div id="wmrSlot"></div>':wmrHtml);
   board.innerHTML=html;
+  if(reuseWmr){var wmrSlot=$("wmrSlot");if(wmrSlot&&wmrSlot.parentNode)wmrSlot.parentNode.replaceChild(reuseWmr,wmrSlot)}
+  renderBoard._wmrHtml=wmrHtml;
+  var newWmrBody=board.querySelector(".wmrbody");
+  if(newWmrBody&&wmrST>0&&newWmrBody.scrollTop!==wmrST)newWmrBody.scrollTop=wmrST;
   fpScale={top:topIdx*db,topIdx:topIdx,db:db,nRows:nRows,aggs:aggs,
     starts:list.map(function(c){return c?c.start:null}),
     axisW:(board.querySelector(".axis")||{}).offsetWidth||82,
@@ -2975,6 +2985,19 @@ function wmrPanelHtml(){
     +"</div></div>";
   return html}
 wmrLoad(true);setInterval(function(){wmrLoad(false)},30000);
+/* WMR panel scroll: board re-render (120ms) panel ko recreate karke scroll
+   jump kar deta tha. Jab user panel ko touch/scroll kare, render hold rakho
+   (release ke baad momentum ke liye 900ms aur), scrollTop renderBoard me
+   preserve hota hai. */
+var wmrTouching=false,wmrTouchUntil=0;
+function wmrScrollHold(){return Date.now()<wmrTouchUntil}
+document.addEventListener("pointerdown",function(e){
+  if(e.target.closest&&e.target.closest(".wmrbody")){wmrTouching=true;wmrTouchUntil=Date.now()+15000}},{passive:true,capture:true});
+["pointerup","pointercancel"].forEach(function(ev){
+  document.addEventListener(ev,function(){
+    if(wmrTouching){wmrTouching=false;wmrTouchUntil=Date.now()+900}},{passive:true,capture:true})});
+document.addEventListener("wheel",function(e){
+  if(e.target.closest&&e.target.closest(".wmrbody"))wmrTouchUntil=Date.now()+900},{passive:true,capture:true});
 
 /* ---------- resizable sections header->footer (desktop), layout saved ---------- */
 /* LAYOUT-LOGIC-START */
@@ -3078,7 +3101,7 @@ setInterval(function(){
     dirty=true}
   var rolled=rollover(now);
   renderCountdown();
-  if((dirty||rolled)&&now-lastRender>=120){lastRender=now;renderAll()}
+  if((dirty||rolled)&&now-lastRender>=120&&!wmrScrollHold()){lastRender=now;renderAll()}
   else if(secNow!==renderAll._s){renderAll._s=secNow;renderStrip()}
 },100);
 $("soundBtn").addEventListener("click",function(){
