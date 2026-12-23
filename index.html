@@ -283,6 +283,19 @@ main{background:var(--panel);border:1px solid var(--line);border-radius:10px;box
 .wmrhot.down{border-color:var(--sell);background:var(--sell-dim)}
 .wmrhot.up{border-color:var(--buy);background:var(--buy-dim)}
 .wmrhot .hot-down{color:var(--sell-text)}.wmrhot .hot-up{color:var(--buy-text)}
+.wmrranges{flex:none;border:1px solid var(--line);border-radius:6px;padding:3px 4px;background:var(--panel)}
+.wmrranges .rt{font-size:8.5px;font-weight:900;color:var(--muted);text-align:center;line-height:1.15;margin-bottom:2px}
+.wmrranges .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.wmrranges .rcell{border:1px solid var(--line);border-radius:4px;padding:1px 2px;text-align:center;font-size:8.5px;font-weight:900;line-height:1.25;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.wmrranges .rcell:active{background:var(--amber-dim)}
+.wmrranges .rcell.cur{outline:1.5px solid var(--amber);outline-offset:-1px}
+.wmrranges .rcell .rl{display:block;font-size:8px;color:var(--muted)}
+.wmrranges .rcell.down{color:var(--sell-text)}.wmrranges .rcell.up{color:var(--buy-text)}
+.wmrranges .rcell .rp{border-radius:3px;padding:0 2px}
+.wmrranges .rcell.down .rp.strong{background:var(--sell-strong)}.wmrranges .rcell.up .rp.strong{background:var(--buy-strong)}
+.wmrranges .rcell.down .rp.mid{background:var(--sell-dim)}.wmrranges .rcell.up .rp.mid{background:var(--buy-dim)}
+.wmrranges .rcell .rp.weak{opacity:.62}
+.wmrpop .rlist{margin:0 0 6px;padding-left:16px}.wmrpop .rlist li{margin:1px 0}
 .wmrpop{position:fixed;z-index:90;width:min(340px,92vw);background:var(--panel);color:var(--text);
   border:1.5px solid var(--amber);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;
   font-size:12.5px;line-height:1.45;display:none}
@@ -752,8 +765,8 @@ img,canvas{max-width:100%}
     <span class="status" id="statusPill" title="Delay between Binance event time and your browser"><span class="dot" id="statusDot"></span><span id="statusText">Connecting…</span></span>
     <div class="seg" id="symbolSeg" role="group" aria-label="Symbol">
       <button type="button" data-sym="XAUUSD" aria-pressed="false" title="XAUUSD spot gold quote ticks — price movement only, no real volume">XAUUSD</button>
-      <button type="button" data-sym="XAUUSDT" aria-pressed="true" title="XAUUSDT Binance gold perpetual — real traded footprint">XAUUSDT</button>
-      <button type="button" data-sym="BTCUSDT" aria-pressed="false">BTC</button>
+      <button type="button" data-sym="XAUUSDT" aria-pressed="false" title="XAUUSDT Binance gold perpetual — real traded footprint">XAUUSDT</button>
+      <button type="button" data-sym="BTCUSDT" aria-pressed="true">BTC</button>
       <button type="button" data-sym="ETHUSDT" aria-pressed="false">ETH</button>
       <button type="button" data-sym="SOLUSDT" aria-pressed="false">SOL</button>
     </div>
@@ -766,16 +779,16 @@ img,canvas{max-width:100%}
     <button type="button" class="hbtn" id="liveChartBtn" title="Live candlestick chart with BOS, CHoCH, support/resistance, indicators and live order book">📈 Live Chart</button>
     <button type="button" class="hbtn" id="scanBtn" title="Biggest 24h fallers and risers">Oversold/Overbought</button>
     <div class="seg" id="candleSeg" role="group" aria-label="Candle size">
-      <button type="button" data-sec="30" aria-pressed="true">30s</button>
+      <button type="button" data-sec="30" aria-pressed="false">30s</button>
       <button type="button" data-sec="60" aria-pressed="false">1m</button>
-      <button type="button" data-sec="300" aria-pressed="false">5m</button>
+      <button type="button" data-sec="300" aria-pressed="true">5m</button>
       <button type="button" data-sec="900" aria-pressed="false">15m</button>
       <button type="button" data-sec="1800" aria-pressed="false">30m</button>
       <button type="button" data-sec="3600" aria-pressed="false">1h</button>
       <button type="button" data-sec="14400" aria-pressed="false">4h</button>
       <button type="button" data-sec="86400" aria-pressed="false">1D</button>
     </div>
-    <label class="bucket"><span class="blab">Row $</span><input id="bucketInput" type="number" min="0" step="any" value="0.5" aria-label="Price row size" /><button type="button" class="autopill" id="bucketAutoBtn" aria-pressed="true" title="Row size auto-adjusts by timeframe and recent price range (target 12-18 rows). Type a value to override until next timeframe/symbol change. Tap Auto to re-enable.">Auto</button></label>
+    <label class="bucket"><span class="blab">Row $</span><input id="bucketInput" type="number" min="0" step="any" value="10" aria-label="Price row size" /><button type="button" class="autopill" id="bucketAutoBtn" aria-pressed="true" title="Row size auto-adjusts by timeframe and recent price range (target 12-18 rows). Type a value to override until next timeframe/symbol change. Tap Auto to re-enable.">Auto</button></label>
     <div class="clocks">
       <div class="clock" title="Pakistan PKT"><div class="lab">PAKISTAN PKT</div><div class="t" id="pktClock">--:--:--</div></div>
       <div class="clock" title="UTC"><div class="lab">UTC</div><div class="t" id="utcClock">--:--:--</div></div>
@@ -989,7 +1002,7 @@ img,canvas{max-width:100%}
       <li><b>Direction line (title bar):</b> one compact line — <b>Direction LONG / SHORT / WAIT + score</b>, <b>Retail Long %</b> (all accounts), <b>Top Trader Long %</b> (big traders, position size) and <b>Taker Buy %</b> (aggressive buyers, 5m, Binance futures, updates every 60 seconds). Score = Top Trader 40% + Taker Buy 40% + Retail contrarian 20% (when retail is too crowded long, that counts against long). <b>Liq Magnet UP/DOWN (est)</b> is only an estimate from crowded ratios: many longs = long liquidations sit below, magnet DOWN; many shorts = short liquidations sit above, magnet UP. CoinGlass lesson: <b>a liquidation magnet is not a guarantee</b> — price goes there only if real buying/selling pushes it. Whales vs retail often disagree: small accounts can be 70% long while whale money is mostly short. Direction line is a hint, footprint decides the entry. <b>Liq ↑3% / ↓3% (est)</b> guesses how much liquidation money sits within a 3% move: up = shorts forced to buy if price rises, down = longs forced to sell if price falls. Hover the line for 1% / 3% / 5%. It is built from Binance Open Interest split by retail/top long % with assumed leverage buckets — an estimate, <b>not CoinGlass real liquidation data</b>. Bigger side = stronger magnet that way, still not a guarantee.</li>
       <li><b>Live Chart button:</b> Binance-style live candlestick panel for the selected coin — timeframes 1m/5m/15m/1h/4h/1D, crosshair OHLC, wheel zoom, drag pan, volume bars. Auto-drawn <b>BOS / CHoCH</b> from swing highs/lows, <b>Support/Resistance</b> lines from swing clusters, <b>FVG</b> boxes and <b>Order Block</b> zones show where the next real move can come from — possibility, not guarantee. Indicator checkboxes: EMA 21/50/200, RSI14, WMR200, VWAP, Bollinger. Below the chart the live order book shows depth20 bids/asks, spread and big walls. Walls can cancel/spoof — confirm with footprint before entry.</li>
       <li><b>Shadow candle (grey, inside the live candle):</b> next-move projection from the live order book, drawn inside the existing live candle column — no extra space. A big wall on one side with thin/empty orders on the other side means price can jump fast through the empty block to the next wall — the grey shadow candle at the right edge of the live candle shows that side,. <b>Light grey = weak gap, dark grey = strong gap</b> (gap size + imbalance + wall strength). It updates with every depth tick: <b>if the wall cancels/spoofs, the shadow disappears at once</b>; no clear gap = no shadow. Estimate only, not a signal — the BUY/SELL sound formula is unchanged, footprint confirmation still decides. The Live Chart draws the same grey shadow candle right of the last candle.</li>
-      <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 30s/1m/5m/15m/30m/1h/4h/12h/1D plus reversal history from the last 1000 candles of each timeframe (30s is built from 1-second candles, so its history is shorter — approximate): <b>Fell from 80+</b> = price turned down, for example 4 of 14 times (29%). <b>Rose from 20-</b> = price turned up, for example 5 of 8 times (63%). A turn means WMR came back below 70, or above 30, within 15 candles. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL. <b>Red numbers</b> = price fell / down side, <b>green numbers</b> = price rose / up side; stronger % gets a stronger colour background. <b>Tap any number</b> for its full meaning. The <b>Hot reversal</b> line shows the timeframe + zone that reversed most often (at least 8 times) — stay alert there. The <b>WMR probability bar</b> below the WMR panel, above the Verdict card, shows a <b>model probability</b> for your current timeframe: it studied why past WMR 80+/20- episodes reversed or not (order block near price, rejection wick, volume, aggressive flow, swing liquidity, POC/EMA200 distance, Bulls/Bears) and fitted logistic regression with Bayesian smoothing — <b>tap the bar</b> for the top reasons, sample size and an honesty check. Read BUY/SELL, Bulls/Bears and WMR reversal together.</li>
+      <li><b>WMR200 panel (right of PRICE):</b> Williams %R over 200 candles, shown 0–100 (100 = price at the top of its 200-candle range, 0 = at the bottom). Above 80 price is high, below 20 price is low, 50 is middle. The table shows current WMR for 30s/1m/5m/15m/30m/1h/4h/12h/1D plus reversal history from the last 1000 candles of each timeframe (30s is built from 1-second candles, so its history is shorter — approximate): <b>Fell from 80+</b> = price turned down, for example 4 of 14 times (29%). <b>Rose from 20-</b> = price turned up, for example 5 of 8 times (63%). A turn means WMR came back below 70, or above 30, within 15 candles. Below the table, the <b>range box</b> splits the selected timeframe deeper: <b>80-85, 85-90, 90-95, 95-100</b> fell ranges and <b>20-15, 15-10, 10-5, 5-0</b> rose ranges, each with its own count and % (range = deepest WMR reached in that episode). Tap any range for clear English. The model probability also uses range depth and blends the current range record. Past frequency only — <b>not a guarantee</b>, and high leverage makes a wrong bounce very costly. Wait for WMR to turn, confirm with footprint, keep SL. <b>Red numbers</b> = price fell / down side, <b>green numbers</b> = price rose / up side; stronger % gets a stronger colour background. <b>Tap any number</b> for its full meaning. The <b>Hot reversal</b> line shows the timeframe + exact range that reversed most often (at least 8 times) — stay alert there. The <b>WMR probability bar</b> below the WMR panel, above the Verdict card, shows a <b>model probability</b> for your current timeframe: it studied why past WMR 80+/20- episodes reversed or not (order block near price, rejection wick, volume, aggressive flow, swing liquidity, POC/EMA200 distance, Bulls/Bears) and fitted logistic regression with Bayesian smoothing — <b>tap the bar</b> for the top reasons, sample size and an honesty check. Read BUY/SELL, Bulls/Bears and WMR reversal together.</li>
       <li><b>Sound + vibration alerts:</b> tap <b>Sound ON</b> first (browser rule). Live candle <b>BUY 85% or more + Bulls strong</b> gives beeps, a <b>BUY</b> voice and vibration. <b>SELL 85% + Bears strong</b> gives <b>SELL</b>. If the signal then weakens (below 55% or flips), you get <b>CLOSE TRADE</b> with a longer vibration. Alerts are only a hint — trade by your own decision, test on demo first.</li>
       <li><b>Phone app (PWA):</b> open the live https link. Android Chrome: tap <b>Install App</b> when it appears, or Chrome menu (⋮) &gt; <b>Add to Home screen / Install app</b>. iPhone Safari: Share &gt; <b>Add to Home Screen</b>. It then opens full-screen like an app, with its own King icon. Install does not work from a local file.</li>
       <li><b>Background / floating — honest limit:</b> a browser page cannot run fully in the background or float over other apps like a native app. Sound announcements work while the app/page stays open — Android split-screen to watch beside another app, or the <b>Floating</b> button (picture-in-picture / small popup where the browser supports it; not guaranteed on every phone). If you close the app or the phone kills it, alerts stop.</li>
@@ -1011,7 +1024,7 @@ var SYMBOLS={
 };
 function feedSymbol(){return symbol==="XAUUSD"?"XAUUSDT":symbol}
 function isQuoteView(){return symbol==="XAUUSD"}
-var symbol="XAUUSDT",candleSec=30,bucket=SYMBOLS[symbol].bucket,bucketAuto=true;
+var symbol="BTCUSDT",candleSec=300, /* default hamesha BTC 5m on load */bucket=SYMBOLS[symbol].bucket,bucketAuto=true;
 var feedIdx=0,ws=null,wsGen=0,gotData=false,reconnectAttempt=0;
 var sockState="connecting",sockCode="",msgCount=0,cyclesFailed=0,seedPrice=null,symChangedAt=Date.now();
 function tradeEndpoints(){var s=feedSymbol().toLowerCase();
@@ -2530,7 +2543,8 @@ function wmrProbInfo(row){ /* current TF row -> MODEL reversal probability (bar)
   var down=row.cur>=50; /* upper half: turn-down chance, lower half: turn-up chance */
   var rev=down?row.st.hiRev:row.st.loRev,hit=down?row.st.hiHit:row.st.loHit;
   var mdl=row.model?row.model[down?"down":"up"]:null;
-  return{tf:row.tf,cur:row.cur,dir:down?"down":"up",rev:rev,hit:hit,
+  var rg=mdl&&mdl.range?mdl.range:null;
+  return{tf:row.tf,cur:row.cur,dir:down?"down":"up",rev:rev,hit:hit,range:rg,
     pct:mdl?Math.round(mdl.p*100):(hit?Math.round(rev/hit*100):null),
     model:!!mdl,base:row.model?Math.round(row.model.base*100):null,
     n:row.model?row.model.n:hit,
@@ -2548,7 +2562,9 @@ function renderWmrProb(){
   var head="WMR "+info.tf+" "+info.cur.toFixed(0)
     +(info.inZone?(info.dir==="down"?" HIGH":" LOW"):"")
     +" · model "+zone+" chance";
-  lab.innerHTML=head+' <span class="'+info.dir+'">'+info.rev+"/"+info.hit+"</span>";
+  lab.innerHTML=head+(info.range?' <span class="'+info.dir+'">range '+info.range.label
+    +" "+info.range.rev+"/"+info.range.hit+"</span>"
+    :' <span class="'+info.dir+'">'+info.rev+"/"+info.hit+"</span>");
   var box=$("wmrProb");
   if(box){box.dataset.wmr="model";box.dataset.tf=info.tf;box.dataset.dir=info.dir;
     box.title="Tap: why this %? Model learned from past WMR reversals. Not a guarantee."}
@@ -2574,17 +2590,33 @@ function wmrSeries(kl){ /* kl: [[t,o,h,l,c],...] -> WMR200 array, null jab tak 2
     var c=+kl[i][4];
     out[i]=hi>lo?(c-lo)/(hi-lo)*100:50}
   return out}
-function wmrRevStats(w){ /* w: wmrSeries output -> {hiHit,hiRev,loHit,loRev} */
-  var st={hiHit:0,hiRev:0,loHit:0,loRev:0},i,k;
+var WMR_RANGES={down:["80-85","85-90","90-95","95-100"],
+  up:["20-15","15-10","10-5","5-0"]};
+function wmrRangeIdx(v,dir){ /* deepest range index 0..3; zone se bahar = pehli range */
+  if(v===null||v===undefined||!isFinite(v))return 0;
+  if(dir==="down")return v>=95?3:v>=90?2:v>=85?1:0;
+  return v<=5?3:v<=10?2:v<=15?1:0}
+function wmrRangeLabel(dir,idx){return WMR_RANGES[dir][Math.max(0,Math.min(3,idx|0))]}
+function wmrEmptyRanges(dir){return WMR_RANGES[dir].map(function(l){return{label:l,hit:0,rev:0}})}
+function wmrRevStats(w){ /* episode = pehli dafa 80+/20-; range = episode ki SAB SE
+     GEHRI WMR value (15 candles ke andar, reversal se pehle tak) — is liye
+     95-100 tak gaya episode 80-85 me count nahi hota. Ranges ka total = zone total. */
+  var st={hiHit:0,hiRev:0,loHit:0,loRev:0,
+    hiRanges:wmrEmptyRanges("down"),loRanges:wmrEmptyRanges("up")},i,k;
   for(i=0;i<w.length;i++){
     if(w[i]===null)continue;
-    var prev=i>0?w[i-1]:null;
-    if(w[i]>=80&&(prev===null||prev<80)&&i+15<w.length){
-      st.hiHit++;
-      for(k=i+1;k<=i+15;k++){if(w[k]!==null&&w[k]<70){st.hiRev++;break}}}
-    if(w[i]<=20&&(prev===null||prev>20)&&i+15<w.length){
-      st.loHit++;
-      for(k=i+1;k<=i+15;k++){if(w[k]!==null&&w[k]>30){st.loRev++;break}}}}
+    var prev=i>0?w[i-1]:null,dir=null;
+    if(w[i]>=80&&(prev===null||prev<80)&&i+15<w.length)dir="down";
+    else if(w[i]<=20&&(prev===null||prev>20)&&i+15<w.length)dir="up";
+    if(!dir)continue;
+    var extreme=w[i],rev=0;
+    for(k=i+1;k<=i+15;k++){
+      if(w[k]===null)continue;
+      if(dir==="down"?w[k]<70:w[k]>30){rev=1;break}
+      extreme=dir==="down"?Math.max(extreme,w[k]):Math.min(extreme,w[k])}
+    var rg=(dir==="down"?st.hiRanges:st.loRanges)[wmrRangeIdx(extreme,dir)];
+    rg.hit++;rg.rev+=rev;
+    if(dir==="down"){st.hiHit++;st.hiRev+=rev}else{st.loHit++;st.loRev+=rev}}
   return st}
 function wmrZone(v){return v===null||v===undefined?"—":v>=80?"HIGH 80+":v<=20?"LOW 20-":v>=65?"upper":v<=35?"lower":"mid"}
 /* ---- WMR reversal probability MODEL (honest statistics, not magic) ----
@@ -2604,7 +2636,7 @@ function wmrZone(v){return v===null||v===undefined?"—":v>=80?"HIGH 80+":v<=20?
 var WMR_FEAT_LABELS=["WMR deep in zone","Rejection wick","Volume spike",
   "Aggressive flow against the move","Near old swing (liquidity)",
   "Order block near price","Far from POC (value)","Far from EMA200",
-  "Bulls/Bears pressure","WMR already turning"];
+  "Bulls/Bears pressure","WMR already turning","WMR range depth"];
 function wmrClip(v,lim){v=+v;if(!isFinite(v))return 0;return Math.max(-lim,Math.min(lim,v))}
 function wmrMedian(a){if(!a.length)return 0;var b=a.slice().sort(function(x,y){return x-y});
   var m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}
@@ -2670,7 +2702,8 @@ function wmrFeatures(kl,w,i,dir,ctx){ /* dir "down"=fell from 80+, "up"=rose fro
     wmrClip((down?c-poc:poc-c)/atr/2,2),
     wmrClip((down?c-ctx.ema200[i]:ctx.ema200[i]-c)/atr/2,2),
     wmrClip(bb*2,2),
-    wmrClip((down?wPrev-wNow:wNow-wPrev)/10,2)];
+    wmrClip((down?wPrev-wNow:wNow-wPrev)/10,2),
+    (wmrRangeIdx(wNow,dir)-1.5)/1.5]; /* range depth: 80-85/20-15=0 ... 95-100/5-0=3 */
   var detail=[
     "WMR "+wNow.toFixed(0),
     (down?"upper":"lower")+" wick "+Math.round((down?h-Math.max(o,c):Math.min(o,c)-l)/range*100)+"% of candle",
@@ -2681,7 +2714,8 @@ function wmrFeatures(kl,w,i,dir,ctx){ /* dir "down"=fell from 80+, "up"=rose fro
     (Math.abs(c-poc)/atr).toFixed(1)+" ATR from POC",
     (Math.abs(c-ctx.ema200[i])/atr).toFixed(1)+" ATR from EMA200",
     "Bulls "+bulls.toFixed(2)+" / Bears "+bears.toFixed(2),
-    "WMR "+wPrev.toFixed(0)+" → "+wNow.toFixed(0)+" (3 candles)"];
+    "WMR "+wPrev.toFixed(0)+" → "+wNow.toFixed(0)+" (3 candles)",
+    "range "+wmrRangeLabel(dir,wmrRangeIdx(wNow,dir))];
   return{x:x,detail:detail}}
 function wmrEpisodes(kl,w){ /* episodes + outcome + features, dono directions pooled */
   var ctx={ema13:wmrEmaSeries(kl,13),ema200:wmrEmaSeries(kl,200),atr:wmrAtrSeries(kl)};
@@ -2717,7 +2751,7 @@ function wmrLogitPredict(fit,x){var z=fit.b;
   /* Bayesian shrinkage: chhota sample = base rate ki taraf zyada kheecho */
   var shrink=fit.n/(fit.n+8);
   return shrink*p+(1-shrink)*fit.base}
-function wmrModelFor(kl,w){ /* row model: current candle dono directions ki probability */
+function wmrModelFor(kl,w,st){ /* row model: current candle dono directions ki probability */
   var built=wmrEpisodes(kl,w),eps=built.eps,ctx=built.ctx;
   if(eps.length<6)return null;
   var X=eps.map(function(e){return e.x}),y=eps.map(function(e){return e.y});
@@ -2732,12 +2766,23 @@ function wmrModelFor(kl,w){ /* row model: current candle dono directions ki prob
       bb+=(f2.base-y[i])*(f2.base-y[i])}
     cal={brier:bs/(eps.length-cut),baseBrier:bb/(eps.length-cut),nTest:eps.length-cut}}
   var last=kl.length-1,out={n:fit.n,rev:fit.rev,base:fit.base,cal:cal};
+  var curW=w[last];
   ["down","up"].forEach(function(dir){
     var f=wmrFeatures(kl,w,last,dir,ctx);
     var reasons=f.x.map(function(xv,j){
       return{label:WMR_FEAT_LABELS[j],contrib:fit.w[j]*xv,detail:f.detail[j]}})
       .sort(function(a,b){return Math.abs(b.contrib)-Math.abs(a.contrib)});
-    out[dir]={p:wmrLogitPredict(fit,f.x),reasons:reasons}});
+    var p=wmrLogitPredict(fit,f.x),rangeInfo=null;
+    if(st){ /* current range ka asal record model me blend: sample bara = range zyada wazan */
+      var idx=wmrRangeIdx(curW,dir);
+      var rg=(dir==="down"?st.hiRanges:st.loRanges)[idx];
+      if(rg&&rg.hit>0){
+        var rangeRate=(rg.rev+2)/(rg.hit+4); /* Bayesian smoothing */
+        var wgt=rg.hit/(rg.hit+8);
+        p=(1-wgt)*p+wgt*rangeRate;
+        rangeInfo={idx:idx,label:rg.label,hit:rg.hit,rev:rg.rev,
+          pct:Math.round(rg.rev/rg.hit*100),weight:Math.round(wgt*100)}}}
+    out[dir]={p:p,reasons:reasons,range:rangeInfo}});
   return out}
 function wmrAgg30s(kl1s){ /* 1s klines -> 30s candles (approx: Binance futures has
   no 30s interval). Bucket by open time; first bucket dropped (partial). */
@@ -2798,7 +2843,8 @@ function wmrLoad(force){
         if(!Array.isArray(kl)||kl.length<210)return{tf:t.tf,sec:t.sec,cur:null,st:null,n:0};
         var w=wmrSeries(kl),cur=null;
         for(var i=w.length-1;i>=0;i--){if(w[i]!==null){cur=w[i];break}}
-        return{tf:t.tf,sec:t.sec,cur:cur,st:wmrRevStats(w),model:wmrModelFor(kl,w),n:kl.length}})
+        var st=wmrRevStats(w);
+        return{tf:t.tf,sec:t.sec,cur:cur,st:st,model:wmrModelFor(kl,w,st),n:kl.length}})
       .catch(function(){return{tf:t.tf,sec:t.sec,cur:null,st:null,n:0}})});
   Promise.all(jobs).then(function(rows){
     wmrCache.loading=false;
@@ -2813,25 +2859,36 @@ function wmrRevCell(rev,hit,dir){ /* dir: "down" fell = red, "up" rose = green *
   var pct=Math.round(rev/hit*100);
   return '<span class="cnt-'+dir+'">'+rev+'<span class="tot">/'+hit+'</span></span>'
     +'·<span class="pct pct-'+dir+" "+wmrPctCls(pct)+'">'+pct+"%</span>"}
-function wmrHot(rows){ /* sab se zyada reversal probability, sample kam se kam 8 */
+function wmrHot(rows){ /* sab se zyada reversal probability, sample kam se kam 8.
+     Pehle RANGE level (80-85...95-100) par dhoondho; koi range 8+ na ho to zone. */
   var best=null;
+  (rows||[]).forEach(function(r){if(!r||!r.st)return;
+    [["down",r.st.hiRanges],["up",r.st.loRanges]].forEach(function(pair){
+      (pair[1]||[]).forEach(function(rg,idx){
+        if(!rg||rg.hit<8)return;
+        var pct=rg.rev/rg.hit*100;
+        if(!best||pct>best.pct||(pct===best.pct&&rg.hit>best.hit))
+          best={tf:r.tf,dir:pair[0],rev:rg.rev,hit:rg.hit,pct:pct,n:r.n,
+            range:idx,rangeLabel:rg.label}})})});
+  if(best)return best;
   (rows||[]).forEach(function(r){if(!r||!r.st)return;
     [{dir:"down",rev:r.st.hiRev,hit:r.st.hiHit},{dir:"up",rev:r.st.loRev,hit:r.st.loHit}]
     .forEach(function(c){
       if(c.hit<8)return;
       var pct=c.rev/c.hit*100;
       if(!best||pct>best.pct||(pct===best.pct&&c.hit>best.hit))
-        best={tf:r.tf,dir:c.dir,rev:c.rev,hit:c.hit,pct:pct,n:r.n}})});
+        best={tf:r.tf,dir:c.dir,rev:c.rev,hit:c.hit,pct:pct,n:r.n,range:-1}})});
   return best}
 function wmrHotHtml(rows){
   var h=wmrHot(rows);
   if(!h)return '<div class="wmrhot" data-wmr="hot" data-hot="none">🔥 Hot reversal: not enough sample yet (need 8+ times). Stay alert.</div>';
   var pct=Math.round(h.pct);
+  var zoneTxt=h.rangeLabel?h.rangeLabel:(h.dir==="down"?"80+":"20-");
   var label=h.dir==="down"
-    ?'fell from 80+ <span class="hot-down">'+pct+"% ("+h.rev+"/"+h.hit+")</span>"
-    :'rose from 20- <span class="hot-up">'+pct+"% ("+h.rev+"/"+h.hit+")</span>";
+    ?'fell from '+zoneTxt+' <span class="hot-down">'+pct+"% ("+h.rev+"/"+h.hit+")</span>"
+    :'rose from '+zoneTxt+' <span class="hot-up">'+pct+"% ("+h.rev+"/"+h.hit+")</span>";
   return '<div class="wmrhot '+h.dir+'" data-wmr="hot" data-tf="'+h.tf+'" data-dir="'+h.dir
-    +'" data-n="'+(h.n||0)+'" data-rev="'+h.rev+'" data-hit="'+h.hit+'" title="Tap for full meaning">'
+    +'" data-range="'+(h.range===undefined?-1:h.range)+'" data-n="'+(h.n||0)+'" data-rev="'+h.rev+'" data-hit="'+h.hit+'" title="Tap for full meaning">'
     +"🔥 Hot reversal: "+h.tf+" "+label+" — stay alert.</div>"}
 function wmrReasonsHtml(row,dir){
   if(!row||!row.model||!row.model[dir])return "";
@@ -2865,6 +2922,11 @@ function wmrExplainHtml(d){
       +"rejection wick, volume spike, aggressive flow, old swing liquidity, POC and EMA200 distance, "
       +"Bulls/Bears, WMR turning), and fitted a <b>logistic regression</b> with Bayesian smoothing. "
       +"Plain base rate was "+base+"% ("+m.rev+"/"+m.n+" reversed); current conditions move it to <b>"+mp+"%</b>.</p>"
+      +(m[d.dir].range?"<p>Current range <b>"+m[d.dir].range.label+"</b> reversed "
+        +m[d.dir].range.rev+"/"+m[d.dir].range.hit+" · <b>"+m[d.dir].range.pct
+        +"%</b> in the past — that range record is blended into this % (weight "
+        +m[d.dir].range.weight+"%). Deeper range is also a model feature.</p>":"")
+      +wmrRangeListHtml(row,d.dir)
       +wmrReasonsHtml(row,d.dir)+cal
       +"<p>Wait for WMR to actually turn and confirm with footprint before entry.</p>"
       +'<p class="warn">Past only, not a guarantee. Keep SL.</p>'}
@@ -2886,22 +2948,42 @@ function wmrExplainHtml(d){
       +"in recent history before calling one point hot.</p>"
       +'<p class="warn">Stay alert. Past numbers are not a guarantee.</p>'}
   var down=d.dir==="down";
+  var rangeIdx=parseInt(d.range,10),hasRange=isFinite(rangeIdx)&&rangeIdx>=0;
+  var rangeLabel=hasRange?wmrRangeLabel(d.dir,rangeIdx):null;
   var title=(d.wmr==="hot"?"🔥 Hot reversal — ":"")+tf+" — "
-    +(down?'<span class="down">Fell from 80+</span>':'<span class="up">Rose from 20-</span>')
+    +(down?'<span class="down">Fell from '+(rangeLabel||"80+")+"</span>"
+          :'<span class="up">Rose from '+(rangeLabel||"20-")+"</span>")
     +": "+rev+"/"+hit+" · "+pct+"%";
   var histN=parseInt(d.n,10);
   var histTxt=isFinite(histN)&&histN>0?"last "+histN+" "+tf+" candles":"recent "+tf+" history";
-  var body=down
+  var body;
+  if(hasRange){
+    body="<p>In the "+histTxt+", there were <b>"+hit+" episodes</b> whose <b>deepest WMR was "
+      +rangeLabel+"</b> — price pushed into that exact range, not just past "
+      +(down?"80":"20")+". Price then turned "
+      +(down?'<span class="down">down</span>':'<span class="up">up</span>')
+      +" "+rev+" times — WMR came back "+(down?"below 70":"above 30")
+      +" within 15 candles.</p>"
+      +"<p>So from the <b>"+rangeLabel+" range</b>, price "
+      +(down?"fell back":"rose back")+" <b>"+pct+"% of the time</b> in the past. "
+      +"Compare the other ranges below — deeper is not always stronger.</p>"
+      +wmrRangeListHtml(wmrRowFor(tf),d.dir)}
+  else{
+    body=down
     ?"<p>In the "+histTxt+", WMR reached <b>80 or more "+hit+" times</b>. "
       +"Price turned <span class=\"down\">down</span> "+rev+" times — WMR came back below 70 within 15 candles.</p>"
       +"<p>So from the high zone, price fell back <b>"+pct+"% of the time</b> in the past.</p>"
+      +wmrRangeListHtml(wmrRowFor(tf),d.dir)
     :"<p>In the "+histTxt+", WMR reached <b>20 or less "+hit+" times</b>. "
       +"Price turned <span class=\"up\">up</span> "+rev+" times — WMR came back above 30 within 15 candles.</p>"
-      +"<p>So from the low zone, price rose back <b>"+pct+"% of the time</b> in the past.</p>";
+      +"<p>So from the low zone, price rose back <b>"+pct+"% of the time</b> in the past.</p>"
+      +wmrRangeListHtml(wmrRowFor(tf),d.dir)}
   if(tf==="30s")body+="<p>30s is built from 1-second candles (Binance has no 30s interval), "
     +"so its history is shorter — approximate.</p>";
-  if(d.wmr==="hot")body+="<p>This is the <b>hottest reversal point</b> right now: the timeframe + zone "
-    +"that reversed most often (at least 8 times). When price reaches this zone again, stay alert.</p>";
+  if(d.wmr==="hot")body+="<p>This is the <b>hottest reversal point</b> right now: the timeframe + "
+    +(hasRange?"exact range":"zone")
+    +" that reversed most often (at least 8 times). When price reaches this "
+    +(hasRange?"range":"zone")+" again, stay alert.</p>";
   return "<h4>"+title+"</h4>"+body+wmrReasonsHtml(wmrRowFor(tf),d.dir)
     +"<p>Wait for WMR to actually turn and confirm with footprint before entry.</p>"
     +'<p class="warn">Past only, not a guarantee. Keep SL.</p>'}
@@ -2929,6 +3011,37 @@ document.addEventListener("click",function(e){
   if(cell){wmrPopShow(cell,e.clientX,e.clientY);return}
   wmrPopHide()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")wmrPopHide()});
+function wmrRangeListHtml(row,dir){
+  if(!row||!row.st)return "";
+  var ranges=dir==="down"?row.st.hiRanges:row.st.loRanges;
+  if(!ranges)return "";
+  var items=ranges.map(function(rg){
+    var pct=rg.hit?Math.round(rg.rev/rg.hit*100):null;
+    return "<li><b>"+rg.label+"</b>: "+(rg.hit?rg.rev+"/"+rg.hit+" · <b>"+pct+"%</b>":"no sample yet")+"</li>"}).join("");
+  return "<p><b>Range by range</b> ("+row.tf+", deepest WMR reached in each episode):</p>"
+    +'<ul class="rlist">'+items+"</ul>"}
+function wmrRangesHtml(row){
+  var tf=row?row.tf:wmrSelTf().tf,cur=row?row.cur:null;
+  var html='<div class="wmrranges"><div class="rt">'+tf+' ranges · deepest WMR · tap</div>';
+  [["down","Fell"],["up","Rose"]].forEach(function(pair){
+    var dir=pair[0];
+    var ranges=row&&row.st?(dir==="down"?row.st.hiRanges:row.st.loRanges):null;
+    html+='<div class="rt" style="text-align:left;margin:2px 0 1px">'+pair[1]+" from "
+      +(dir==="down"?"80-100":"20-0")+"</div>"+'<div class="rgrid">';
+    WMR_RANGES[dir].forEach(function(label,idx){
+      var rg=ranges?ranges[idx]:null;
+      var pct=rg&&rg.hit?Math.round(rg.rev/rg.hit*100):null;
+      var isCur=cur!==null&&((dir==="down"&&cur>=80&&wmrRangeIdx(cur,dir)===idx)
+        ||(dir==="up"&&cur<=20&&wmrRangeIdx(cur,dir)===idx));
+      html+='<div class="rcell '+dir+(isCur?" cur":"")+'" data-wmr="range" data-tf="'+tf
+        +'" data-dir="'+dir+'" data-range="'+idx+'" data-n="'+(row?row.n:0)
+        +'" data-rev="'+(rg?rg.rev:0)+'" data-hit="'+(rg?rg.hit:0)
+        +'" title="Tap for range meaning"><span class="rl">'+label+"</span>"
+        +(rg&&rg.hit?rg.rev+"/"+rg.hit+' <span class="rp '
+          +(pct>=60?"strong":pct>=40?"mid":"weak")+'">'+pct+"%</span>":"—")
+        +"</div>"});
+    html+="</div>"});
+  return html+"</div>"}
 function wmrPanelHtml(){
   var g=wmrSelTf(),rows=(wmrCache.sym===feedSymbol())?wmrCache.rows:null;
   var grow=rows?rows.filter(function(r){return r.tf===g.tf})[0]:null;
@@ -2956,9 +3069,9 @@ function wmrPanelHtml(){
       +'<td class="wmrclick" data-wmr="rev" data-tf="'+t.tf+'" data-n="'+(r?r.n:0)+'" data-dir="up" data-rev="'
       +(st?st.loRev:0)+'" data-hit="'+(st?st.loHit:0)+'" title="Tap for meaning">'
       +(st?wmrRevCell(st.loRev,st.loHit,"up"):"—")+"</td></tr>"});
-  html+='</tbody></table>'+wmrHotHtml(rows)
+  html+='</tbody></table>'+wmrRangesHtml(grow)+wmrHotHtml(rows)
     +'<div class="wmrnote">Tap any number for meaning. Red = fell, green = rose. '
-    +'30s from 1s candles (approx, shorter history). Past only, not a guarantee.</div>'
+    +'Ranges = deepest WMR in episode. 30s approx. Past only, not a guarantee.</div>'
     +"</div></div>";
   return html}
 wmrLoad(true);setInterval(function(){wmrLoad(false)},30000);
