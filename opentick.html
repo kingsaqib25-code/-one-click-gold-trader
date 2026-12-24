@@ -2724,19 +2724,23 @@ function spoofPct(){const med=a=>{const v=a.map(x=>+x[1]).sort((x,y)=>x-y);retur
  return Math.min(60,((depth.b||[]).filter(x=>mb>0&&+x[1]>=V.spoofMult*mb).length+(depth.a||[]).filter(x=>ma>0&&+x[1]>=V.spoofMult*ma).length)*12)}
 function fmt(n){return Math.abs(n)>=1000?n.toLocaleString(undefined,{maximumFractionDigits:0}):n.toFixed(3)}
 function render(){
- const ps=[...new Set([...Object.keys(buy),...Object.keys(sell)])].map(Number).sort((a,b)=>b-a).slice(0,V.fpRows);
- let tb=0,ts=0,poc=0,pv=0;ps.forEach(p=>{const b=buy[p.toFixed(3)]||0,s=sell[p.toFixed(3)]||0;tb+=b;ts+=s;if(b+s>pv){pv=b+s;poc=p}});
+ const all=[...new Set([...Object.keys(buy),...Object.keys(sell)])].map(Number).sort((a,b)=>b-a);
+ let tb=0,ts=0,poc=0,pv=0;all.forEach(p=>{const b=buy[p.toFixed(3)]||0,s=sell[p.toFixed(3)]||0;tb+=b;ts+=s;if(b+s>pv){pv=b+s;poc=p}});
+ /* display: current price ke aas-paas ki rows (pehle sirf sab se upar wali rows thi — POC/BUY% ghalat hisaab hota tha) */
+ let ci=all.findIndex(p=>p<=lastPrice);if(ci<0)ci=all.length-1;
+ const half=Math.floor(V.fpRows/2),loI=Math.max(0,Math.min(ci-half,Math.max(0,all.length-V.fpRows)));
+ const ps=all.slice(loI,loI+V.fpRows);
  const fv=(q,p)=>fpUnit==='usdt'?'$'+fmt(q*p):fmt(q);
  $('kfpRows').innerHTML=ps.map(p=>{const b=buy[p.toFixed(3)]||0,s=sell[p.toFixed(3)]||0;
   return '<div class="'+(p===poc?'poc':'')+'" style="display:grid;grid-template-columns:1fr 84px 1fr"><span style="color:#16c784;text-align:right;white-space:nowrap">'+(b?fv(b,p):'')+'</span><span style="text-align:center;white-space:nowrap">'+p.toLocaleString()+'</span><span style="color:#ea3943;white-space:nowrap">'+(s?fv(s,p):'')+'</span></div>'}).join('')||'trades aa rahe hain…';
  const bp=Math.round(tb/((tb+ts)||1)*100),sp=spoofPct();
  $('kfpBuy').style.flex=Math.max(8,bp);$('kfpBuy').textContent='BUY '+bp+'%';
  $('kfpSell').style.flex=Math.max(8,100-bp);$('kfpSell').textContent='SELL '+(100-bp)+'%';
- $('kfpSpoof').style.flex=Math.max(8,sp);$('kfpSpoof').textContent='SPOOF '+sp+'%';
+ $('kfpSpoof').style.flex=Math.max(8,sp);$('kfpSpoof').textContent='SPOOF est '+sp+'%';
  const v=$('kfpVerdict');v.textContent=bp>=V.verdictPct?'BUYING '+bp+'%':bp<=100-V.verdictPct?'SELLING '+(100-bp)+'%':'WAIT';
  v.style.color=bp>=V.verdictPct?'#16c784':bp<=100-V.verdictPct?'#ea3943':'#f0b90b';
  const delta=tb-ts;
- $('kfpMeta').textContent='POC '+poc.toLocaleString()+' · Delta '+(delta>=0?'+':'')+(fpUnit==='usdt'?'$'+fmt(delta*lastPrice):fmt(delta))+' · Price '+lastPrice.toLocaleString()+' · Binance Futures aggTrade live';
+ $('kfpMeta').textContent='FP POC (60s) '+poc.toLocaleString()+' · Delta '+(delta>=0?'+':'')+(fpUnit==='usdt'?'$'+fmt(delta*lastPrice):fmt(delta))+' · Price '+lastPrice.toLocaleString()+' · Binance Futures aggTrade live';
  $('kCvdVal').textContent=(cvd>=0?'+':'')+fmt(cvd);$('kCvdVal').style.color=cvd>=0?'#16c784':'#ea3943';
  $('kCvdMeta').textContent=sym+' · '+(cvd>=0?'buyers strong':'sellers strong')+' · reset coin change par';
  const cv=$('kCvdChart'),cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);
@@ -2821,7 +2825,7 @@ async function loadBbWmr(){loadProb();try{
   +'<div style="background:#ea3943;flex:'+(100-bp)+';display:flex;align-items:center;justify-content:center">Bears '+(100-bp).toFixed(0)+'%</div></div>'
   +'<div style="margin-top:5px">Bulls '+bulls.toFixed(2)+' · Bears '+bears.toFixed(2)+' <span style="color:#9aa4b2">(sign bhool jao, bara number jeet-ta hai)</span></div>'
   +'<div class="kwmr" style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>'<span>'+tf+' <b style="color:'+(v==null?'var(--muted)':v>=V.wmrHi?'var(--down)':v<=V.wmrLo?'var(--up)':'var(--text)')+'">'+(v==null?'—':v.toFixed(0))+'</b></span>').join('')+'</div>'
-  +'<div style="margin-top:5px"><b>Inflow est:</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
+  +'<div style="margin-top:5px"><b>Taker flow (Binance):</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
 }catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
 
 /* ---------- Oversold / Overbought HEATMAP (WMR200, RSI-heatmap style table) ---------- */
@@ -2992,8 +2996,8 @@ window.__kingPaint=function(ctx,g){
   label(x-34,y+(e.dir>0?-4:14),e.label,col)});
  if(on.sr){const lv=[...st.H.slice(-V.srCount).map(x=>({p:x.p,c:'#ea3943',t:'R'})),...st.L.slice(-V.srCount).map(x=>({p:x.p,c:'#16c784',t:'S'}))];
   lv.forEach(l=>{const y=yOf(l.p);ctx.strokeStyle=l.c+'55';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(zoneRight,y);ctx.stroke();ctx.setLineDash([]);label(6,y-3,l.t+' '+pf(l.p),l.c)})}
- if(on.poc){[['POC',vp.bins[vp.poc].p,'#f0b90b'],['VAH',vp.vah,'#c084fc'],['VAL',vp.val,'#c084fc']].forEach(([t,p,c])=>{
-   const y=yOf(p);ctx.strokeStyle=c+(t==='POC'?'':'aa');ctx.lineWidth=t==='POC'?1.6:1;ctx.setLineDash(t==='POC'?[]:[6,4]);
+ if(on.poc){[['Chart POC',vp.bins[vp.poc].p,'#f0b90b'],['VAH',vp.vah,'#c084fc'],['VAL',vp.val,'#c084fc']].forEach(([t,p,c])=>{
+   const y=yOf(p);ctx.strokeStyle=c+(t==='Chart POC'?'':'aa');ctx.lineWidth=t==='Chart POC'?1.6:1;ctx.setLineDash(t==='Chart POC'?[]:[6,4]);
    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
    label(plotW-4,y-3,t+' '+pf(p),c,true)});
   /* LVN sirf price ke qareeb wale 2, warna labelon ki bheer */
@@ -3018,7 +3022,7 @@ window.__kingPaint=function(ctx,g){
    ctx.fillStyle='rgba(150,150,150,'+(0.12+Math.min(0.35,sp/150))+')';
    ctx.fillRect(x+4,y1,8,Math.max(4,y2-y1));label(x-6,(y1+y2)/2,'spoof shadow','#9aa4b2',true)}}
  drawLabels();
- const txt='<b>'+sym+'</b> · POC '+pf(vp.bins[vp.poc].p)+'<br>VAH '+pf(vp.vah)+' · VAL '+pf(vp.val)
+ const txt='<b>'+sym+'</b> · Chart POC (visible candles) '+pf(vp.bins[vp.poc].p)+'<br>VAH '+pf(vp.vah)+' · VAL '+pf(vp.val)+'<br><span style="color:#9aa4b2">Footprint wala FP POC alag hoga: wo sirf pichhle 60s trades ka hai, ye chart par dikhne wali saari candles ka. Dono asal Binance data, window alag hai. VPVR buy/sell rang candle ke rang se andaza hai.</span>'
   +'<br>'+(ob.length?dedupe(ob).map(z=>(z.dir>0?'🟢 Bull OB ↑ ':'🔴 Bear OB ↓ ')+pf(z.bot)+'–'+pf(z.top)).join('<br>'):'fresh OB nahi')
   +'<br>'+(fv.length?dedupe(fv).length+' fresh FVG (jamni, dotted kinara)':'fresh FVG nahi')
   +'<br><span style="color:#9aa4b2">Zone parhna: label me neeche–upar ki hadd hai, left khari patti zone ki shuruaat, upar/neeche wali line hadd. Tools card se on/off.</span>';
