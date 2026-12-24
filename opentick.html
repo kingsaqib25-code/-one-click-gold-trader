@@ -2664,6 +2664,7 @@ html[data-theme="light"] #kfpRows>div:nth-child(even){background:#2b241808}
 <div id="kfpSpoof" style="background:#f0b90b;color:#111;display:flex;align-items:center;justify-content:center;min-width:52px">SPOOF</div>
 <div id="kfpSell" style="background:#ea3943;display:flex;align-items:center;justify-content:center;min-width:52px">SELL</div></div>
 <div id="kfpVerdict" style="text-align:center;font-size:17px;font-weight:800">WAIT</div>
+<div id="kfpAE" title="Absorption: zor ki sell/buy ke bawajood price ruka rahe. Exhaustion: push ke baad delta kamzor par jaye. Ishara hai, guarantee nahi — SL lazmi." style="margin:4px 0 6px;padding:6px 8px;border-radius:6px;border:1px solid #f0b90b;background:rgba(240,185,11,.12);font-size:11.5px;font-weight:700;line-height:1.45">Absorption / Exhaustion: data jama ho raha hai…</div>
 <div id="kfpHead" style="display:grid;grid-template-columns:1fr 84px 1fr;font-size:10px;font-weight:800;color:var(--muted);padding:0 4px"><span style="text-align:right;color:#16c784">BUY</span><span style="text-align:center">PRICE</span><span style="color:#ea3943">SELL</span></div><div id="kfpRows" style="overflow-y:auto;max-height:24vh;font-family:monospace"></div>
 <div id="kfpMeta" style="color:#9aa4b2"></div>
 </div></div>
@@ -2701,7 +2702,7 @@ window.__kingToggleTheme=function(){const light=!__kt();
 kingThemeLabel();
 const _tb=$('themeBtn');if(_tb)_tb.onclick=window.__kingToggleTheme;
 const PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','LTCUSDT','NEARUSDT','UNIUSDT','ATOMUSDT','FILUSDT','INJUSDT','PAXGUSDT','TRXUSDT','DOTUSDT','BCHUSDT','XLMUSDT'];
-const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
+const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
 let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
 Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=true});
 const VALDEF={ema1:['EMA 1 period',21,1,500,1],ema2:['EMA 2 period',50,1,500,1],ema3:['EMA 3 period',200,1,1000,1],
@@ -2719,6 +2720,7 @@ $('kToolGrid').innerHTML=Object.entries(TOOLS).map(([k,v])=>'<label><input type=
 const CARDMAP={fp:'kingFp',cvd:'kCvd',bb:'kBb',vp:'kVp'};
 function applyTools(){localStorage.setItem('king.tools',JSON.stringify(on));
  Object.entries(CARDMAP).forEach(([k,id])=>{const el=$(id);if(el&&!el.dataset.userHidden)el.style.display=on[k]?'':'none'});
+ const ae=$('kfpAE');if(ae)ae.style.display=on.ae===false?'none':'';
  if(window.__kingRedraw)window.__kingRedraw();}
 $('kToolGrid').onchange=e=>{const k=e.target.dataset.tool;if(k){on[k]=e.target.checked;applyTools()}};
 
@@ -2793,11 +2795,78 @@ applyTools();renderBar();requestAnimationFrame(()=>{window.__kingClampCards();se
 
 /* ---------- live footprint / CVD / spoof ---------- */
 let sym='BTCUSDT',ws=null,dws=null,buy={},sell={},cvd=0,cvdSeries=[],start=Date.now(),depth={b:[],a:[]},lastPrice=0,secBuy=0,secSell=0;
+let fpWin={hi:0,lo:Infinity,last:0,trades:0,hiAt:0,loAt:0},fpSecs=[],fpAeAt=0;
 let fpUnit='qty';try{fpUnit=localStorage.getItem('king.fpUnit')==='usdt'?'usdt':'qty'}catch(e){}
 function fpUnitBtns(){document.querySelectorAll('#kfpUnit button').forEach(b=>b.classList.toggle('on',b.dataset.unit===fpUnit));const h=$('kfpHead');if(h)h.children[0].textContent='BUY '+(fpUnit==='usdt'?'$':'qty'),h.children[2].textContent='SELL '+(fpUnit==='usdt'?'$':'qty')}
 document.querySelectorAll('#kfpUnit button').forEach(b=>b.onclick=()=>{fpUnit=b.dataset.unit;try{localStorage.setItem('king.fpUnit',fpUnit)}catch(e){}fpUnitBtns();render()});fpUnitBtns();
 $('kfpSym').innerHTML=PAIRS.map(p=>'<option>'+p+'</option>').join('');
-function bucket(p){const b=p>10000?5:p>1000?1:p>100?0.1:p>10?0.05:p>1?0.01:0.001;return (Math.round(p/b)*b).toFixed(3)}
+function bucketSize(p){return p>10000?5:p>1000?1:p>100?0.1:p>10?0.05:p>1?0.01:0.001}
+function bucket(p){const b=bucketSize(p);return (Math.round(p/b)*b).toFixed(3)}
+/* Absorption: zor ki aggressive sell/buy ek kinare par, phir bhi price wahan se hat gaya/ruka raha.
+   Exhaustion: price push hua lekin baad wala delta pehle se kamzor — thakawat ka ishara.
+   Dono asal 60s Binance aggTrade se hain, ishara hai guarantee nahi. */
+function absorptionOf(rows,tb,ts,win,now){
+ if(!win||win.trades<30||!(win.hi>win.lo)||now-win.at0<8000)return null;
+ const range=win.hi-win.lo,bk=bucketSize(win.last||win.hi);
+ if(range<bk*0.5)return null;
+ const zoneW=Math.min(range*.5,Math.max(bk,range*.25));
+ let lb=0,ls=0,hb=0,hs=0;
+ rows.forEach(r=>{if(r.p<win.lo+zoneW){lb+=r.b;ls+=r.s}
+  if(r.p>win.hi-zoneW){hb+=r.b;hs+=r.s}});
+ if(ls+lb>0&&ts>0&&ls/(ls+lb)*100>=65&&ls/ts*100>=50
+    &&win.last>=win.lo+zoneW*.75&&win.last>win.lo+bk*.5&&now-win.loAt>=3000)
+  return{side:'low',zonePct:ls/(ls+lb)*100};
+ if(hb+hs>0&&tb>0&&hb/(hb+hs)*100>=65&&hb/tb*100>=50
+    &&win.last<=win.hi-zoneW*.75&&win.last<win.hi-bk*.5&&now-win.hiAt>=3000)
+  return{side:'high',zonePct:hb/(hb+hs)*100};
+ return null}
+function exhaustionOfBlocks(blocks,move){
+ const s=(blocks||[]).filter(c=>c&&c.b+c.s>0&&isFinite(c.hi)&&isFinite(c.lo));
+ if(s.length<4)return null;
+ const late=s.slice(-2),early=s.slice(0,-2);
+ const sum=(a,f)=>a.reduce((x,c)=>x+f(c),0);
+ const eVol=sum(early,c=>c.b+c.s),lVol=sum(late,c=>c.b+c.s);
+ const eDelta=sum(early,c=>c.b-c.s),lDelta=sum(late,c=>c.b-c.s);
+ const trades=sum(s,c=>c.n||0);
+ if(!eVol||!lVol||trades<40)return null;
+ const eBuy=sum(early,c=>c.b)/eVol*100,lBuy=sum(late,c=>c.b)/lVol*100;
+ const eClose=sum(early,c=>c.c)/early.length,last=s[s.length-1];
+ const eHigh=Math.max(...early.map(c=>c.hi)),lHigh=Math.max(...late.map(c=>c.hi));
+ const eLow=Math.min(...early.map(c=>c.lo)),lLow=Math.min(...late.map(c=>c.lo));
+ if(last.c>eClose+move&&lHigh>=eHigh&&eDelta>0&&eDelta/eVol>=0.12
+    &&lDelta<=eDelta*0.35&&lBuy<=eBuy-12)
+  return{side:'up',earlyPct:eBuy,latePct:lBuy};
+ if(last.c<eClose-move&&lLow<=eLow&&eDelta<0&&-eDelta/eVol>=0.12
+    &&lDelta>=eDelta*0.35&&lBuy>=eBuy+12)
+  return{side:'down',earlyPct:100-eBuy,latePct:100-lBuy};
+ return null}
+function renderAE(tb,ts){
+ const el=$('kfpAE');if(!el||on.ae===false)return;
+ const now=Date.now();if(now-fpAeAt<1000)return;fpAeAt=now;
+ const rows=[...new Set([...Object.keys(buy),...Object.keys(sell)])]
+  .map(k=>({p:+k,b:buy[k]||0,s:sell[k]||0}));
+ const abs=absorptionOf(rows,tb,ts,Object.assign({},fpWin,{at0:start}),now);
+ /* exhaustion: pichhle 60s ko 10s ke 6 hisso me baanto */
+ const nowSec=Math.floor(now/1000),blocks=[];
+ fpSecs.forEach(x=>{const d=nowSec-x.t;if(d<0||d>=60)return;
+  const i=5-Math.floor(d/10);if(!blocks[i])blocks[i]={b:0,s:0,hi:-Infinity,lo:Infinity,c:x.c,n:0};
+  const B=blocks[i];B.b+=x.b;B.s+=x.s;B.n+=x.n;B.hi=Math.max(B.hi,x.hi);B.lo=Math.min(B.lo,x.lo);B.c=x.c});
+ const exh=exhaustionOfBlocks(blocks,bucketSize(lastPrice)*0.5);
+ const lines=[];let col='#f0b90b',bg='rgba(240,185,11,.12)';
+ if(abs&&abs.side==='low'){col='#0a8a5f';bg='rgba(22,199,132,.16)';
+  lines.push('🟢 ABSORPTION neeche — Sell '+abs.zonePct.toFixed(0)+'% phir bhi price ruka, buyers le rahe hain · bounce chance, SL lazmi')}
+ if(abs&&abs.side==='high'){col='#d92d20';bg='rgba(234,57,67,.14)';
+  lines.push('🔴 ABSORPTION upar — Buy '+abs.zonePct.toFixed(0)+'% phir bhi price ruka, sellers le rahe hain · girne chance, SL lazmi')}
+ if(exh&&exh.side==='up'){if(!abs){col='#e07b00';bg='rgba(240,150,11,.16)'}
+  lines.push('🟠 EXHAUSTION upar — buyers thak rahe, buy zor '+exh.earlyPct.toFixed(0)+'% → '+exh.latePct.toFixed(0)+'% · ulta chance, confirm karo')}
+ if(exh&&exh.side==='down'){if(!abs){col='#e07b00';bg='rgba(240,150,11,.16)'}
+  lines.push('🟠 EXHAUSTION neeche — sellers thak rahe, sell zor '+exh.earlyPct.toFixed(0)+'% → '+exh.latePct.toFixed(0)+'% · bounce chance, confirm karo')}
+ if(!lines.length)lines.push(now-start<8000||fpWin.trades<30
+  ?'Absorption / Exhaustion: data jama ho raha hai… (60s trades)'
+  :'Absorption / Exhaustion: abhi koi clear ishara nahi (60s) · wait');
+ el.innerHTML=lines.join('<br>');
+ el.style.borderColor=col;el.style.background=bg;
+ el.style.color=__kt()?'#3a2c14':'#f2e9d8'}
 function spoofPct(){const med=a=>{const v=a.map(x=>+x[1]).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0};
  const mb=med(depth.b||[]),ma=med(depth.a||[]);
  return Math.min(60,((depth.b||[]).filter(x=>mb>0&&+x[1]>=V.spoofMult*mb).length+(depth.a||[]).filter(x=>ma>0&&+x[1]>=V.spoofMult*ma).length)*12)}
@@ -2820,6 +2889,7 @@ function render(){
  v.style.color=bp>=V.verdictPct?'#16c784':bp<=100-V.verdictPct?'#ea3943':'#f0b90b';
  const delta=tb-ts;
  $('kfpMeta').textContent='FP POC (60s) '+poc.toLocaleString()+' · Delta '+(delta>=0?'+':'')+(fpUnit==='usdt'?'$'+fmt(delta*lastPrice):fmt(delta))+' · Price '+lastPrice.toLocaleString()+' · Binance Futures aggTrade live';
+ renderAE(tb,ts);
  $('kCvdVal').textContent=(cvd>=0?'+':'')+fmt(cvd);$('kCvdVal').style.color=cvd>=0?'#16c784':'#ea3943';
  $('kCvdMeta').textContent=sym+' · '+(cvd>=0?'buyers strong':'sellers strong')+' · reset coin change par';
  const cv=$('kCvdChart'),cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);
@@ -2829,11 +2899,18 @@ function render(){
   cvdSeries.forEach((v,i)=>{const x=i/(cvdSeries.length-1)*cv.width,y=cv.height-((v-mn)/rg)*cv.height;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();}
 }
 function connect(){if(ws)ws.close();if(dws)dws.close();buy={};sell={};cvd=0;cvdSeries=[];start=Date.now();
+ fpWin={hi:0,lo:Infinity,last:0,trades:0,hiAt:0,loAt:0};fpSecs=[];fpAeAt=0;
  const s=sym.toLowerCase();
  ws=new WebSocket('wss://fstream.binance.com/market/ws/'+s+'@aggTrade');
- ws.onmessage=e=>{window.__kingFpAt=Date.now();const d=JSON.parse(e.data),p=+d.p,q=+d.q,b=bucket(p);lastPrice=p;
+ ws.onmessage=e=>{const now=Date.now();window.__kingFpAt=now;const d=JSON.parse(e.data),p=+d.p,q=+d.q,b=bucket(p);lastPrice=p;
+  if(now-start>60000){buy={};sell={};start=now;fpWin={hi:0,lo:Infinity,last:0,trades:0,hiAt:0,loAt:0}}
   if(d.m){sell[b]=(sell[b]||0)+q;cvd-=q}else{buy[b]=(buy[b]||0)+q;cvd+=q}
-  if(Date.now()-start>60000){buy={};sell={};start=Date.now()}
+  fpWin.trades++;fpWin.last=p;
+  if(p>fpWin.hi){fpWin.hi=p;fpWin.hiAt=now}if(p<fpWin.lo){fpWin.lo=p;fpWin.loAt=now}
+  const sec=Math.floor(now/1000);let sx=fpSecs[fpSecs.length-1];
+  if(!sx||sx.t!==sec){sx={t:sec,b:0,s:0,hi:p,lo:p,c:p,n:0};fpSecs.push(sx);
+   while(fpSecs.length&&fpSecs[0].t<sec-120)fpSecs.shift()}
+  if(d.m)sx.s+=q;else sx.b+=q;sx.n++;sx.c=p;sx.hi=Math.max(sx.hi,p);sx.lo=Math.min(sx.lo,p);
   if(!cvdSeries.length||Date.now()-(connect._t||0)>1000){connect._t=Date.now();cvdSeries.push(cvd);if(cvdSeries.length>300)cvdSeries.shift()}
   render()};
  dws=new WebSocket('wss://fstream.binance.com/public/ws/'+s+'@depth20@100ms');
