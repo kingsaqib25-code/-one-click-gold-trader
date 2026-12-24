@@ -47,8 +47,6 @@ header::-webkit-scrollbar{display:none}
 .feedbadge.down{background:#ea394326;color:var(--down);border-color:#ea394388}
 .eq{font-family:var(--mono);white-space:nowrap}
 .clockbox{display:flex;align-items:center;gap:6px;flex:none;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-family:var(--mono);font-size:11px;white-space:nowrap}
-#candleTimer{color:#f0b90b;font-weight:800}
-#candleTimer.urgent{color:var(--down)}
 #utcClock{color:var(--text);font-weight:700}
 #tzSel{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:1px 2px;font-size:11px;max-width:88px;cursor:pointer}
 @media (max-width:1500px){#hdrEq{display:none}}
@@ -233,7 +231,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   </div>
   <button class="hbtn" id="replayBtn" title="Bar replay">⟲ Replay</button>
   <button class="hbtn" id="themeBtn" title="Warm white cream / dark theme">☀️</button>
-  <span class="clockbox" title="Candle close countdown + current time (seconds ke sath). Timezone GMT offset select karo — chart ki time axis bhi usi timezone me ho jayegi. Choice save ho jati hai."><span id="candleTimer">⏳ --:--</span><span id="utcClock">--:--:--</span><select id="tzSel" aria-label="Timezone GMT offset"></select></span>
+  <span class="clockbox" title="Current UTC time, seconds ke sath. Timezone GMT offset select karo — clock aur chart ki time axis usi timezone me ho jayegi. Choice save ho jati hai. Candle timer sirf price bar (right side) me hai.">🕐<span id="utcClock">--:--:--</span><select id="tzSel" aria-label="Timezone GMT offset"></select></span>
   <div class="spacer"></div>
   <a class="follow" href="https://x.com/intent/follow?screen_name=CryptoGambler0" target="_blank" rel="noopener" title="King Open Trade by King Saqib. Follow on X"><i class="pfp"></i>Follow @CryptoGambler0 <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
   <span class="mode" id="mode">CONNECTING</span><button class="feedbadge delayed" id="feedBadge" title="Binance Futures live feed status — tap for detail">● DELAYED</button>
@@ -1719,15 +1717,10 @@ function tickClock() {
   const d = new Date(now.getTime() + tzMin * 60000);
   const clockTxt = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`;
   const el = $('utcClock'); if (el && el.textContent !== clockTxt) el.textContent = clockTxt;
-  let remain = null, timerTxt = '⏳ --:--';
-  try {
-    if (S.replay.state !== 'off') timerTxt = '⏳ REPLAY';
-    else { remain = candleRemain(now.getTime()); timerTxt = `⏳ ${S.tf} ${fmtRemain(remain)}`; }
-  } catch (_) { /* data abhi load ho raha hai */ }
-  const te = $('candleTimer');
-  if (te && te.textContent !== timerTxt) te.textContent = timerTxt;
-  if (te) te.classList.toggle('urgent', remain != null && remain <= 10);
-  window.__kingClock = { tzMin, tz: tzLabel(), clock: clockTxt, tf: S.tf, remain, timer: timerTxt };
+  let remain = null;
+  try { if (S.replay.state === 'off') remain = candleRemain(now.getTime()); } catch (_) { /* data abhi load ho raha hai */ }
+  // Header me sirf UTC/GMT clock hai; candle timer sirf price bar me draw hota hai.
+  window.__kingClock = { tzMin, tz: tzLabel(), clock: clockTxt, tf: S.tf, remain };
   if (sec !== lastClockSec) { lastClockSec = sec; try { draw(); } catch (_) { /* chart abhi ready nahi */ } } // price-axis timer har second refresh
 }
 (function initClock() {
@@ -1979,10 +1972,12 @@ function paint() {
     line(0, Math.round(ly) + 0.5, plotW(), Math.round(ly) + 0.5, col, 1, [2, 3]);
     if (live && q.bid) { const by = yOf(q.bid), ay = yOf(q.ask); if (Math.abs(ay - ly) > 18) axisTag(ay, fp(q.ask, d), '#ea3943cc'); if (Math.abs(by - ly) > 18) axisTag(by, fp(q.bid, d), '#16c784cc', '#04140d'); }
     axisTag(ly, fp(lastP, d), col, lastC.c >= lastC.o ? '#04140d' : '#fff');
-    if (live) { // candle countdown price bar me, last price ke neeche (jagah na ho to upar)
-      const rem = candleRemain(), ty = ly + 17 < main.y + main.h - 8 ? ly + 17 : ly - 17;
-      axisTag(ty, '⏳' + fmtRemain(rem), rem <= 10 ? '#ea3943' : (__kt() ? '#2b2418' : '#2a3040'), '#fff', 15, 10);
-    }
+  }
+  { // candle timer SIRF price bar me (right axis), chart timeframe ke hisab se, last price ke neeche
+    const rem = live ? candleRemain() : null;
+    let ty = (ly > main.y && ly < main.y + main.h && ly + 17 < main.y + main.h - 8) ? ly + 17 : ly - 17;
+    ty = Math.max(main.y + 9, Math.min(main.y + main.h - 9, ty));
+    axisTag(ty, live ? '⏳' + fmtRemain(rem) : '⏳REPLAY', live && rem <= 10 ? '#ea3943' : (__kt() ? '#2b2418' : '#2a3040'), '#fff', 15, 10);
   }
   // sub panes
   for (const p of P.slice(1)) paintSub(p, lo, hi, mono);
