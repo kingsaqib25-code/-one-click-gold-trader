@@ -46,6 +46,14 @@ header::-webkit-scrollbar{display:none}
 .feedbadge.delayed{background:#f0b90b26;color:#b8860b;border-color:#f0b90b88}
 .feedbadge.down{background:#ea394326;color:var(--down);border-color:#ea394388}
 .eq{font-family:var(--mono);white-space:nowrap}
+.clockbox{display:flex;align-items:center;gap:6px;flex:none;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-family:var(--mono);font-size:11px;white-space:nowrap}
+#candleTimer{color:#f0b90b;font-weight:800}
+#candleTimer.urgent{color:var(--down)}
+#utcClock{color:var(--text);font-weight:700}
+#tzSel{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:1px 2px;font-size:11px;max-width:88px;cursor:pointer}
+@media (max-width:1500px){#hdrEq{display:none}}
+@media (max-width:1250px){.mode{display:none}}
+@media (max-width:640px){.clockbox{gap:4px;padding:1px 4px;font-size:10px}#tzSel{max-width:76px;font-size:10px}}
 .ind-menu{min-width:270px;padding:8px}
 .ind-menu label{display:flex;align-items:center;gap:8px;padding:5px 4px;cursor:pointer}
 .ind-menu input[type=number]{width:52px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 4px;margin-left:auto}
@@ -225,6 +233,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   </div>
   <button class="hbtn" id="replayBtn" title="Bar replay">⟲ Replay</button>
   <button class="hbtn" id="themeBtn" title="Warm white cream / dark theme">☀️</button>
+  <span class="clockbox" title="Candle close countdown + current time (seconds ke sath). Timezone GMT offset select karo — chart ki time axis bhi usi timezone me ho jayegi. Choice save ho jati hai."><span id="candleTimer">⏳ --:--</span><span id="utcClock">--:--:--</span><select id="tzSel" aria-label="Timezone GMT offset"></select></span>
   <div class="spacer"></div>
   <a class="follow" href="https://x.com/intent/follow?screen_name=CryptoGambler0" target="_blank" rel="noopener" title="King Open Trade by King Saqib. Follow on X"><i class="pfp"></i>Follow @CryptoGambler0 <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
   <span class="mode" id="mode">CONNECTING</span><button class="feedbadge delayed" id="feedBadge" title="Binance Futures live feed status — tap for detail">● DELAYED</button>
@@ -1671,10 +1680,12 @@ const fq = (v) => (v == null ? '—' : Number(v).toLocaleString('en-US', { maxim
 const snap = (v, tick) => (v > 0 && tick > 0 ? +(Math.round(v / tick) * tick).toFixed(8) : v);
 const kindLabel = (o) => o.kind.replace('_', ' ') + (o.triggered ? ' (triggered)' : '');
 const sgn = (v) => (v > 0 ? 'up' : v < 0 ? 'down' : '');
+let tzMin = 0; try { const v = parseInt(localStorage.getItem('king.tzMin'), 10); if (isFinite(v) && v >= -720 && v <= 840) tzMin = v; } catch (_) {}
+const tzLabel = (m = tzMin) => m === 0 ? 'UTC' : 'GMT' + (m > 0 ? '+' : '-') + Math.floor(Math.abs(m) / 60) + (Math.abs(m) % 60 ? ':' + String(Math.abs(m) % 60).padStart(2, '0') : '');
 const tFmt = (t, tf) => {
-  const d = new Date(t * 1000), p = (n) => String(n).padStart(2, '0');
-  const date = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-  return tf === '1d' || tf === '1w' ? date : `${date} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  const d = new Date((t + tzMin * 60) * 1000), p = (n) => String(n).padStart(2, '0');
+  const date = `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
+  return tf === '1d' || tf === '1w' ? date : `${date} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 };
 function toast(title, body, cls = '') {
   const el = document.createElement('div');
@@ -1683,6 +1694,53 @@ function toast(title, body, cls = '') {
   $('toasts').appendChild(el);
   setTimeout(() => el.remove(), 4500);
 }
+
+// ---------- candle countdown + UTC/GMT clock (seconds ke sath) ----------
+const pad2 = (n) => String(n).padStart(2, '0');
+function fmtRemain(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), ss = sec % 60;
+  if (d > 0) return `${d}d ${pad2(h)}:${pad2(m)}:${pad2(ss)}`;
+  if (h > 0) return `${pad2(h)}:${pad2(m)}:${pad2(ss)}`;
+  return `${pad2(m)}:${pad2(ss)}`;
+}
+function candleRemain(nowMs = Date.now()) {
+  const tf = tfSec(), b = bars(), now = nowMs / 1000;
+  let close;
+  if (b.length && b[b.length - 1].t > 0) close = b[b.length - 1].t + tf; // asal last candle ka close (Binance UTC aligned)
+  else close = (Math.floor(now / tf) + 1) * tf;
+  let r = close - now;
+  if (r <= 0) r = ((r % tf) + tf) % tf || tf; // nayi candle load hone tak agla period
+  return r;
+}
+let lastClockSec = -1;
+function tickClock() {
+  const now = new Date(), sec = Math.floor(now.getTime() / 1000);
+  const d = new Date(now.getTime() + tzMin * 60000);
+  const clockTxt = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`;
+  const el = $('utcClock'); if (el && el.textContent !== clockTxt) el.textContent = clockTxt;
+  let remain = null, timerTxt = '⏳ --:--';
+  try {
+    if (S.replay.state !== 'off') timerTxt = '⏳ REPLAY';
+    else { remain = candleRemain(now.getTime()); timerTxt = `⏳ ${S.tf} ${fmtRemain(remain)}`; }
+  } catch (_) { /* data abhi load ho raha hai */ }
+  const te = $('candleTimer');
+  if (te && te.textContent !== timerTxt) te.textContent = timerTxt;
+  if (te) te.classList.toggle('urgent', remain != null && remain <= 10);
+  window.__kingClock = { tzMin, tz: tzLabel(), clock: clockTxt, tf: S.tf, remain, timer: timerTxt };
+  if (sec !== lastClockSec) { lastClockSec = sec; try { draw(); } catch (_) { /* chart abhi ready nahi */ } } // price-axis timer har second refresh
+}
+(function initClock() {
+  const sel = $('tzSel'); if (!sel) return;
+  const offs = [];
+  for (let m = -720; m <= 840; m += 30) offs.push(m);
+  if (!offs.includes(345)) offs.push(345);
+  offs.sort((a, b) => a - b);
+  sel.innerHTML = offs.map((m) => `<option value="${m}">${tzLabel(m)}${m === 300 ? ' 🇵🇰' : ''}</option>`).join('');
+  sel.value = String(tzMin);
+  sel.onchange = () => { tzMin = parseInt(sel.value, 10) || 0; try { localStorage.setItem('king.tzMin', String(tzMin)); } catch (_) {} tickClock(); draw(); };
+  tickClock(); setInterval(tickClock, 250);
+})();
 
 // ---------- backend ----------
 S.be = await OT.connect();
@@ -1736,6 +1794,8 @@ function renderQuotes() {
   $('hdrBid').textContent = 'BID ' + fp(q.bid, d); $('hdrAsk').textContent = 'ASK ' + fp(q.ask, d);
   $('tkAsk').textContent = fp(q.ask, d); $('tkBid').textContent = fp(q.bid, d);
 }
+
+
 
 // ---------- drawing rail ----------
 const ICONS = {
@@ -1833,9 +1893,9 @@ function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint()
 function line(x1, y1, x2, y2, color, w = 1, dash = null) {
   ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
 }
-function axisTag(y, text, bg, fg = '#fff') {
-  ctx.font = '600 11px ' + getComputedStyle(document.body).getPropertyValue('--mono');
-  ctx.fillStyle = bg; ctx.fillRect(plotW() + 1, y - 9, AXIS_W - 2, 18);
+function axisTag(y, text, bg, fg = '#fff', h = 18, fs = 11) {
+  ctx.font = '600 ' + fs + 'px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+  ctx.fillStyle = bg; ctx.fillRect(plotW() + 1, y - h / 2, AXIS_W - 2, h);
   ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.fillText(text, plotW() + 6, y);
 }
 function paint() {
@@ -1919,6 +1979,10 @@ function paint() {
     line(0, Math.round(ly) + 0.5, plotW(), Math.round(ly) + 0.5, col, 1, [2, 3]);
     if (live && q.bid) { const by = yOf(q.bid), ay = yOf(q.ask); if (Math.abs(ay - ly) > 18) axisTag(ay, fp(q.ask, d), '#ea3943cc'); if (Math.abs(by - ly) > 18) axisTag(by, fp(q.bid, d), '#16c784cc', '#04140d'); }
     axisTag(ly, fp(lastP, d), col, lastC.c >= lastC.o ? '#04140d' : '#fff');
+    if (live) { // candle countdown price bar me, last price ke neeche (jagah na ho to upar)
+      const rem = candleRemain(), ty = ly + 17 < main.y + main.h - 8 ? ly + 17 : ly - 17;
+      axisTag(ty, '⏳' + fmtRemain(rem), rem <= 10 ? '#ea3943' : (__kt() ? '#2b2418' : '#2a3040'), '#fff', 15, 10);
+    }
   }
   // sub panes
   for (const p of P.slice(1)) paintSub(p, lo, hi, mono);
