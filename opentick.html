@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="OpenTick: an open-source, self-hosted charting and paper-trading terminal written in Anthropic's Rattle. Built by @RitOnchain." />
-<meta name="author" content="RitOnchain" />
-<meta name="twitter:creator" content="@RitOnchain" />
-<title>King Terminal — OpenTick + Footprint</title>
+<meta name="description" content="King Open Trade by King Saqib: Binance USD-M Futures paper $100 terminal with footprint, WMR probability, order block and VPVR. Based on OpenTick (MIT) by @RitOnchain." />
+<meta name="author" content="King Saqib" />
+<meta name="twitter:creator" content="@CryptoGambler0" />
+<title>King Open Trade — Futures Terminal + Footprint</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%2316c784%22/%3E%3Cpath d=%22M3 12L13 4v8z%22 fill=%22%2304140d%22/%3E%3C/svg%3E" />
 <script>window.__kt=function(){return document.documentElement.dataset.theme==='light'};
 try{if(localStorage.getItem('king.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
@@ -20,14 +20,14 @@ button{background:none;border:0;cursor:pointer}
 .mono{font-family:var(--mono)}
 .up{color:var(--up)}.down{color:var(--down)}.muted{color:var(--muted)}
 /* header */
-header{display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--border);min-width:0;overflow-x:auto;scrollbar-width:none}
+header{display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--border);min-width:0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:2000}
 header::-webkit-scrollbar{display:none}
 .brand{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;color:#fff;letter-spacing:.2px;margin-right:4px;white-space:nowrap}
 .brand i{width:20px;height:20px;border-radius:5px;background:linear-gradient(135deg,#16c784,#0e8f61);display:grid;place-items:center;font-style:normal;font-size:12px;color:#04140d}
 .sym{position:relative}
 .sym-btn{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;font-weight:700;color:#fff;white-space:nowrap}
 .sym-btn:hover{background:var(--panel2)}
-.menu{position:absolute;top:calc(100% + 4px);left:0;background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:4px;z-index:50;min-width:230px;box-shadow:0 12px 30px #000a;display:none}
+.menu{position:fixed;top:44px;left:8px;background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:4px;z-index:2001;min-width:250px;max-height:72vh;overflow:auto;box-shadow:0 12px 30px #000a;display:none}
 .menu.open{display:block}
 .menu .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 8px;border-radius:5px;cursor:pointer;white-space:nowrap}
 .menu .row:hover{background:#ffffff0d}
@@ -198,7 +198,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
 </head>
 <body>
 <header>
-  <div class="brand"><i>◢</i>OpenTick</div>
+  <div class="brand"><i>👑</i>King Open Trade</div>
   <div class="sym">
     <button class="sym-btn" id="symBtn"><span id="symName">BTCUSDT</span><span class="mono" id="symLast">—</span><span class="pill" id="symChg">0.00%</span>▾</button>
     <div class="menu" id="symMenu"></div>
@@ -214,10 +214,10 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   <button class="hbtn" id="replayBtn" title="Bar replay">⟲ Replay</button>
   <button class="hbtn" id="themeBtn" title="Warm white cream / dark theme">☀️</button>
   <div class="spacer"></div>
-  <a class="follow" href="https://x.com/intent/follow?screen_name=RitOnchain" target="_blank" rel="noopener" title="OpenTick is built by @RitOnchain. Follow on X for more open-source tools like this"><i class="pfp"></i>Follow @RitOnchain <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+  <a class="follow" href="https://x.com/intent/follow?screen_name=CryptoGambler0" target="_blank" rel="noopener" title="King Open Trade by King Saqib. Follow on X"><i class="pfp"></i>Follow @CryptoGambler0 <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
   <span class="mode" id="mode">CONNECTING</span>
   <span class="eq" id="hdrEq">Equity —</span>
-  <a class="gh" href="https://github.com/RitOnchain/opentick" target="_blank" rel="noopener" title="Source on GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <a class="gh" href="https://github.com/kingsaqib25-code/king-open-trade" target="_blank" rel="noopener" title="Source on GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
 </header>
 <main>
   <nav class="rail" id="rail"></nav>
@@ -225,8 +225,8 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     <canvas id="chart"></canvas>
     <div class="float-tools" id="floatTools"></div>
     <div class="hint" id="hint"></div>
-    <div class="maker" id="maker"><i class="pfp pfp-lg" role="img" aria-label="RitOnchain"></i><div><b>OpenTick is built by @RitOnchain</b><span class="muted">Open source, written in Anthropic's Rattle. Follow for more tools like this.</span></div>
-      <a class="follow" href="https://x.com/intent/follow?screen_name=RitOnchain" target="_blank" rel="noopener">Follow <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="x" id="makerX" title="Close">✕</button></div>
+    <div class="maker" id="maker"><i class="pfp pfp-lg" role="img" aria-label="King Saqib"></i><div><b>👑 King Open Trade — by King Saqib</b><span class="muted">Binance Futures paper $100 · footprint · WMR probability. Based on OpenTick (MIT) by @RitOnchain.</span></div>
+      <a class="follow" href="https://x.com/intent/follow?screen_name=CryptoGambler0" target="_blank" rel="noopener">Follow <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="x" id="makerX" title="Close">✕</button></div>
     <div class="replay-bar" id="replayBar" title="Replay moves the chart only: orders, positions and alerts keep using the current prices.">
       <span class="muted" id="rpLabel" style="margin-right:6px">Replay</span>
       <button id="rpPlay" title="Play / pause">▶</button>
@@ -314,7 +314,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     <div class="acct">
       <span><b>Balance</b><span id="aBal">—</span></span><span><b>Equity</b><span id="aEq">—</span></span><span><b>Margin</b><span id="aMar">—</span></span><span><b>Free</b><span id="aFree">—</span></span><span><b>Unrealized</b><span id="aUn">—</span></span><span><b>Realized</b><span id="aRe">—</span></span><span><b>Fees</b><span id="aFees">—</span></span><span><b>Funding</b><span id="aFund">—</span></span><span><b>Margin ratio</b><span id="aRatio">—</span></span>
       <button class="act" id="resetAcct" title="Back to $100">Reset $100</button>
-      <a class="credit" href="https://x.com/intent/follow?screen_name=RitOnchain" target="_blank" rel="noopener" title="Follow the creator on X"><i class="pfp"></i>Built by @RitOnchain</a>
+      <a class="credit" href="https://x.com/intent/follow?screen_name=CryptoGambler0" target="_blank" rel="noopener" title="Follow the creator on X"><i class="pfp"></i>👑 King Saqib · @CryptoGambler0</a>
     </div>
   </div>
   <div class="pane on" id="bPos"></div><div class="pane" id="bOrd"></div><div class="pane" id="bHist"></div><div class="pane" id="bFills"></div><div class="pane" id="bAlerts"></div>

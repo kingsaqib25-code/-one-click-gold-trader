@@ -1,3 +1,11 @@
+# 👑 King Open Trade — Binance Futures Terminal by King Saqib
+
+**🌐 Live: [king-footprint-live.vercel.app/opentick.html](https://king-footprint-live.vercel.app/opentick.html)** · X: [@CryptoGambler0](https://x.com/CryptoGambler0)
+
+Paper **$100** balance, real Binance USD-M Futures live data (mark price, funding, bid/ask) — kuch fake nahi. Maker 0.02% / taker 0.05% fees, initial + maintenance margin, liquidation price, break-even, funding settlement, Cross/Isolated, 1–20x leverage, Market/Limit/Stop orders, Post Only / Reduce Only, live Binance filters (step/min notional). Sath me footprint BUY/SPOOF/SELL, CVD, Bulls/Bears + WMR probability bar, order block, FVG, VPVR. Real account abhi connected nahi — paper pehle, API secret browser me kabhi nahi. Based on OpenTick (MIT) by @RitOnchain.
+
+---
+
 # 👑 One Click Gold Trader — Free MT5 Gold (XAUUSD) Expert Advisor by King Saqib
 
 **🌐 Live demo: [king-footprint-live.vercel.app](https://king-footprint-live.vercel.app)** — live footprint V2, adjustable window, order-book spoof bar, sound alerts. No install, opens in browser.
