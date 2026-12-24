@@ -2491,7 +2491,10 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 .khead b{color:#f0b90b;white-space:nowrap}
 .khead button,.kbar button{background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;cursor:pointer;padding:2px 7px}
 .kbody{padding:8px}
-.kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;z-index:1000;background:#12161cee;border:1px solid #f0b90b;border-radius:20px;padding:4px 8px;display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;max-width:calc(100vw - 12px);font:11px system-ui}.kbar>*{flex:none}
+.kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:2px;z-index:1000;background:transparent;border:0;border-radius:0;padding:0;display:flex;gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;max-width:calc(100vw - 8px);font:10.5px system-ui;opacity:.92}.kbar>*{flex:none}.kbar button{padding:1px 6px;border-radius:10px;background:#12161c99}.kbar:hover{opacity:1}
+body.foot-off{grid-template-rows:42px minmax(0,1fr) 0 0}body.foot-off footer,body.foot-off #splitY{display:none}
+.kscan-row{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:4px;cursor:pointer;font-family:monospace}.kscan-row:hover{background:#f0b90b22}
+.kscan-tf button{margin-right:3px}.kscan-tf button.on{background:#f0b90b;color:#111;font-weight:700}
 .kbar button.off{opacity:.45}
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 .kgrid label{cursor:pointer;white-space:nowrap}
@@ -2507,7 +2510,7 @@ html[data-theme="light"] .kcard{background:#fffaf0f2;color:#2b2418;border-color:
 html[data-theme="light"] .khead{background:#f3ead8}
 html[data-theme="light"] .khead b{color:#9a6b00}
 html[data-theme="light"] .khead button,html[data-theme="light"] .kbar button{background:#fffdf7;color:#2b2418;border-color:#e3d5bd}
-html[data-theme="light"] .kbar{background:#fffaf0f2;border-color:#c9930a}
+html[data-theme="light"] .kbar{background:transparent;border:0}html[data-theme="light"] .kbar button{background:#fffaf099}
 html[data-theme="light"] .kprob{background:#fdf8ec;border-color:#c9930a}
 html[data-theme="light"] .kprob .track{background:#eadfc8}
 html[data-theme="light"] .kprob .sub{color:#7a6a52}
@@ -2520,7 +2523,7 @@ html[data-theme="light"] .kcard [style*="color:#9aa4b2"],html[data-theme="light"
 <div class="kcard" id="kTools" style="left:52px;top:52px;width:320px">
 <div class="khead"><b>👑 KING TOOLS</b><span><button data-hide="kTools">—</button></span></div>
 <div class="kbody"><div class="kgrid" id="kToolGrid"></div><div class="kvals" id="kValGrid"></div>
-<div style="color:#9aa4b2;margin-top:6px">Card drag = header pakdo · size = neeche-right corner · hide = — · wapas = neeche wali patti</div></div></div>
+<div style="color:#9aa4b2;margin-top:6px">Card drag = header pakdo · size = neeche-right corner · hide = — · wapas = neeche wale button</div></div></div>
 
 <div class="kcard" id="kingFp" style="right:8px;bottom:44px;width:310px;max-height:56vh">
 <div class="khead"><b>👑 KING FOOTPRINT</b><span>
@@ -2549,6 +2552,12 @@ html[data-theme="light"] .kcard [style*="color:#9aa4b2"],html[data-theme="light"
 <div class="kcard" id="kVp" style="right:8px;top:52px;width:260px">
 <div class="khead"><b>📊 VPVR / Order Block</b><button data-hide="kVp">—</button></div>
 <div class="kbody"><div id="kVpBody">chart par OB + VPVR draw ho raha hai…</div></div></div>
+
+<div class="kcard" id="kScan" style="left:52px;top:52px;width:300px;display:none">
+<div class="khead"><b>⚖️ Oversold / Overbought Coins</b><button data-hide="kScan">—</button></div>
+<div class="kbody"><div class="kscan-tf" id="kScanTf"></div>
+<div id="kScanBody" style="margin-top:6px">Scan button dabao…</div>
+<div style="color:#9aa4b2;margin-top:6px">WMR200 hisaab: neeche wala = oversold (bounce chance), upar wala = overbought (girne chance). Coin par click = chart usi coin par. Past/zone hai, guarantee nahi — footprint confirm + SL lazmi.</div></div></div>
 
 <script>
 (function(){
@@ -2616,12 +2625,17 @@ function saveCards(){CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const r
 function renderBar(){$('kBar').innerHTML='<b style="color:#f0b90b;padding:2px">👑</b>'+CARDS.map(([id,name])=>{
  const el=$(id),off=!el||el.style.display==='none';
  return '<button data-show="'+id+'" class="'+(off?'off':'')+'">'+name+'</button>'}).join('')
+ +'<button data-scan="1" style="border-color:#f0b90b;color:#f0b90b;font-weight:700">⚖️ Oversold/Overbought</button>'
+ +'<button data-foot="1">'+(document.body.classList.contains('foot-off')?'Footer dikhao':'Footer chhupao')+'</button>'
  +'<button data-theme-toggle="1">'+(__kt()?'🌙 Dark':'☀️ Cream')+'</button>'
  +'<button data-reset="1">Reset layout</button>';
  $('kBar').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.show);
   el.style.display=el.style.display==='none'?'':'none';el.dataset.userHidden=el.style.display==='none'?'1':'';saveCards()});
  const thb=$('kBar').querySelector('[data-theme-toggle]');if(thb)thb.onclick=window.__kingToggleTheme;
- const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');location.reload()};}
+ const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');localStorage.removeItem('king.footOff');location.reload()};
+ const sb=$('kBar').querySelector('[data-scan]');if(sb)sb.onclick=()=>toggleScan();
+ const fb=$('kBar').querySelector('[data-foot]');if(fb)fb.onclick=()=>{const off=document.body.classList.toggle('foot-off');
+  try{localStorage.setItem('king.footOff',off?'1':'')}catch(e){}renderBar();window.dispatchEvent(new Event('resize'))};}
 CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const sv=saved[id];
  if(sv){el.style.left=(+sv.l||52)+'px';el.style.top=(+sv.t||52)+'px';
   el.style.right='auto';el.style.bottom='auto';if(sv.w)el.style.width=sv.w+'px';if(sv.h)el.style.height=sv.h;
@@ -2635,8 +2649,17 @@ CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const sv=saved[id];
   el.style.right='auto';el.style.bottom='auto'});
  head.addEventListener('pointerup',()=>{drag=null;saveCards()});
  new ResizeObserver(()=>{clearTimeout(el._rt);el._rt=setTimeout(saveCards,400)}).observe(el);});
+(function(){const el=$('kScan');if(!el)return;const head=el.querySelector('.khead');let drag=null;
+ head.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,input'))return;
+  const r=el.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId)});
+ head.addEventListener('pointermove',e=>{if(!drag)return;const r=el.getBoundingClientRect();
+  el.style.left=Math.max(6,Math.min(Math.max(6,innerWidth-r.width-6),e.clientX-drag.x))+'px';
+  el.style.top=Math.max(48,Math.min(Math.max(48,innerHeight-r.height-42),e.clientY-drag.y))+'px';
+  el.style.right='auto';el.style.bottom='auto'});
+ head.addEventListener('pointerup',()=>drag=null);})();
 document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.hide);
  el.style.display='none';el.dataset.userHidden='1';saveCards()});
+try{if(localStorage.getItem('king.footOff')==='1')document.body.classList.add('foot-off')}catch(e){}
 applyTools();renderBar();requestAnimationFrame(()=>{window.__kingClampCards();setTimeout(window.__kingClampCards,300)});addEventListener('resize',()=>setTimeout(window.__kingClampCards,90));
 
 /* ---------- live footprint / CVD / spoof ---------- */
@@ -2746,6 +2769,45 @@ async function loadBbWmr(){loadProb();try{
   +'<div style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>tf+' <b style="color:'+(v>=V.wmrHi?'#ea3943':v<=V.wmrLo?'#16c784':'#e6e6e6')+'">'+(v==null?'—':v.toFixed(0))+'</b>').join(' · ')+'</div>'
   +'<div style="margin-top:5px"><b>Inflow est:</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
 }catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
+
+/* ---------- Oversold / Overbought coin scan (WMR200, Binance Futures live) ---------- */
+let scanTf=null,scanTimer=null;
+function scanTfBtns(){const tfs=['1m','5m','15m','1h','4h','1d'];
+ if(!scanTf){const ct=chartTf();scanTf=tfs.includes(ct)?ct:'5m'}
+ $('kScanTf').innerHTML=tfs.map(t=>'<button data-stf="'+t+'" class="'+(t===scanTf?'on':'')+'">'+t+'</button>').join('')
+  +'<button data-sref="1">↻ Refresh</button>';
+ $('kScanTf').querySelectorAll('[data-stf]').forEach(b=>b.onclick=()=>{scanTf=b.dataset.stf;scanTfBtns();runScan()});
+ const r=$('kScanTf').querySelector('[data-sref]');if(r)r.onclick=runScan;}
+async function runScan(){const body=$('kScanBody');body.innerHTML='Scan ho raha hai… ('+scanTf+', '+PAIRS.length+' coins)';
+ try{const rows=await Promise.all(PAIRS.map(async p=>{
+   const r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+p+'&interval='+scanTf+'&limit=220');
+   const k=await r.json();if(!Array.isArray(k)||k.length<20)return null;
+   const cs=k.map(x=>({h:+x[2],l:+x[3],c:+x[4]}));const w=cs.slice(-V.wmrP);
+   const hi=Math.max(...w.map(c=>c.h)),lo=Math.min(...w.map(c=>c.l));
+   const v=hi===lo?50:(cs[cs.length-1].c-lo)/(hi-lo)*100;
+   return{p,v,price:cs[cs.length-1].c}}));
+  const ok=rows.filter(Boolean);
+  const over=ok.filter(r=>r.v<=V.wmrLo).sort((a,b)=>a.v-b.v);
+  const bought=ok.filter(r=>r.v>=V.wmrHi).sort((a,b)=>b.v-a.v);
+  const row=(r,col)=>'<div class="kscan-row" data-coin="'+r.p+'"><b>'+r.p+'</b><span>'+r.price.toLocaleString(undefined,{maximumFractionDigits:4})+'</span><b style="color:'+col+'">WMR '+r.v.toFixed(0)+'</b></div>';
+  body.innerHTML='<b style="color:#16c784">🟢 OVERSOLD ≤'+V.wmrLo+' ('+over.length+')</b>'
+   +(over.length?over.map(r=>row(r,'#16c784')).join(''):'<div style="color:#9aa4b2;padding:3px 6px">is TF par koi coin oversold nahi</div>')
+   +'<b style="color:#ea3943;display:block;margin-top:7px">🔴 OVERBOUGHT ≥'+V.wmrHi+' ('+bought.length+')</b>'
+   +(bought.length?bought.map(r=>row(r,'#ea3943')).join(''):'<div style="color:#9aa4b2;padding:3px 6px">is TF par koi coin overbought nahi</div>')
+   +'<div style="color:#9aa4b2;margin-top:5px">'+scanTf+' · WMR'+V.wmrP+' · '+new Date().toLocaleTimeString()+' · har 60s khud refresh</div>';
+  body.querySelectorAll('[data-coin]').forEach(el=>el.onclick=()=>pickCoin(el.dataset.coin));
+ }catch(e){body.innerHTML='Scan fail — net check karke Refresh dabao'}}
+function pickCoin(p){const btn=$('symBtn');if(!btn)return;btn.click();
+ const rows=[...document.querySelectorAll('#symMenu .row')];
+ const hit=rows.find(r=>r.querySelector('b')&&r.querySelector('b').textContent.trim()===p);
+ if(hit)hit.click();else $('symMenu').classList.remove('open');}
+function toggleScan(){const el=$('kScan');const show=el.style.display==='none';
+ el.style.display=show?'':'none';el.dataset.userHidden=show?'':'1';
+ if(show){scanTfBtns();runScan();if(window.__kingClampCards)window.__kingClampCards();
+  clearInterval(scanTimer);scanTimer=setInterval(()=>{if(el.style.display!=='none')runScan()},60000)}
+ else clearInterval(scanTimer);}
+window.__kingToggleScan=toggleScan;
+
 loadBbWmr();setInterval(loadBbWmr,30000);
 
 /* ---------- chart par OB / FVG / BOS / SR / VPVR / POC / EMA / WMR ---------- */
