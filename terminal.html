@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>King Trading Terminal — Chart + Footprint + Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e11;color:#e6e6e6;font-family:system-ui,Arial,sans-serif}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:#12161c;border-bottom:1px solid #232a33}
+.logo{font-weight:800;color:#f0b90b}.live{color:#16c784;font-size:12px}
+button,select,input{background:#1c232d;color:#e6e6e6;border:1px solid #2b3542;border-radius:6px;padding:6px 10px;cursor:pointer}
+button.on{background:#f0b90b;color:#111;font-weight:700}
+main{display:grid;grid-template-columns:1fr 340px;gap:8px;padding:8px;height:calc(100vh - 110px)}
+.panel{background:#12161c;border:1px solid #232a33;border-radius:8px;padding:8px;overflow:hidden;display:flex;flex-direction:column}
+canvas{width:100%;flex:1;min-height:200px}
+h3{margin:2px 0 6px;font-size:13px;color:#f0b90b}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#fp{overflow-y:auto;font:12px monospace;flex:1}
+.fprow{display:grid;grid-template-columns:1fr 86px 1fr;gap:4px;padding:1px 0}
+.buy{color:#16c784;text-align:right}.sell{color:#ea3943}.px{text-align:center;color:#ccc}
+.poc{background:#3a2f00}.maxb{background:#06351f}.maxs{background:#3d0a10}
+.bar{display:flex;height:20px;border-radius:5px;overflow:hidden;font-size:11px;font-weight:700}
+.bar div{display:flex;align-items:center;justify-content:center;min-width:52px}
+#verdict{font-size:20px;font-weight:800;text-align:center;padding:4px}
+footer{padding:6px 10px;background:#12161c;border-top:1px solid #232a33;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.buybtn{background:#16c784;color:#fff;font-weight:800}.sellbtn{background:#ea3943;color:#fff;font-weight:800}
+.small{font-size:12px;color:#9aa4b2}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}canvas{height:340px;flex:none}#fp{max-height:300px}}
+</style></head><body>
+<header>
+<span class="logo">👑 KING TERMINAL</span><span class="live" id="live">● connecting…</span>
+<select id="sym"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XAUUSDT</option><option>BNBUSDT</option><option>DOGEUSDT</option></select>
+<span id="tfs"></span>
+<span id="price" style="font-weight:800"></span>
+<span class="small">Chart + Footprint + Demo — ek hi jagah</span>
+</header>
+<main>
+<section class="panel"><h3 id="chartTitle">Chart</h3><canvas id="chart"></canvas>
+<div class="row small" id="ind"></div></section>
+<aside class="panel"><h3>Footprint (live candle)</h3>
+<div class="bar"><div id="barBuy" style="background:#16c784">BUY</div><div id="barSpoof" style="background:#f0b90b;color:#111">SPOOF</div><div id="barSell" style="background:#ea3943">SELL</div></div>
+<div id="verdict">WAIT</div>
+<div class="row small" id="fpmeta"></div>
+<div id="fp"></div>
+<div class="small" id="cvd"></div></aside>
+</main>
+<footer>
+<b>DEMO $100</b><span id="bal"></span>
+<label class="small">Margin $<input id="margin" type="number" value="10" style="width:60px"></label>
+<label class="small">Lev <input id="lev" type="number" value="10" style="width:50px">x</label>
+<label class="small">SL % <input id="slp" type="number" value="0.3" step="0.1" style="width:55px"></label>
+<label class="small">TP % <input id="tpp" type="number" value="0.6" step="0.1" style="width:55px"></label>
+<button class="buybtn" id="btnBuy">BUY</button><button class="sellbtn" id="btnSell">SELL</button>
+<button id="btnClose">CLOSE</button><span id="pos" class="small">No position</span>
+<button id="btnReset">Reset demo</button>
+<span class="small">Paper only — real account baad me, pehle demo profit.</span>
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+let sym='BTCUSDT',tf='1m',candles=[],last=0,ws=null,kws=null;
+let fpBuy={},fpSell={},fpStart=0,cvd=0,depth={bids:[],asks:[]};
+const TFS=['30s','1m','5m','15m','30m','1h','4h','1d'];
+TFS.forEach(t=>{const b=document.createElement('button');b.textContent=t;if(t===tf)b.className='on';
+b.onclick=()=>{tf=t;[...$('tfs').children].forEach(x=>x.className=x.textContent===t?'on':'');load()};$('tfs').appendChild(b)});
+function bucket(p){const b=sym==='XAUUSDT'?0.5:(p>10000?5:p>1000?1:p>100?0.1:p>10?0.05:0.01);return Math.round(p/b)*b}
+function ema(a,n){const k=2/(n+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k))}
+async function load(){
+ const apiTf=tf==='30s'?'1m':tf;
+ try{const r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+sym+'&interval='+apiTf+'&limit=200');
+ const d=await r.json();candles=d.map(c=>({t:c[0],o:+c[1],h:+c[2],l:+c[3],c:+c[4],v:+c[5]}));last=candles[candles.length-1].c;draw();indicators();}catch(e){$('live').textContent='● data error (internet check)'}
+ connect();
+}
+function connect(){
+ if(ws)ws.close();if(kws)kws.close();fpBuy={};fpSell={};cvd=0;fpStart=Date.now();
+ const s=sym.toLowerCase();
+ ws=new WebSocket('wss://fstream.binance.com/market/ws/'+s+'@aggTrade');
+ ws.onopen=()=>$('live').textContent='● LIVE';
+ ws.onmessage=e=>{const d=JSON.parse(e.data);const p=+d.p,q=+d.q;last=p;
+   const b=bucket(p).toFixed(2);
+   if(d.m){fpSell[b]=(fpSell[b]||0)+q;cvd-=q}else{fpBuy[b]=(fpBuy[b]||0)+q;cvd+=q}
+   if(candles.length){const c=candles[candles.length-1];c.c=p;c.h=Math.max(c.h,p);c.l=Math.min(c.l,p)}
+   $('price').textContent=sym+' '+p.toLocaleString();
+   const sec=tf==='30s'?30:tf==='1m'?60:300;
+   if(Date.now()-fpStart>sec*1000){fpBuy={};fpSell={};fpStart=Date.now()}
+   renderFp();draw();checkDemo();};
+ kws=new WebSocket('wss://fstream.binance.com/public/ws/'+s+'@depth20@100ms');
+ kws.onmessage=e=>{const d=JSON.parse(e.data);depth={bids:d.b||[],asks:d.a||[]}};
+}
+function spoofPct(){
+ const med=a=>{const v=a.map(x=>+x[1]).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0};
+ const mb=med(depth.bids),ma=med(depth.asks);
+ const wb=depth.bids.filter(x=>mb>0&&+x[1]>=5*mb).length,wa=depth.asks.filter(x=>ma>0&&+x[1]>=5*ma).length;
+ return Math.min(60,(wb+wa)*12);
+}
+function renderFp(){
+ const prices=[...new Set([...Object.keys(fpBuy),...Object.keys(fpSell)])].map(Number).sort((a,b)=>b-a).slice(0,40);
+ let tb=0,ts=0,maxB=0,maxS=0,poc=0,pocV=0;
+ prices.forEach(p=>{const b=fpBuy[p.toFixed(2)]||0,s=fpSell[p.toFixed(2)]||0;tb+=b;ts+=s;maxB=Math.max(maxB,b);maxS=Math.max(maxS,s);if(b+s>pocV){pocV=b+s;poc=p}});
+ $('fp').innerHTML=prices.map(p=>{const b=fpBuy[p.toFixed(2)]||0,s=fpSell[p.toFixed(2)]||0;
+  return '<div class="fprow '+(p===poc?'poc':'')+'"><span class="buy '+(b===maxB&&b>0?'maxb':'')+'">'+(b?b.toFixed(3):'')+'</span><span class="px">'+p.toLocaleString()+'</span><span class="sell '+(s===maxS&&s>0?'maxs':'')+'">'+(s?s.toFixed(3):'')+'</span></div>'}).join('')||'<div class="small">trades aa rahe hain…</div>';
+ const tot=tb+ts||1,bp=Math.round(tb/tot*100),sp=spoofPct();
+ $('barBuy').style.flex=bp;$('barBuy').textContent='BUY '+bp+'%';
+ $('barSell').style.flex=100-bp;$('barSell').textContent='SELL '+(100-bp)+'%';
+ $('barSpoof').style.flex=Math.max(8,sp);$('barSpoof').textContent='SPOOF '+sp+'%';
+ $('verdict').textContent=bp>=60?'BUYING '+bp+'%':bp<=40?'SELLING '+(100-bp)+'%':'WAIT';
+ $('verdict').style.color=bp>=60?'#16c784':bp<=40?'#ea3943':'#f0b90b';
+ $('fpmeta').textContent='BUY vol '+tb.toFixed(3)+' · SELL vol '+ts.toFixed(3)+' · POC '+poc.toLocaleString();
+ $('cvd').textContent='CVD '+(cvd>=0?'+':'')+cvd.toFixed(3)+' (session)';
+}
+function indicators(){
+ if(candles.length<30)return;
+ const closes=candles.map(c=>c.c),e13=ema(closes,13);const e=e13[e13.length-1],c=candles[candles.length-1];
+ const bulls=c.h-e,bears=c.l-e;
+ const win=candles.slice(-200),hi=Math.max(...win.map(x=>x.h)),lo=Math.min(...win.map(x=>x.l));
+ const wmr=hi===lo?50:100-Math.abs(-100*(hi-c.c)/(hi-lo));
+ $('ind').textContent='WMR(200) '+wmr.toFixed(1)+' · Bulls '+bulls.toFixed(2)+' · Bears '+bears.toFixed(2)+' · '+(Math.abs(bulls)>Math.abs(bears)?'BUYERS strong':'SELLERS strong');
+ $('chartTitle').textContent=sym+' · '+tf+' · EMA21 orange / 50 blue / 200 red';
+}
+function draw(){
+ const cv=$('chart'),ctx=cv.getContext('2d');const W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;
+ if(!candles.length)return;const data=candles.slice(-90);
+ const hi=Math.max(...data.map(c=>c.h)),lo=Math.min(...data.map(c=>c.l)),pad=(hi-lo)*0.08||1;
+ const y=p=>H-((p-lo+pad)/((hi-lo)+2*pad))*H,cw=(W-90)/data.length;
+ ctx.clearRect(0,0,W,H);ctx.strokeStyle='#232a33';
+ for(let i=0;i<6;i++){const p=lo+(hi-lo)*i/5;ctx.beginPath();ctx.moveTo(0,y(p));ctx.lineTo(W-90,y(p));ctx.stroke();
+  ctx.fillStyle='#9aa4b2';ctx.font='20px monospace';ctx.fillText(p.toLocaleString(undefined,{maximumFractionDigits:2}),W-88,y(p)+6)}
+ data.forEach((c,i)=>{const x=i*cw+cw*0.2,w=cw*0.6,col=c.c>=c.o?'#16c784':'#ea3943';
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x+w/2,y(c.h));ctx.lineTo(x+w/2,y(c.l));ctx.stroke();
+  ctx.fillRect(x,Math.min(y(c.o),y(c.c)),w,Math.max(2,Math.abs(y(c.o)-y(c.c))))});
+ [[21,'orange'],[50,'#4da3ff'],[200,'#ea3943']].forEach(pair=>{
+  const e=ema(candles.map(c=>c.c),pair[0]).slice(-90);ctx.strokeStyle=pair[1];ctx.lineWidth=2;ctx.beginPath();
+  e.forEach((v,i)=>{const x=i*cw+cw/2;i?ctx.lineTo(x,y(v)):ctx.moveTo(x,y(v))});ctx.stroke();ctx.lineWidth=1});
+ ctx.strokeStyle='#f0b90b';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(0,y(last));ctx.lineTo(W-90,y(last));ctx.stroke();ctx.setLineDash([]);
+ if(demo.pos){ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(0,y(demo.pos.entry));ctx.lineTo(W-90,y(demo.pos.entry));ctx.stroke()}
+}
+let demo=JSON.parse(localStorage.getItem('kingTerminalDemo')||'{"bal":100,"pos":null,"hist":[]}');
+function saveDemo(){localStorage.setItem('kingTerminalDemo',JSON.stringify(demo));renderDemo()}
+function renderDemo(){$('bal').textContent='Balance $'+demo.bal.toFixed(2)+' · Trades '+demo.hist.length+' · Wins '+demo.hist.filter(h=>h.pnl>0).length;
+ $('pos').textContent=demo.pos?(demo.pos.side+' '+demo.pos.sym+' @ '+demo.pos.entry+' · PnL $'+pnl().toFixed(2)):'No position'}
+function pnl(){if(!demo.pos||!last)return 0;const d=demo.pos.side==='BUY'?(last-demo.pos.entry)/demo.pos.entry:(demo.pos.entry-last)/demo.pos.entry;
+ return d*demo.pos.margin*demo.pos.lev-Math.abs(demo.pos.margin*demo.pos.lev)*0.001}
+function openPos(side){if(demo.pos||!last)return alert('Pehle position close karo');
+ demo.pos={side:side,sym:sym,entry:last,margin:+$('margin').value,lev:+$('lev').value,sl:+$('slp').value,tp:+$('tpp').value,t:Date.now()};saveDemo();draw()}
+function closePos(why){if(!demo.pos)return;const p=pnl();demo.bal+=p;demo.hist.push(Object.assign({},demo.pos,{exit:last,pnl:p,why:why}));demo.pos=null;saveDemo();draw()}
+function checkDemo(){if(!demo.pos)return;renderDemo();const d=demo.pos.side==='BUY'?(last-demo.pos.entry)/demo.pos.entry*100:(demo.pos.entry-last)/demo.pos.entry*100;
+ if(d<=-demo.pos.sl)closePos('SL');else if(d>=demo.pos.tp)closePos('TP')}
+$('btnBuy').onclick=()=>openPos('BUY');$('btnSell').onclick=()=>openPos('SELL');
+$('btnClose').onclick=()=>closePos('MANUAL');
+$('btnReset').onclick=()=>{demo={bal:100,pos:null,hist:[]};saveDemo()};
+$('sym').onchange=e=>{sym=e.target.value;load()};
+window.onresize=draw;renderDemo();load();setInterval(indicators,5000);
+</script></body></html>
