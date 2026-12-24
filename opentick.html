@@ -42,6 +42,9 @@ header::-webkit-scrollbar{display:none}
 .spacer{flex:1}
 .mode{font-size:10px;font-weight:700;letter-spacing:.6px;padding:3px 7px;border-radius:4px;background:#3b82f622;color:#93b4f5;white-space:nowrap}
 .mode.live{background:#16c78422;color:var(--up)}
+.feedbadge{flex:none;font-size:10px;font-weight:800;letter-spacing:.4px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:#16c78422;color:var(--up);white-space:nowrap;cursor:pointer}
+.feedbadge.delayed{background:#f0b90b26;color:#b8860b;border-color:#f0b90b88}
+.feedbadge.down{background:#ea394326;color:var(--down);border-color:#ea394388}
 .eq{font-family:var(--mono);white-space:nowrap}
 .ind-menu{min-width:270px;padding:8px}
 .ind-menu label{display:flex;align-items:center;gap:8px;padding:5px 4px;cursor:pointer}
@@ -224,7 +227,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   <button class="hbtn" id="themeBtn" title="Warm white cream / dark theme">☀️</button>
   <div class="spacer"></div>
   <a class="follow" href="https://x.com/intent/follow?screen_name=CryptoGambler0" target="_blank" rel="noopener" title="King Open Trade by King Saqib. Follow on X"><i class="pfp"></i>Follow @CryptoGambler0 <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-  <span class="mode" id="mode">CONNECTING</span>
+  <span class="mode" id="mode">CONNECTING</span><button class="feedbadge delayed" id="feedBadge" title="Binance Futures live feed status — tap for detail">● DELAYED</button>
   <span class="eq" id="hdrEq">Equity —</span>
   <a class="gh" href="https://github.com/kingsaqib25-code/king-open-trade" target="_blank" rel="noopener" title="Source on GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
 </header>
@@ -2438,7 +2441,7 @@ document.querySelector('footer').addEventListener('click', async (e) => {
 });
 
 // ---------- live stream ----------
-S.be.subscribe((p) => {
+S.be.subscribe((p) => { window.__kingFeed={at:Date.now(),feed:p.feed||'live',t:p.t};
   if (p.feed && live) {
     // The Binance stream went quiet: prices are frozen until it reconnects.
     $('mode').textContent = p.feed === 'stale' ? 'FEED RUKA · RECONNECTING…' : 'PAPER $100 · BINANCE FUTURES LIVE';
@@ -2486,7 +2489,7 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 </script>
 <!-- KING FOOTPRINT integrated v2: OB/VPVR on chart + all tools + movable cards -->
 <style>
-.kcard{position:fixed;z-index:999;background:#12161cee;border:1px solid #f0b90b;border-radius:8px;color:#e6e6e6;font:12px system-ui;resize:both;overflow:auto;min-width:min(180px,calc(100vw - 16px));min-height:60px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 56px);box-shadow:0 4px 18px #0009}
+.kcard{position:fixed;z-index:999;background:#12161c;border:1px solid #f0b90b;border-radius:8px;color:#e6e6e6;font:12px system-ui;resize:both;overflow:auto;min-width:min(180px,calc(100vw - 16px));min-height:60px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 104px);box-shadow:0 4px 18px #0009}
 .khead{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;cursor:move;background:#1a1f28;border-radius:8px 8px 0 0;user-select:none;touch-action:none}
 .khead b{color:#f0b90b;white-space:nowrap}
 .khead button,.kbar button{background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;cursor:pointer;padding:2px 7px}
@@ -2517,7 +2520,7 @@ body.foot-off{grid-template-rows:42px minmax(0,1fr) 0 0}body.foot-off footer,bod
 .kprob .sub{font-size:10px;color:#9aa4b2;margin-top:3px;line-height:1.3}
 .kvals input{width:60px;background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;padding:2px 4px}
 
-html[data-theme="light"] .kcard{background:#fffaf0f2;color:#2b2418;border-color:#c9930a;box-shadow:0 4px 18px #8a6d3b33}
+html[data-theme="light"] .kcard{background:#fffaf0;color:#2b2418;border-color:#c9930a;box-shadow:0 4px 18px #8a6d3b33}
 html[data-theme="light"] .khead{background:#f3ead8}
 html[data-theme="light"] .khead b{color:#9a6b00}
 html[data-theme="light"] .khead button,html[data-theme="light"] .kbar button{background:#fffdf7;color:#2b2418;border-color:#e3d5bd}
@@ -2529,6 +2532,40 @@ html[data-theme="light"] .kvals input{background:#fffdf7;color:#2b2418;border-co
 html[data-theme="light"] .kcard select{background:#fffdf7!important;color:#2b2418!important}
 html[data-theme="light"] .kcard [style*="color:#9aa4b2"],html[data-theme="light"] .kcard [style*="color: #9aa4b2"]{color:#7a6a52!important}
 html[data-theme="light"] .kcard [style*="color:#e6e6e6"],html[data-theme="light"] .kcard [style*="color: #e6e6e6"],html[data-theme="light"] .kcard [style*="color:#fff"],html[data-theme="light"] .kcard [style*="color: #fff"]{color:#2b2418!important}
+#kCvd{overflow:hidden}
+#kCvd .kbody{padding-bottom:10px}
+#kCvdChart{display:block;width:100%;height:70px;border:0}
+#kfpRows{line-height:1.55;font-size:12px}
+#kfpRows>div{padding:1px 4px;border-radius:3px}
+#kfpRows>div:nth-child(even){background:#ffffff08}
+html[data-theme="light"] #kfpRows>div:nth-child(even){background:#2b241808}
+#kfpRows .poc{background:#f0b90b33!important;outline:1px solid #f0b90b88;font-weight:800}
+.kunit{display:inline-flex;border:1px solid #333c4a;border-radius:5px;overflow:hidden}
+.kunit button{border:0!important;border-radius:0!important;padding:2px 7px!important;font-weight:700}
+.kunit button.on{background:#f0b90b!important;color:#111!important}
+.kscan-mode{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.kscan-mode button{padding:5px 10px;border-radius:6px;font-weight:800}
+.kscan-mode button.on{background:#f0b90b;color:#111;border-color:#f0b90b}
+.kwmr{display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center;line-height:1.5}
+.kwmr span{white-space:nowrap}
+@media (max-width:640px){
+ header{gap:4px;padding:0 6px}
+ .brand{font-size:12px}.brand i{width:17px;height:17px}
+ .follow{padding:3px 7px 3px 3px;font-size:11px}
+ #hdrEq,.sep{display:none}
+ .mode{font-size:9px;padding:3px 5px}.feedbadge{font-size:9px;padding:3px 6px}
+ .tfs button,.hbtn{padding:5px 6px}
+ main{grid-template-columns:34px minmax(0,1fr);grid-template-rows:minmax(230px,1fr) auto}
+ .side{max-height:50dvh}
+ .ticket{padding:9px}.two{gap:6px}.checks{grid-template-columns:1fr 1fr}
+ footer{max-height:30dvh}
+ .kcard{width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px);max-height:calc(100dvh - 96px);font-size:11.5px}
+ .khead{padding:8px}.khead button{min-height:28px;min-width:30px}
+ .kbar{bottom:calc(2px + env(safe-area-inset-bottom));justify-content:flex-start}
+ .kbar button{min-height:28px;padding:3px 8px;font-size:11px}
+ .kheat td{min-width:34px;padding:5px 2px}
+ .menu{min-width:min(250px,calc(100vw - 16px))}
+}
 </style>
 <div class="kbar" id="kBar"></div>
 
@@ -2540,6 +2577,7 @@ html[data-theme="light"] .kcard [style*="color:#e6e6e6"],html[data-theme="light"
 <div class="kcard" id="kingFp" style="right:8px;bottom:44px;width:310px;max-height:56vh">
 <div class="khead"><b>👑 KING FOOTPRINT</b><span>
 <select id="kfpSym" style="background:#1c232d;color:#fff"></select>
+<span class="kunit" id="kfpUnit"><button data-unit="qty">Qty</button><button data-unit="usdt">USDT $</button></span>
 <button data-hide="kingFp">—</button></span></div>
 <div class="kbody">
 <div style="display:flex;height:18px;border-radius:4px;overflow:hidden;font-weight:700;font-size:11px;margin-bottom:6px">
@@ -2547,7 +2585,7 @@ html[data-theme="light"] .kcard [style*="color:#e6e6e6"],html[data-theme="light"
 <div id="kfpSpoof" style="background:#f0b90b;color:#111;display:flex;align-items:center;justify-content:center;min-width:52px">SPOOF</div>
 <div id="kfpSell" style="background:#ea3943;display:flex;align-items:center;justify-content:center;min-width:52px">SELL</div></div>
 <div id="kfpVerdict" style="text-align:center;font-size:17px;font-weight:800">WAIT</div>
-<div id="kfpRows" style="overflow-y:auto;max-height:24vh;font-family:monospace"></div>
+<div id="kfpHead" style="display:grid;grid-template-columns:1fr 84px 1fr;font-size:10px;font-weight:800;color:var(--muted);padding:0 4px"><span style="text-align:right;color:#16c784">BUY</span><span style="text-align:center">PRICE</span><span style="color:#ea3943">SELL</span></div><div id="kfpRows" style="overflow-y:auto;max-height:24vh;font-family:monospace"></div>
 <div id="kfpMeta" style="color:#9aa4b2"></div>
 </div></div>
 
@@ -2624,7 +2662,7 @@ function clampCard(el){if(!el||el.style.display==='none')return;const r=el.getBo
  const w=Math.min(r.width,innerWidth-12),h=Math.min(r.height,innerHeight-56);
  if(w<r.width)el.style.width=Math.max(160,w)+'px';if(h<r.height)el.style.height=Math.max(60,h)+'px';
  const r2=el.getBoundingClientRect();let l=r2.left,t=r2.top;
- l=Math.max(6,Math.min(Math.max(6,innerWidth-r2.width-6),l));t=Math.max(48,Math.min(Math.max(48,innerHeight-r2.height-42),t));
+ l=Math.max(6,Math.min(Math.max(6,innerWidth-r2.width-6),l));t=Math.max(48,Math.min(Math.max(48,innerHeight-r2.height-52),t));
  el.style.left=l+'px';el.style.top=t+'px';el.style.right='auto';el.style.bottom='auto'}
 window.__kingClampCards=()=>document.querySelectorAll('.kcard').forEach(clampCard);
 
@@ -2644,7 +2682,7 @@ function renderBar(){$('kBar').innerHTML='<b style="color:#f0b90b;padding:2px">�
  $('kBar').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.show);
   el.style.display=el.style.display==='none'?'':'none';el.dataset.userHidden=el.style.display==='none'?'1':'';saveCards()});
  const thb=$('kBar').querySelector('[data-theme-toggle]');if(thb)thb.onclick=window.__kingToggleTheme;
- const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');localStorage.removeItem('king.footOff');location.reload()};
+ const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{if(!confirm('⚠️ Reset layout?\n\nSaare cards aur panel size wapas default jagah par chale jayenge.\nPaper $100 balance, positions aur orders par koi asar nahi hoga.'))return;localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');localStorage.removeItem('king.footOff');location.reload()};
  const sb=$('kBar').querySelector('[data-scan]');if(sb)sb.onclick=()=>toggleScan();
  const fb=$('kBar').querySelector('[data-foot]');if(fb)fb.onclick=()=>{const off=document.body.classList.toggle('foot-off');
   try{localStorage.setItem('king.footOff',off?'1':'')}catch(e){}renderBar();window.dispatchEvent(new Event('resize'))};}
@@ -2657,7 +2695,7 @@ CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const sv=saved[id];
   const r=el.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId)});
  head.addEventListener('pointermove',e=>{if(!drag)return;const r=el.getBoundingClientRect();
   el.style.left=Math.max(6,Math.min(Math.max(6,innerWidth-r.width-6),e.clientX-drag.x))+'px';
-  el.style.top=Math.max(48,Math.min(Math.max(48,innerHeight-r.height-42),e.clientY-drag.y))+'px';
+  el.style.top=Math.max(48,Math.min(Math.max(48,innerHeight-r.height-52),e.clientY-drag.y))+'px';
   el.style.right='auto';el.style.bottom='auto'});
  head.addEventListener('pointerup',()=>{drag=null;saveCards()});
  new ResizeObserver(()=>{clearTimeout(el._rt);el._rt=setTimeout(saveCards,400)}).observe(el);});
@@ -2666,7 +2704,7 @@ CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const sv=saved[id];
   const r=el.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId)});
  head.addEventListener('pointermove',e=>{if(!drag)return;const r=el.getBoundingClientRect();
   el.style.left=Math.max(6,Math.min(Math.max(6,innerWidth-r.width-6),e.clientX-drag.x))+'px';
-  el.style.top=Math.max(48,Math.min(Math.max(48,innerHeight-r.height-42),e.clientY-drag.y))+'px';
+  el.style.top=Math.max(48,Math.min(Math.max(48,innerHeight-r.height-52),e.clientY-drag.y))+'px';
   el.style.right='auto';el.style.bottom='auto'});
  head.addEventListener('pointerup',()=>drag=null);})();
 document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.hide);
@@ -2676,6 +2714,9 @@ applyTools();renderBar();requestAnimationFrame(()=>{window.__kingClampCards();se
 
 /* ---------- live footprint / CVD / spoof ---------- */
 let sym='BTCUSDT',ws=null,dws=null,buy={},sell={},cvd=0,cvdSeries=[],start=Date.now(),depth={b:[],a:[]},lastPrice=0,secBuy=0,secSell=0;
+let fpUnit='qty';try{fpUnit=localStorage.getItem('king.fpUnit')==='usdt'?'usdt':'qty'}catch(e){}
+function fpUnitBtns(){document.querySelectorAll('#kfpUnit button').forEach(b=>b.classList.toggle('on',b.dataset.unit===fpUnit));const h=$('kfpHead');if(h)h.children[0].textContent='BUY '+(fpUnit==='usdt'?'$':'qty'),h.children[2].textContent='SELL '+(fpUnit==='usdt'?'$':'qty')}
+document.querySelectorAll('#kfpUnit button').forEach(b=>b.onclick=()=>{fpUnit=b.dataset.unit;try{localStorage.setItem('king.fpUnit',fpUnit)}catch(e){}fpUnitBtns();render()});fpUnitBtns();
 $('kfpSym').innerHTML=PAIRS.map(p=>'<option>'+p+'</option>').join('');
 function bucket(p){const b=p>10000?5:p>1000?1:p>100?0.1:p>10?0.05:p>1?0.01:0.001;return (Math.round(p/b)*b).toFixed(3)}
 function spoofPct(){const med=a=>{const v=a.map(x=>+x[1]).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0};
@@ -2685,8 +2726,9 @@ function fmt(n){return Math.abs(n)>=1000?n.toLocaleString(undefined,{maximumFrac
 function render(){
  const ps=[...new Set([...Object.keys(buy),...Object.keys(sell)])].map(Number).sort((a,b)=>b-a).slice(0,V.fpRows);
  let tb=0,ts=0,poc=0,pv=0;ps.forEach(p=>{const b=buy[p.toFixed(3)]||0,s=sell[p.toFixed(3)]||0;tb+=b;ts+=s;if(b+s>pv){pv=b+s;poc=p}});
+ const fv=(q,p)=>fpUnit==='usdt'?'$'+fmt(q*p):fmt(q);
  $('kfpRows').innerHTML=ps.map(p=>{const b=buy[p.toFixed(3)]||0,s=sell[p.toFixed(3)]||0;
-  return '<div style="display:grid;grid-template-columns:1fr 84px 1fr;'+(p===poc?'background:#3a2f00':'')+'"><span style="color:#16c784;text-align:right">'+(b?fmt(b):'')+'</span><span style="text-align:center">'+p.toLocaleString()+'</span><span style="color:#ea3943">'+(s?fmt(s):'')+'</span></div>'}).join('')||'trades aa rahe hain…';
+  return '<div class="'+(p===poc?'poc':'')+'" style="display:grid;grid-template-columns:1fr 84px 1fr"><span style="color:#16c784;text-align:right;white-space:nowrap">'+(b?fv(b,p):'')+'</span><span style="text-align:center;white-space:nowrap">'+p.toLocaleString()+'</span><span style="color:#ea3943;white-space:nowrap">'+(s?fv(s,p):'')+'</span></div>'}).join('')||'trades aa rahe hain…';
  const bp=Math.round(tb/((tb+ts)||1)*100),sp=spoofPct();
  $('kfpBuy').style.flex=Math.max(8,bp);$('kfpBuy').textContent='BUY '+bp+'%';
  $('kfpSell').style.flex=Math.max(8,100-bp);$('kfpSell').textContent='SELL '+(100-bp)+'%';
@@ -2694,7 +2736,7 @@ function render(){
  const v=$('kfpVerdict');v.textContent=bp>=V.verdictPct?'BUYING '+bp+'%':bp<=100-V.verdictPct?'SELLING '+(100-bp)+'%':'WAIT';
  v.style.color=bp>=V.verdictPct?'#16c784':bp<=100-V.verdictPct?'#ea3943':'#f0b90b';
  const delta=tb-ts;
- $('kfpMeta').textContent='POC '+poc.toLocaleString()+' · Delta '+(delta>=0?'+':'')+fmt(delta)+' · Price '+lastPrice.toLocaleString();
+ $('kfpMeta').textContent='POC '+poc.toLocaleString()+' · Delta '+(delta>=0?'+':'')+(fpUnit==='usdt'?'$'+fmt(delta*lastPrice):fmt(delta))+' · Price '+lastPrice.toLocaleString()+' · Binance Futures aggTrade live';
  $('kCvdVal').textContent=(cvd>=0?'+':'')+fmt(cvd);$('kCvdVal').style.color=cvd>=0?'#16c784':'#ea3943';
  $('kCvdMeta').textContent=sym+' · '+(cvd>=0?'buyers strong':'sellers strong')+' · reset coin change par';
  const cv=$('kCvdChart'),cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);
@@ -2706,7 +2748,7 @@ function render(){
 function connect(){if(ws)ws.close();if(dws)dws.close();buy={};sell={};cvd=0;cvdSeries=[];start=Date.now();
  const s=sym.toLowerCase();
  ws=new WebSocket('wss://fstream.binance.com/market/ws/'+s+'@aggTrade');
- ws.onmessage=e=>{const d=JSON.parse(e.data),p=+d.p,q=+d.q,b=bucket(p);lastPrice=p;
+ ws.onmessage=e=>{window.__kingFpAt=Date.now();const d=JSON.parse(e.data),p=+d.p,q=+d.q,b=bucket(p);lastPrice=p;
   if(d.m){sell[b]=(sell[b]||0)+q;cvd-=q}else{buy[b]=(buy[b]||0)+q;cvd+=q}
   if(Date.now()-start>60000){buy={};sell={};start=Date.now()}
   if(!cvdSeries.length||Date.now()-(connect._t||0)>1000){connect._t=Date.now();cvdSeries.push(cvd);if(cvdSeries.length>300)cvdSeries.shift()}
@@ -2778,16 +2820,18 @@ async function loadBbWmr(){loadProb();try{
   +'<div style="background:#16c784;flex:'+bp+';display:flex;align-items:center;justify-content:center">Bulls '+bp.toFixed(0)+'%</div>'
   +'<div style="background:#ea3943;flex:'+(100-bp)+';display:flex;align-items:center;justify-content:center">Bears '+(100-bp).toFixed(0)+'%</div></div>'
   +'<div style="margin-top:5px">Bulls '+bulls.toFixed(2)+' · Bears '+bears.toFixed(2)+' <span style="color:#9aa4b2">(sign bhool jao, bara number jeet-ta hai)</span></div>'
-  +'<div style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>tf+' <b style="color:'+(v==null?'var(--muted)':v>=V.wmrHi?'var(--down)':v<=V.wmrLo?'var(--up)':'var(--text)')+'">'+(v==null?'—':v.toFixed(0))+'</b>').join(' · ')+'</div>'
+  +'<div class="kwmr" style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>'<span>'+tf+' <b style="color:'+(v==null?'var(--muted)':v>=V.wmrHi?'var(--down)':v<=V.wmrLo?'var(--up)':'var(--text)')+'">'+(v==null?'—':v.toFixed(0))+'</b></span>').join('')+'</div>'
   +'<div style="margin-top:5px"><b>Inflow est:</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
 }catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
 
 /* ---------- Oversold / Overbought HEATMAP (WMR200, RSI-heatmap style table) ---------- */
-let scanTf=null,scanTimer=null,scanBusy=false;
+let scanTf=null,scanTimer=null,scanBusy=false,scanMode='all';
 const SCAN_TFS=['1m','5m','15m','1h','4h','1d'];
 function scanTfBtns(){if(!scanTf){const ct=chartTf();scanTf=SCAN_TFS.includes(ct)?ct:'5m'}
- $('kScanTf').innerHTML='<span style="color:var(--muted)">Sort TF:</span> '+SCAN_TFS.map(t=>'<button data-stf="'+t+'" class="'+(t===scanTf?'on':'')+'">'+t+'</button>').join('')
+ $('kScanTf').innerHTML='<div class="kscan-mode"><button data-smode="all" class="'+(scanMode==='all'?'on':'')+'">Sab coins</button><button data-smode="over" class="'+(scanMode==='over'?'on':'')+'">🟢 Sirf Oversold</button><button data-smode="bought" class="'+(scanMode==='bought'?'on':'')+'">🔴 Sirf Overbought</button></div>'
+  +'<span style="color:var(--muted)">Sort TF:</span> '+SCAN_TFS.map(t=>'<button data-stf="'+t+'" class="'+(t===scanTf?'on':'')+'">'+t+'</button>').join('')
   +'<button data-sref="1">↻ Refresh</button>';
+ $('kScanTf').querySelectorAll('[data-smode]').forEach(b=>b.onclick=()=>{scanMode=b.dataset.smode;scanTfBtns();runScan(true)});
  $('kScanTf').querySelectorAll('[data-stf]').forEach(b=>b.onclick=()=>{scanTf=b.dataset.stf;scanTfBtns();runScan()});
  const r=$('kScanTf').querySelector('[data-sref]');if(r)r.onclick=()=>runScan(true);}
 function heatStyle(v){if(v==null)return['transparent','var(--muted)',''];
@@ -2810,11 +2854,13 @@ async function runScan(force){if(scanBusy&&!force)return;scanBusy=true;
     out[j.p].vals[j.tf]=hi===lo?50:(cs[cs.length-1].c-lo)/(hi-lo)*100;
     if(j.tf==='5m')out[j.p].price=cs[cs.length-1].c;}catch(e){}}}
   await Promise.all(Array.from({length:12},worker));
-  const rows=Object.values(out).filter(r=>Object.keys(r.vals).length);
+  let rows=Object.values(out).filter(r=>Object.keys(r.vals).length);
   rows.forEach(r=>{const vs=SCAN_TFS.map(t=>r.vals[t]).filter(v=>v!=null);
    r.avg=vs.reduce((a,b)=>a+b,0)/(vs.length||1);
    r.overN=vs.filter(v=>v<=V.wmrLo).length;r.boughtN=vs.filter(v=>v>=V.wmrHi).length});
-  rows.sort((a,b)=>((a.vals[scanTf]??999)-(b.vals[scanTf]??999))||(a.avg-b.avg));
+  if(scanMode==='over')rows=rows.filter(r=>r.overN>0);
+  if(scanMode==='bought')rows=rows.filter(r=>r.boughtN>0);
+  rows.sort((a,b)=>scanMode==='bought'?((b.vals[scanTf]??-1)-(a.vals[scanTf]??-1))||(b.avg-a.avg):((a.vals[scanTf]??999)-(b.vals[scanTf]??999))||(a.avg-b.avg));
   const overCells=rows.reduce((a,r)=>a+r.overN,0),boughtCells=rows.reduce((a,r)=>a+r.boughtN,0);
   let h='<div style="margin-bottom:5px"><b style="color:var(--up)">🟢 Oversold cells '+overCells+'</b> · <b style="color:var(--down)">🔴 Overbought cells '+boughtCells+'</b> <span style="color:var(--muted)">(sort: '+scanTf+' WMR, kam upar)</span></div>';
   h+='<div class="kheat-wrap"><table class="kheat"><thead><tr><th style="left:0;z-index:3">Coin</th>'
@@ -2826,7 +2872,7 @@ async function runScan(force){if(scanBusy&&!force)return;scanBusy=true;
    h+='<td class="'+acls+'" data-coin="'+r.p+'" style="background:'+abg+';color:'+afg+'">'+r.avg.toFixed(0)+'</td></tr>'});
   h+='</tbody></table></div>';
   h+='<div class="klegend"><span class="ext" style="background:#0e9f6e">≤'+V.wmrLo+' oversold</span><span style="background:#16c78466">21–35</span><span style="background:#16c7842e">36–49</span><span style="background:#ea39432e">50–64</span><span style="background:#ea394366">65–'+(V.wmrHi-1)+'</span><span class="ext" style="background:#d92d20">≥'+V.wmrHi+' overbought</span></div>';
-  h+='<div style="color:var(--muted);margin-top:5px">WMR'+V.wmrP+' · '+new Date().toLocaleTimeString()+' · har 60s khud refresh · cell click = coin + TF chart par</div>';
+  h+='<div style="color:var(--muted);margin-top:5px">Source: Binance Futures live (fapi klines) · WMR'+V.wmrP+' · '+new Date().toLocaleTimeString()+' · har 60s khud refresh · cell click = coin + TF chart par</div>';
   body.innerHTML=h;
   body.querySelectorAll('th[data-htf]').forEach(el=>el.onclick=()=>{scanTf=el.dataset.htf;scanTfBtns();runScan(true)});
   body.querySelectorAll('[data-coin]').forEach(el=>el.onclick=()=>{pickCoin(el.dataset.coin);
@@ -2844,6 +2890,16 @@ function toggleScan(){const el=$('kScan');const show=el.style.display==='none';
  else clearInterval(scanTimer);}
 window.__kingToggleScan=toggleScan;
 
+/* header LIVE / DELAYED badge — Binance feed age se, fake nahi */
+(function(){const b=$('feedBadge');if(!b)return;
+ function upd(){const f=window.__kingFeed,age=f?Math.round((Date.now()-f.at)/1000):999;
+  if(!f||age>15||(f.feed==='stale'&&age>15)){b.textContent='● FEED RUKA';b.className='feedbadge down'}
+  else if(age>5||f.feed==='stale'){b.textContent='● DELAYED '+age+'s';b.className='feedbadge delayed'}
+  else{b.textContent='● LIVE';b.className='feedbadge'}
+  b.title='Binance USD-M Futures live WebSocket · last update '+(age>900?'abhi nahi':age+' sec pehle')+' · tap detail'}
+ b.onclick=()=>{const f=window.__kingFeed,age=f?Math.round((Date.now()-f.at)/1000):null;
+  alert('Data source: Binance USD-M Futures live WebSocket (aggTrade + markPrice + bookTicker).\nLast update: '+(age==null?'abhi nahi aya':age+' sec pehle')+'\n5 sec se zyada purana ho to badge DELAYED, 15 sec par FEED RUKA dikhata hai aur trade band ho jata hai.')};
+ upd();setInterval(upd,1000)})();
 loadBbWmr();setInterval(loadBbWmr,30000);
 
 /* ---------- chart par OB / FVG / BOS / SR / VPVR / POC / EMA / WMR ---------- */
