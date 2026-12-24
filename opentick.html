@@ -829,7 +829,7 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
       const cut = (pts) => pts.filter((p) => p.t >= from && isFinite(p.v));
       const per = (v, d) => Math.min(500, Math.max(1, v || d));
       const bb = bollinger(bars, per(q.bb, 20), q.bbk > 0 && q.bbk <= 10 ? q.bbk : 2);
-      const md = macd(bars, 12, 26, 9);
+      const md = macd(bars, per(q.macdf, 12), Math.max(per(q.macdf, 12) + 1, per(q.macds, 26)), per(q.macdsig, 9));
       const st = stochastic(bars, per(q.stochk, 14), per(q.stochd, 3));
       return {
         symbolId: q.symbol, tf, replay: m.replay.state, candles: shown,
@@ -1292,7 +1292,7 @@ const TFS = ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'];
 const IND_DEFAULT = {
   sma: { on: true, p: 20, color: '#f0b90b', name: 'SMA' }, ema: { on: false, p: 50, color: '#3b82f6', name: 'EMA' },
   bb: { on: false, p: 20, k: 2, color: '#60a5fa', name: 'Bollinger Bands' }, vwap: { on: false, color: '#c084fc', name: 'VWAP' },
-  vol: { on: true, name: 'Volume' }, rsi: { on: true, p: 14, color: '#a78bfa', name: 'RSI' }, macd: { on: false, color: '#38bdf8', name: 'MACD (12, 26, 9)' },
+  vol: { on: true, name: 'Volume' }, rsi: { on: false, p: 14, hi: 70, lo: 30, color: '#a78bfa', name: 'RSI' }, macd: { on: false, f: 12, s: 26, sig: 9, color: '#38bdf8', name: 'MACD' },
   stoch: { on: false, p: 14, d: 3, color: '#f472b6', name: 'Stochastic' }, atr: { on: false, p: 14, color: '#fb923c', name: 'ATR' },
 };
 const S = {
@@ -1302,6 +1302,7 @@ const S = {
   selected: null, draft: null, hover: null, side: 'LONG', kind: 'MARKET', pickReplay: false, measure: null,
 };
 for (const k of Object.keys(IND_DEFAULT)) S.ind[k] = Object.assign({}, IND_DEFAULT[k], S.ind[k] || {});
+if (!store.get('rsiOffV1', false)) { S.ind.rsi.on = false; store.set('ind', S.ind); store.set('rsiOffV1', true); }
 
 // ---------- formatting ----------
 const inst = () => S.instruments.find((i) => i.id === S.symbol) || { symbol: '—', tick: 0.01 };
@@ -1356,11 +1357,14 @@ $('indMenu').onclick = (e) => e.stopPropagation();
 document.addEventListener('click', () => { $('symMenu').classList.remove('open'); $('indMenu').classList.remove('open'); });
 function renderIndMenu() {
   const num = (k, f, v, min, max, step = 1) => `<input type="number" data-k="${k}" data-f="${f}" value="${v}" min="${min}" max="${max}" step="${step}">`;
-  $('indMenu').innerHTML = Object.entries(S.ind).map(([k, o]) => `<label><input type="checkbox" data-k="${k}" ${o.on ? 'checked' : ''}>${o.color ? `<span class="swatch" style="background:${o.color}"></span>` : ''}${esc(o.name)}
-    ${o.p != null ? num(k, 'p', o.p, 1, 500) : ''}${k === 'bb' ? num(k, 'k', o.k, 0.5, 5, 0.5) : ''}${k === 'stoch' ? num(k, 'd', o.d, 1, 50) : ''}</label>`).join('');
+  $('indMenu').innerHTML = Object.entries(S.ind).map(([k, o]) => `<label><input type="checkbox" data-k="${k}" ${o.on ? 'checked' : ''}>${esc(o.name)}
+    ${o.color ? `<input type="color" data-k="${k}" data-f="color" value="${o.color}" title="color">` : ''}
+    ${o.p != null ? num(k, 'p', o.p, 1, 500) : ''}${k === 'bb' ? num(k, 'k', o.k, 0.5, 5, 0.5) : ''}${k === 'stoch' ? num(k, 'd', o.d, 1, 50) : ''}
+    ${k === 'macd' ? num(k, 'f', o.f, 1, 200) + num(k, 's', o.s, 2, 300) + num(k, 'sig', o.sig, 1, 100) : ''}
+    ${k === 'rsi' ? num(k, 'hi', o.hi, 51, 99) + num(k, 'lo', o.lo, 1, 49) : ''}</label>`).join('');
   $('indMenu').querySelectorAll('input').forEach((el) => el.onchange = () => {
     const o = S.ind[el.dataset.k];
-    if (el.type === 'checkbox') o.on = el.checked; else { const v = parseFloat(el.value); if (isFinite(v) && v > 0) o[el.dataset.f] = v; }
+    if (el.type === 'checkbox') o.on = el.checked; else if (el.type === 'color') o.color = el.value; else { const v = parseFloat(el.value); if (isFinite(v) && v > 0) o[el.dataset.f] = v; }
     store.set('ind', S.ind); loadCandles();
   });
 }
@@ -1407,7 +1411,7 @@ let candleSeq = 0;
 async function loadCandles() {
   const my = ++candleSeq, I = S.ind;
   try {
-    const d = await S.be.candles({ symbol: S.symbol, tf: S.tf, limit: 1500, sma: I.sma.p, ema: I.ema.p, bb: I.bb.p, bbk: I.bb.k, rsi: I.rsi.p, atr: I.atr.p, stochk: I.stoch.p, stochd: I.stoch.d });
+    const d = await S.be.candles({ symbol: S.symbol, tf: S.tf, limit: 1500, sma: I.sma.p, ema: I.ema.p, bb: I.bb.p, bbk: I.bb.k, rsi: I.rsi.p, macdf: I.macd.f, macds: I.macd.s, macdsig: I.macd.sig, atr: I.atr.p, stochk: I.stoch.p, stochd: I.stoch.d });
     if (my !== candleSeq) return;
     S.data = d;
     S.maps = {};
@@ -1608,7 +1612,7 @@ function paintSub(p, lo, hi, mono) {
   const yv = (v) => p.y + 6 + ((mx - v) / (mx - mn)) * (p.h - 12);
   ctx.save(); ctx.beginPath(); ctx.rect(0, p.y, plotW(), p.h); ctx.clip();
   const guide = (v) => line(0, Math.round(yv(v)) + 0.5, plotW(), Math.round(yv(v)) + 0.5, '#2a3040', 1, [3, 3]);
-  if (p.key === 'rsi') { ctx.fillStyle = '#a78bfa0d'; ctx.fillRect(0, yv(70), plotW(), yv(30) - yv(70)); guide(70); guide(30); }
+  if (p.key === 'rsi') { ctx.fillStyle = '#a78bfa0d'; ctx.fillRect(0, yv(S.ind.rsi.hi), plotW(), yv(S.ind.rsi.lo) - yv(S.ind.rsi.hi)); guide(S.ind.rsi.hi); guide(S.ind.rsi.lo); }
   if (p.key === 'stoch') { guide(80); guide(20); }
   if (p.key === 'macd') {
     guide(0); const bw = Math.max(1, S.view.barW * 0.6);
@@ -1618,12 +1622,12 @@ function paintSub(p, lo, hi, mono) {
   for (const k of keys) { if (k === 'macdHist') continue; ctx.strokeStyle = colors[k]; ctx.lineWidth = 1.3; ctx.beginPath(); let st = false;
     for (let i = lo; i <= hi; i++) { const v = S.maps[k].get(b[i].t); if (v == null) { st = false; continue; } const x = xOf(i), y = yv(v); st ? ctx.lineTo(x, y) : (ctx.moveTo(x, y), st = true); } ctx.stroke(); }
   ctx.restore();
-  const names = { rsi: `RSI ${S.ind.rsi.p}`, macd: 'MACD 12 26 9', stoch: `Stoch ${S.ind.stoch.p} ${S.ind.stoch.d}`, atr: `ATR ${S.ind.atr.p}` };
+  const names = { rsi: `RSI ${S.ind.rsi.p}`, macd: `MACD ${S.ind.macd.f} ${S.ind.macd.s} ${S.ind.macd.sig}`, stoch: `Stoch ${S.ind.stoch.p} ${S.ind.stoch.d}`, atr: `ATR ${S.ind.atr.p}` };
   const last = (k) => { const m = S.maps[k]; let i = S.hover && S.hover.x < plotW() ? Math.round(idxOf(S.hover.x)) : b.length - 1; i = Math.max(0, Math.min(b.length - 1, i)); const v = m.get(b[i].t); return v == null ? '—' : v.toFixed(Math.abs(v) < 10 ? 4 : 2); };
   ctx.font = '11px ' + mono; ctx.textBaseline = 'top'; ctx.fillStyle = '#7d8698';
   ctx.fillText(`${names[p.key]}  ` + keys.filter((k) => k !== 'macdHist').map(last).join('  '), 10, p.y + 4);
   ctx.textBaseline = 'middle'; ctx.fillStyle = '#7d8698';
-  for (const v of p.key === 'rsi' || p.key === 'stoch' ? [p.key === 'rsi' ? 70 : 80, p.key === 'rsi' ? 30 : 20] : [mx, mn]) ctx.fillText(v.toFixed(Math.abs(v) < 10 ? 2 : 0), plotW() + 6, yv(v));
+  for (const v of p.key === 'rsi' || p.key === 'stoch' ? [p.key === 'rsi' ? S.ind.rsi.hi : 80, p.key === 'rsi' ? S.ind.rsi.lo : 20] : [mx, mn]) ctx.fillText(v.toFixed(Math.abs(v) < 10 ? 2 : 0), plotW() + 6, yv(v));
 }
 function paintTradeLines(d) {
   const a = S.account; if (!a) return;
@@ -2049,12 +2053,14 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 .kbar button.off{opacity:.45}
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 .kgrid label{cursor:pointer;white-space:nowrap}
+.kvals{display:grid;grid-template-columns:1fr 64px;gap:3px 8px;margin-top:8px;max-height:34vh;overflow:auto}
+.kvals input{width:60px;background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;padding:2px 4px}
 </style>
 <div class="kbar" id="kBar"></div>
 
-<div class="kcard" id="kTools" style="left:52px;top:52px;width:250px">
+<div class="kcard" id="kTools" style="left:52px;top:52px;width:320px">
 <div class="khead"><b>👑 KING TOOLS</b><span><button data-hide="kTools">—</button></span></div>
-<div class="kbody"><div class="kgrid" id="kToolGrid"></div>
+<div class="kbody"><div class="kgrid" id="kToolGrid"></div><div class="kvals" id="kValGrid"></div>
 <div style="color:#9aa4b2;margin-top:6px">Card drag = header pakdo · size = neeche-right corner · hide = — · wapas = neeche wali patti</div></div></div>
 
 <div class="kcard" id="kingFp" style="right:8px;bottom:44px;width:310px;max-height:56vh">
@@ -2078,7 +2084,7 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 <div id="kCvdMeta" style="color:#9aa4b2"></div></div></div>
 
 <div class="kcard" id="kBb" style="left:52px;bottom:44px;width:280px">
-<div class="khead"><b>🐂 Bulls/Bears · WMR200</b><button data-hide="kBb">—</button></div>
+<div class="khead"><b>🐂 Bulls/Bears · WMR</b><button data-hide="kBb">—</button></div>
 <div class="kbody"><div id="kBbBody">loading…</div></div></div>
 
 <div class="kcard" id="kVp" style="right:8px;top:52px;width:260px">
@@ -2089,9 +2095,20 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 (function(){
 const $=id=>document.getElementById(id);
 const PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','LTCUSDT','NEARUSDT','UNIUSDT','ATOMUSDT','FILUSDT','INJUSDT','PAXGUSDT','TRXUSDT','DOTUSDT','BCHUSDT','XLMUSDT'];
-const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA 21/50/200',wmr:'WMR200 line',shadow:'Spoof shadow',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
+const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
 let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
 Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=true});
+const VALDEF={ema1:['EMA 1 period',21,1,500,1],ema2:['EMA 2 period',50,1,500,1],ema3:['EMA 3 period',200,1,1000,1],
+wmrP:['WMR period',200,10,1000,1],wmrHi:['WMR high %',80,51,99,1],wmrLo:['WMR low %',20,1,49,1],
+bbP:['Bulls/Bears EMA',13,1,200,1],vpBins:['VPVR bins',24,4,80,1],vaPct:['Value area %',70,10,99,1],lvnPct:['LVN % of neighbour',35,1,99,1],
+obDisp:['OB displacement x',1.8,0.5,5,0.1],obCount:['OB count',4,1,10,1],fvgBody:['FVG body ratio',0.5,0.1,0.95,0.05],fvgCount:['FVG count',3,1,10,1],
+bosCount:['BOS/CHoCH count',6,1,20,1],srCount:['S/R levels',3,1,10,1],shadowImb:['Shadow imbalance %',25,1,90,1],
+spoofMult:['Spoof wall x median',5,1.5,20,0.5],verdictPct:['Verdict %',60,51,95,1],fpRows:['Footprint rows',30,5,60,1]};
+let V={};try{V=JSON.parse(localStorage.getItem('king.toolVals')||'{}')}catch(e){}
+Object.entries(VALDEF).forEach(([k,d])=>{if(!(V[k]>0))V[k]=d[1]});
+$('kValGrid').innerHTML=Object.entries(VALDEF).map(([k,d])=>'<label>'+d[0]+'</label><input type="number" data-val="'+k+'" value="'+V[k]+'" min="'+d[2]+'" max="'+d[3]+'" step="'+d[4]+'">').join('');
+$('kValGrid').onchange=e=>{const k=e.target.dataset.val;if(!k)return;const v=parseFloat(e.target.value);
+ if(isFinite(v)&&v>0){V[k]=v;localStorage.setItem('king.toolVals',JSON.stringify(V));render();loadBbWmr();if(window.__kingRedraw)window.__kingRedraw()}};
 $('kToolGrid').innerHTML=Object.entries(TOOLS).map(([k,v])=>'<label><input type="checkbox" data-tool="'+k+'" '+(on[k]?'checked':'')+'> '+v+'</label>').join('');
 const CARDMAP={fp:'kingFp',cvd:'kCvd',bb:'kBb',vp:'kVp'};
 function applyTools(){localStorage.setItem('king.tools',JSON.stringify(on));
@@ -2135,10 +2152,10 @@ $('kfpSym').innerHTML=PAIRS.map(p=>'<option>'+p+'</option>').join('');
 function bucket(p){const b=p>10000?5:p>1000?1:p>100?0.1:p>10?0.05:p>1?0.01:0.001;return (Math.round(p/b)*b).toFixed(3)}
 function spoofPct(){const med=a=>{const v=a.map(x=>+x[1]).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0};
  const mb=med(depth.b||[]),ma=med(depth.a||[]);
- return Math.min(60,((depth.b||[]).filter(x=>mb>0&&+x[1]>=5*mb).length+(depth.a||[]).filter(x=>ma>0&&+x[1]>=5*ma).length)*12)}
+ return Math.min(60,((depth.b||[]).filter(x=>mb>0&&+x[1]>=V.spoofMult*mb).length+(depth.a||[]).filter(x=>ma>0&&+x[1]>=V.spoofMult*ma).length)*12)}
 function fmt(n){return Math.abs(n)>=1000?n.toLocaleString(undefined,{maximumFractionDigits:0}):n.toFixed(3)}
 function render(){
- const ps=[...new Set([...Object.keys(buy),...Object.keys(sell)])].map(Number).sort((a,b)=>b-a).slice(0,30);
+ const ps=[...new Set([...Object.keys(buy),...Object.keys(sell)])].map(Number).sort((a,b)=>b-a).slice(0,V.fpRows);
  let tb=0,ts=0,poc=0,pv=0;ps.forEach(p=>{const b=buy[p.toFixed(3)]||0,s=sell[p.toFixed(3)]||0;tb+=b;ts+=s;if(b+s>pv){pv=b+s;poc=p}});
  $('kfpRows').innerHTML=ps.map(p=>{const b=buy[p.toFixed(3)]||0,s=sell[p.toFixed(3)]||0;
   return '<div style="display:grid;grid-template-columns:1fr 84px 1fr;'+(p===poc?'background:#3a2f00':'')+'"><span style="color:#16c784;text-align:right">'+(b?fmt(b):'')+'</span><span style="text-align:center">'+p.toLocaleString()+'</span><span style="color:#ea3943">'+(s?fmt(s):'')+'</span></div>'}).join('')||'trades aa rahe hain…';
@@ -2146,8 +2163,8 @@ function render(){
  $('kfpBuy').style.flex=Math.max(8,bp);$('kfpBuy').textContent='BUY '+bp+'%';
  $('kfpSell').style.flex=Math.max(8,100-bp);$('kfpSell').textContent='SELL '+(100-bp)+'%';
  $('kfpSpoof').style.flex=Math.max(8,sp);$('kfpSpoof').textContent='SPOOF '+sp+'%';
- const v=$('kfpVerdict');v.textContent=bp>=60?'BUYING '+bp+'%':bp<=40?'SELLING '+(100-bp)+'%':'WAIT';
- v.style.color=bp>=60?'#16c784':bp<=40?'#ea3943':'#f0b90b';
+ const v=$('kfpVerdict');v.textContent=bp>=V.verdictPct?'BUYING '+bp+'%':bp<=100-V.verdictPct?'SELLING '+(100-bp)+'%':'WAIT';
+ v.style.color=bp>=V.verdictPct?'#16c784':bp<=100-V.verdictPct?'#ea3943':'#f0b90b';
  const delta=tb-ts;
  $('kfpMeta').textContent='POC '+poc.toLocaleString()+' · Delta '+(delta>=0?'+':'')+fmt(delta)+' · Price '+lastPrice.toLocaleString();
  $('kCvdVal').textContent=(cvd>=0?'+':'')+fmt(cvd);$('kCvdVal').style.color=cvd>=0?'#16c784':'#ea3943';
@@ -2179,12 +2196,12 @@ connect();
 async function klines(tf,limit){const r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+tf+'&limit='+(limit||220));
  const rows=await r.json();return rows.map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],tq:+k[10],qv:+k[7]}))}
 function ema(vals,p){const k=2/(p+1);let e=vals[0];vals.forEach(v=>e=v*k+e*(1-k));return e}
-function wmr(cs){const w=cs.slice(-200);if(w.length<20)return null;
+function wmr(cs){const w=cs.slice(-V.wmrP);if(w.length<20)return null;
  const hi=Math.max(...w.map(c=>c.h)),lo=Math.min(...w.map(c=>c.l));
  return hi===lo?50:(w[w.length-1].c-lo)/(hi-lo)*100}
 async function loadBbWmr(){try{
  const [m1,m5,m15,h1,h4,d1]=await Promise.all(['1m','5m','15m','1h','4h','1d'].map(tf=>klines(tf,220)));
- const e13=ema(m1.map(c=>c.c),13),last=m1[m1.length-1];
+ const e13=ema(m1.map(c=>c.c),V.bbP),last=m1[m1.length-1];
  const bulls=last.h-e13,bears=last.l-e13;
  const bp=Math.abs(bulls)/(Math.abs(bulls)+Math.abs(bears)||1)*100;
  const flow=(cs,n)=>cs.slice(-n).reduce((a,c)=>a+(2*c.tq-c.qv),0);
@@ -2195,7 +2212,7 @@ async function loadBbWmr(){try{
   +'<div style="background:#16c784;flex:'+bp+';display:flex;align-items:center;justify-content:center">Bulls '+bp.toFixed(0)+'%</div>'
   +'<div style="background:#ea3943;flex:'+(100-bp)+';display:flex;align-items:center;justify-content:center">Bears '+(100-bp).toFixed(0)+'%</div></div>'
   +'<div style="margin-top:5px">Bulls '+bulls.toFixed(2)+' · Bears '+bears.toFixed(2)+' <span style="color:#9aa4b2">(sign bhool jao, bara number jeet-ta hai)</span></div>'
-  +'<div style="margin-top:5px"><b>WMR200:</b> '+wm.map(([tf,v])=>tf+' <b style="color:'+(v>=80?'#ea3943':v<=20?'#16c784':'#e6e6e6')+'">'+(v==null?'—':v.toFixed(0))+'</b>').join(' · ')+'</div>'
+  +'<div style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>tf+' <b style="color:'+(v>=V.wmrHi?'#ea3943':v<=V.wmrLo?'#16c784':'#e6e6e6')+'">'+(v==null?'—':v.toFixed(0))+'</b>').join(' · ')+'</div>'
   +'<div style="margin-top:5px"><b>Inflow est:</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
 }catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
 loadBbWmr();setInterval(loadBbWmr,30000);
@@ -2215,26 +2232,26 @@ function structure(b,lo,hi){const{H,L}=swings(b,lo,hi);const ev=[];let trend=0,l
  return{ev,H,L}}
 function fvgs(b,lo,hi){const out=[];for(let i=Math.max(2,lo);i<=hi;i++){
  const a=b[i-2],c=b[i],mid=b[i-1],body=Math.abs(mid.c-mid.o),rng=(mid.h-mid.l)||1;
- if(c.l>a.h&&body/rng>0.5)out.push({i,top:c.l,bot:a.h,dir:1});
- if(c.h<a.l&&body/rng>0.5)out.push({i,top:a.l,bot:c.h,dir:-1});}
- return out.filter(z=>{for(let j=z.i+1;j<=hi;j++){if(z.dir>0&&b[j].l<=z.bot)return false;if(z.dir<0&&b[j].h>=z.top)return false}return true}).slice(-3)}
+ if(c.l>a.h&&body/rng>V.fvgBody)out.push({i,top:c.l,bot:a.h,dir:1});
+ if(c.h<a.l&&body/rng>V.fvgBody)out.push({i,top:a.l,bot:c.h,dir:-1});}
+ return out.filter(z=>{for(let j=z.i+1;j<=hi;j++){if(z.dir>0&&b[j].l<=z.bot)return false;if(z.dir<0&&b[j].h>=z.top)return false}return true}).slice(-V.fvgCount)}
 function orderBlocks(b,lo,hi,ev,fv){const out=[];
  const disp=new Set([...ev.map(e=>e.i),...fv.map(z=>z.i-1)]);
  const avgBody=b.slice(lo,hi+1).reduce((a,c)=>a+Math.abs(c.c-c.o),0)/Math.max(1,hi-lo+1);
- for(let i=lo+1;i<=hi;i++)if(Math.abs(b[i].c-b[i].o)>1.8*avgBody)disp.add(i);
+ for(let i=lo+1;i<=hi;i++)if(Math.abs(b[i].c-b[i].o)>V.obDisp*avgBody)disp.add(i);
  disp.forEach(i=>{if(i<1||i>hi)return;const up=b[i].c>b[i].o;
   for(let j=i-1;j>=Math.max(lo,i-6);j--){const c=b[j];
    if(up&&c.c<c.o){out.push({i:j,top:c.h,bot:c.l,dir:1});break}
    if(!up&&c.c>c.o){out.push({i:j,top:c.h,bot:c.l,dir:-1});break}}});
- return out.filter(z=>{for(let j=z.i+1;j<=hi;j++){if(z.dir>0&&b[j].c<z.bot)return false;if(z.dir<0&&b[j].c>z.top)return false}return true}).slice(-4)}
+ return out.filter(z=>{for(let j=z.i+1;j<=hi;j++){if(z.dir>0&&b[j].c<z.bot)return false;if(z.dir<0&&b[j].c>z.top)return false}return true}).slice(-V.obCount)}
 function vpvr(b,lo,hi){let hiP=-Infinity,loP=Infinity;
  for(let i=lo;i<=hi;i++){hiP=Math.max(hiP,b[i].h);loP=Math.min(loP,b[i].l)}
- const N=24,step=((hiP-loP)/N)||1,bins=Array.from({length:N},(_,k)=>({p:loP+step*(k+.5),buy:0,sell:0}));
+ const N=Math.max(4,Math.round(V.vpBins)),step=((hiP-loP)/N)||1,bins=Array.from({length:N},(_,k)=>({p:loP+step*(k+.5),buy:0,sell:0}));
  for(let i=lo;i<=hi;i++){const c=b[i],k=Math.max(0,Math.min(N-1,Math.floor(((c.h+c.l+c.c)/3-loP)/step)));
   if(c.c>=c.o)bins[k].buy+=c.v;else bins[k].sell+=c.v}
  let poc=0;bins.forEach((x,k)=>{if(x.buy+x.sell>bins[poc].buy+bins[poc].sell)poc=k});
  const total=bins.reduce((a,x)=>a+x.buy+x.sell,0);let acc=bins[poc].buy+bins[poc].sell,top=poc,bot=poc;
- while(acc<total*0.7&&(top<N-1||bot>0)){const up=top<N-1?bins[top+1].buy+bins[top+1].sell:-1,dn=bot>0?bins[bot-1].buy+bins[bot-1].sell:-1;
+ while(acc<total*(V.vaPct/100)&&(top<N-1||bot>0)){const up=top<N-1?bins[top+1].buy+bins[top+1].sell:-1,dn=bot>0?bins[bot-1].buy+bins[bot-1].sell:-1;
   if(up>=dn){top++;acc+=up}else{bot--;acc+=dn}}
  return{bins,poc,vah:bins[top].p,val:bins[bot].p,step}}
 let lastVpText='';
@@ -2248,10 +2265,10 @@ window.__kingPaint=function(ctx,g){
  const st=structure(b,lo,hi),fv=fvgs(b,lo,hi),ob=orderBlocks(b,lo,hi,st.ev,fv);
  if(on.ob)ob.forEach(z=>zone(z.i,z.top,z.bot,z.dir>0?'#16c784':'#ea3943',(z.dir>0?'Bull OB ':'Bear OB ')+z.bot.toLocaleString()+'–'+z.top.toLocaleString()));
  if(on.fvg)fv.forEach(z=>zone(z.i-2,z.top,z.bot,z.dir>0?'#38bdf8':'#f472b6','FVG'));
- if(on.bos)st.ev.slice(-6).forEach(e=>{const x=xOf(e.i),y=yOf(e.p),col=e.dir>0?'#16c784':'#ea3943';
+ if(on.bos)st.ev.slice(-V.bosCount).forEach(e=>{const x=xOf(e.i),y=yOf(e.p),col=e.dir>0?'#16c784':'#ea3943';
   ctx.strokeStyle=col;ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(Math.max(0,x-90),y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
   label(x-34,y+(e.dir>0?-4:12),e.label,col)});
- if(on.sr){const lv=[...st.H.slice(-3).map(x=>({p:x.p,c:'#ea3943',t:'R'})),...st.L.slice(-3).map(x=>({p:x.p,c:'#16c784',t:'S'}))];
+ if(on.sr){const lv=[...st.H.slice(-V.srCount).map(x=>({p:x.p,c:'#ea3943',t:'R'})),...st.L.slice(-V.srCount).map(x=>({p:x.p,c:'#16c784',t:'S'}))];
   lv.forEach(l=>{const y=yOf(l.p);ctx.strokeStyle=l.c+'88';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);label(6,y-3,l.t+' '+l.p.toLocaleString(),l.c)})}
  const vp=vpvr(b,lo,hi);
  if(on.vpvr){const maxV=Math.max(...vp.bins.map(x=>x.buy+x.sell),1),W2=Math.min(150,plotW*0.22);
@@ -2264,19 +2281,19 @@ window.__kingPaint=function(ctx,g){
    const y=yOf(p);ctx.strokeStyle=c;ctx.setLineDash(t==='POC'?[]:[6,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);
    label(plotW-118,y-3,t+' '+p.toLocaleString(),c)});
   vp.bins.forEach((x,k)=>{if(k>0&&k<vp.bins.length-1){const v=x.buy+x.sell;
-   if(v<0.35*(vp.bins[k-1].buy+vp.bins[k-1].sell)&&v<0.35*(vp.bins[k+1].buy+vp.bins[k+1].sell)&&v>0)
+   if(v<(V.lvnPct/100)*(vp.bins[k-1].buy+vp.bins[k-1].sell)&&v<(V.lvnPct/100)*(vp.bins[k+1].buy+vp.bins[k+1].sell)&&v>0)
     label(plotW-52,yOf(x.p)+3,'LVN','#38bdf8')}})}
- if(on.ema){[[21,'#fb923c'],[50,'#3b82f6'],[200,'#ec4899']].forEach(([p,c])=>{
-   ctx.strokeStyle=c;ctx.lineWidth=p===200?2:1.2;ctx.beginPath();let started=false;
+ if(on.ema){[[V.ema1,'#fb923c'],[V.ema2,'#3b82f6'],[V.ema3,'#ec4899']].forEach(([p,c],ei)=>{
+   ctx.strokeStyle=c;ctx.lineWidth=ei===2?2:1.2;ctx.beginPath();let started=false;
    const k=2/(p+1);let e=b[0].c;const vals=b.map(x=>e=x.c*k+e*(1-k));
    for(let i=lo;i<=hi;i++){const x=xOf(i),y=yOf(vals[i]);started?ctx.lineTo(x,y):(ctx.moveTo(x,y),started=true)}
-   ctx.stroke();label(8,main.y+24+p/4,'EMA'+p,c)});ctx.lineWidth=1}
+   ctx.stroke();label(8,main.y+24+ei*13,'EMA'+p,c)});ctx.lineWidth=1}
  if(on.wmr){const w=wmr(b.slice(0,hi+1));
-  if(w!=null)label(8,main.y+main.h-8,'WMR200 '+w.toFixed(0)+(w>=80?' HIGH':w<=20?' LOW':''),w>=80?'#ea3943':w<=20?'#16c784':'#38bdf8')}
+  if(w!=null)label(8,main.y+main.h-8,'WMR'+V.wmrP+' '+w.toFixed(0)+(w>=V.wmrHi?' HIGH':w<=V.wmrLo?' LOW':''),w>=V.wmrHi?'#ea3943':w<=V.wmrLo?'#16c784':'#38bdf8')}
  if(on.shadow&&depth.b&&depth.a&&depth.b.length&&depth.a.length){
   const bidV=depth.b.reduce((a,x)=>a+x[0]*x[1],0),askV=depth.a.reduce((a,x)=>a+x[0]*x[1],0);
   const imb=(bidV-askV)/((bidV+askV)||1),sp=spoofPct();
-  if(Math.abs(imb)>0.25&&sp>0){const x=xOf(hi),last=b[hi],up=imb>0;
+  if(Math.abs(imb)>V.shadowImb/100&&sp>0){const x=xOf(hi),last=b[hi],up=imb>0;
    const target=up?Math.max(last.h,last.c*1.0015):Math.min(last.l,last.c*0.9985);
    const y1=yOf(Math.max(last.c,target)),y2=yOf(Math.min(last.c,target));
    ctx.fillStyle='rgba(150,150,150,'+(0.15+Math.min(0.5,sp/100))+')';
