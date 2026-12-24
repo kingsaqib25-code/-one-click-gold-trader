@@ -689,9 +689,9 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
       return Number(mixed >> 11n) / 9007199254740992;
     };
   }
-  const BASE = { 1: 96500, 2: 3420, 3: 218.5, 4: 2.45 };
-  const MVOL = { 1: 0.00055, 2: 0.0007, 3: 0.00095, 4: 0.00105 };
-  const VSCALE = { 1: 14, 2: 160, 3: 2400, 4: 180000 };
+  const BASE = { 1: 96500, 2: 3420, 3: 218.5, 4: 2.45, 5: 690, 6: 0.32, 7: 0.95, 8: 38, 9: 22, 10: 105, 11: 5.2, 12: 13, 13: 8.5, 14: 5.5, 15: 22, 16: 2650, 17: 0.27, 18: 7, 19: 450, 20: 0.45 };
+  const MVOL = { 1: 0.0008, 2: 0.0008, 3: 0.0008, 4: 0.0008, 5: 0.0008, 6: 0.0008, 7: 0.0008, 8: 0.0008, 9: 0.0008, 10: 0.0008, 11: 0.0008, 12: 0.0008, 13: 0.0008, 14: 0.0008, 15: 0.0008, 16: 0.0008, 17: 0.0008, 18: 0.0008, 19: 0.0008, 20: 0.0008 };
+  const VSCALE = { 1: 20, 2: 584, 3: 9153, 4: 816326, 5: 2898, 6: 6250000, 7: 2105263, 8: 52631, 9: 90909, 10: 19047, 11: 384615, 12: 153846, 13: 235294, 14: 363636, 15: 90909, 16: 754, 17: 7407407, 18: 285714, 19: 4444, 20: 4444444 };
   const seedFor = (sym, salt) => (0xA17C4A279E3779B9n ^ (big(sym) << 32n) ^ big(salt)) & MASK;
   function walk(rng, start, t0, step, count, vol, vs) {
     const bars = new Array(count);
@@ -710,10 +710,26 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
     return bars;
   }
   const INSTRUMENTS = [
-    { id: 1, symbol: 'BTCUSD', base: 'BTC', quote: 'USD', tick: 0.1, maxLeverage: 20 },
-    { id: 2, symbol: 'ETHUSD', base: 'ETH', quote: 'USD', tick: 0.01, maxLeverage: 20 },
+    { id: 1, symbol: 'BTCUSD', base: 'BTC', quote: 'USD', tick: 0.01, maxLeverage: 10 },
+    { id: 2, symbol: 'ETHUSD', base: 'ETH', quote: 'USD', tick: 0.01, maxLeverage: 10 },
     { id: 3, symbol: 'SOLUSD', base: 'SOL', quote: 'USD', tick: 0.01, maxLeverage: 10 },
     { id: 4, symbol: 'XRPUSD', base: 'XRP', quote: 'USD', tick: 0.0001, maxLeverage: 10 },
+    { id: 5, symbol: 'BNBUSD', base: 'BNB', quote: 'USD', tick: 0.01, maxLeverage: 10 },
+    { id: 6, symbol: 'DOGEUSD', base: 'DOGE', quote: 'USD', tick: 1e-05, maxLeverage: 10 },
+    { id: 7, symbol: 'ADAUSD', base: 'ADA', quote: 'USD', tick: 0.0001, maxLeverage: 10 },
+    { id: 8, symbol: 'AVAXUSD', base: 'AVAX', quote: 'USD', tick: 0.01, maxLeverage: 10 },
+    { id: 9, symbol: 'LINKUSD', base: 'LINK', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 10, symbol: 'LTCUSD', base: 'LTC', quote: 'USD', tick: 0.01, maxLeverage: 10 },
+    { id: 11, symbol: 'NEARUSD', base: 'NEAR', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 12, symbol: 'UNIUSD', base: 'UNI', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 13, symbol: 'ATOMUSD', base: 'ATOM', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 14, symbol: 'FILUSD', base: 'FIL', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 15, symbol: 'INJUSD', base: 'INJ', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 16, symbol: 'PAXGUSD', base: 'PAXG', quote: 'USD', tick: 0.01, maxLeverage: 10 },
+    { id: 17, symbol: 'TRXUSD', base: 'TRX', quote: 'USD', tick: 1e-05, maxLeverage: 10 },
+    { id: 18, symbol: 'DOTUSD', base: 'DOT', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 19, symbol: 'BCHUSD', base: 'BCH', quote: 'USD', tick: 0.01, maxLeverage: 10 },
+    { id: 20, symbol: 'XLMUSD', base: 'XLM', quote: 'USD', tick: 1e-05, maxLeverage: 10 },
   ];
   function minuteHistory(sym, minutes, endSec) {
     const endMin = Math.floor(endSec / 60) * 60;
@@ -1000,8 +1016,8 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
   // the simulated LocalBackend.
   const BINANCE_REST = 'https://data-api.binance.vision';
   const BINANCE_WS = 'wss://data-stream.binance.vision/stream?streams=';
-  const LIVE_PAIRS = { 1: 'BTCUSDT', 2: 'ETHUSDT', 3: 'SOLUSDT', 4: 'XRPUSDT' };
-  const LIVE_TICKS = { 1: 0.01, 2: 0.01, 3: 0.01, 4: 0.0001 };
+  const LIVE_PAIRS = { 1: 'BTCUSDT', 2: 'ETHUSDT', 3: 'SOLUSDT', 4: 'XRPUSDT', 5: 'BNBUSDT', 6: 'DOGEUSDT', 7: 'ADAUSDT', 8: 'AVAXUSDT', 9: 'LINKUSDT', 10: 'LTCUSDT', 11: 'NEARUSDT', 12: 'UNIUSDT', 13: 'ATOMUSDT', 14: 'FILUSDT', 15: 'INJUSDT', 16: 'PAXGUSDT', 17: 'TRXUSDT', 18: 'DOTUSDT', 19: 'BCHUSDT', 20: 'XLMUSDT' };
+  const LIVE_TICKS = { 1: 0.01, 2: 0.01, 3: 0.01, 4: 0.0001, 5: 0.01, 6: 1e-05, 7: 0.0001, 8: 0.01, 9: 0.001, 10: 0.01, 11: 0.001, 12: 0.001, 13: 0.001, 14: 0.001, 15: 0.001, 16: 0.01, 17: 1e-05, 18: 0.001, 19: 0.01, 20: 1e-05 };
   const KLINE_LIMIT = 1000;
   const REFRESH_MS = 60000;
   // With no message for this long the stream counts as stale: prices stop moving the
@@ -1531,6 +1547,7 @@ function paint() {
   if (S.ind.vwap.on) series('vwap', S.ind.vwap.color);
   paintTradeLines(d);
   paintDrawings();
+  if(window.__kingPaint)try{window.__kingPaint(ctx,{b:b,lo:lo,hi:hi,xOf:xOf,yOf:yOf,plotW:plotW(),main:main})}catch(e){}
   ctx.restore();
   // last price, bid and ask tags
   const q = S.quotes[S.symbol] || {}, lastC = b[b.length - 1];
@@ -2021,46 +2038,270 @@ syncHeader(); renderQuotes(); renderTicket(); renderWatch(); resize();
 await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loadDom()]);
 })();
 </script>
-<!-- KING FOOTPRINT integrated -->
-<div id="kingFp" style="position:fixed;right:8px;bottom:8px;width:300px;max-height:52vh;z-index:999;background:#12161cee;border:1px solid #f0b90b;border-radius:8px;padding:8px;color:#e6e6e6;font:12px system-ui">
-<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#f0b90b">👑 KING FOOTPRINT</b>
-<select id="kfpSym" style="background:#1c232d;color:#fff"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XAUUSDT</option></select>
-<button id="kfpHide" style="color:#fff">—</button></div>
-<div id="kfpBody">
-<div style="display:flex;height:18px;border-radius:4px;overflow:hidden;font-weight:700;font-size:11px;margin:6px 0">
-<div id="kfpBuy" style="background:#16c784;display:flex;align-items:center;justify-content:center;min-width:50px">BUY</div>
-<div id="kfpSpoof" style="background:#f0b90b;color:#111;display:flex;align-items:center;justify-content:center;min-width:50px">SPOOF</div>
-<div id="kfpSell" style="background:#ea3943;display:flex;align-items:center;justify-content:center;min-width:50px">SELL</div></div>
+<!-- KING FOOTPRINT integrated v2: OB/VPVR on chart + all tools + movable cards -->
+<style>
+.kcard{position:fixed;z-index:999;background:#12161cee;border:1px solid #f0b90b;border-radius:8px;color:#e6e6e6;font:12px system-ui;resize:both;overflow:auto;min-width:180px;min-height:60px;box-shadow:0 4px 18px #0009}
+.khead{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;cursor:move;background:#1a1f28;border-radius:8px 8px 0 0;user-select:none;touch-action:none}
+.khead b{color:#f0b90b;white-space:nowrap}
+.khead button,.kbar button{background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;cursor:pointer;padding:2px 7px}
+.kbody{padding:8px}
+.kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;z-index:1000;background:#12161cee;border:1px solid #f0b90b;border-radius:20px;padding:4px 8px;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:96vw;font:11px system-ui}
+.kbar button.off{opacity:.45}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.kgrid label{cursor:pointer;white-space:nowrap}
+</style>
+<div class="kbar" id="kBar"></div>
+
+<div class="kcard" id="kTools" style="left:52px;top:52px;width:250px">
+<div class="khead"><b>👑 KING TOOLS</b><span><button data-hide="kTools">—</button></span></div>
+<div class="kbody"><div class="kgrid" id="kToolGrid"></div>
+<div style="color:#9aa4b2;margin-top:6px">Card drag = header pakdo · size = neeche-right corner · hide = — · wapas = neeche wali patti</div></div></div>
+
+<div class="kcard" id="kingFp" style="right:8px;bottom:44px;width:310px;max-height:56vh">
+<div class="khead"><b>👑 KING FOOTPRINT</b><span>
+<select id="kfpSym" style="background:#1c232d;color:#fff"></select>
+<button data-hide="kingFp">—</button></span></div>
+<div class="kbody">
+<div style="display:flex;height:18px;border-radius:4px;overflow:hidden;font-weight:700;font-size:11px;margin-bottom:6px">
+<div id="kfpBuy" style="background:#16c784;display:flex;align-items:center;justify-content:center;min-width:52px">BUY</div>
+<div id="kfpSpoof" style="background:#f0b90b;color:#111;display:flex;align-items:center;justify-content:center;min-width:52px">SPOOF</div>
+<div id="kfpSell" style="background:#ea3943;display:flex;align-items:center;justify-content:center;min-width:52px">SELL</div></div>
 <div id="kfpVerdict" style="text-align:center;font-size:17px;font-weight:800">WAIT</div>
-<div id="kfpRows" style="overflow-y:auto;max-height:26vh;font-family:monospace"></div>
+<div id="kfpRows" style="overflow-y:auto;max-height:24vh;font-family:monospace"></div>
 <div id="kfpMeta" style="color:#9aa4b2"></div>
 </div></div>
+
+<div class="kcard" id="kCvd" style="right:330px;bottom:44px;width:280px">
+<div class="khead"><b>📈 CVD — Buy − Sell</b><button data-hide="kCvd">—</button></div>
+<div class="kbody"><div id="kCvdVal" style="font-size:16px;font-weight:800">—</div>
+<canvas id="kCvdChart" width="250" height="70" style="width:100%"></canvas>
+<div id="kCvdMeta" style="color:#9aa4b2"></div></div></div>
+
+<div class="kcard" id="kBb" style="left:52px;bottom:44px;width:280px">
+<div class="khead"><b>🐂 Bulls/Bears · WMR200</b><button data-hide="kBb">—</button></div>
+<div class="kbody"><div id="kBbBody">loading…</div></div></div>
+
+<div class="kcard" id="kVp" style="right:8px;top:52px;width:260px">
+<div class="khead"><b>📊 VPVR / Order Block</b><button data-hide="kVp">—</button></div>
+<div class="kbody"><div id="kVpBody">chart par OB + VPVR draw ho raha hai…</div></div></div>
+
 <script>
-(function(){const $=id=>document.getElementById(id);let sym='BTCUSDT',ws=null,dws=null,buy={},sell={},cvd=0,start=Date.now(),depth={b:[],a:[]};
-function bucket(p){const b=sym==='XAUUSDT'?0.5:(p>10000?5:p>1000?1:p>100?0.1:0.05);return (Math.round(p/b)*b).toFixed(2)}
-function spoof(){const med=a=>{const v=a.map(x=>+x[1]).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0};
-const mb=med(depth.b),ma=med(depth.a);return Math.min(60,(depth.b.filter(x=>mb>0&&+x[1]>=5*mb).length+depth.a.filter(x=>ma>0&&+x[1]>=5*ma).length)*12)}
-function render(){const ps=[...new Set([...Object.keys(buy),...Object.keys(sell)])].map(Number).sort((a,b)=>b-a).slice(0,30);
-let tb=0,ts=0,poc=0,pv=0;ps.forEach(p=>{const b=buy[p.toFixed(2)]||0,s=sell[p.toFixed(2)]||0;tb+=b;ts+=s;if(b+s>pv){pv=b+s;poc=p}});
-$('kfpRows').innerHTML=ps.map(p=>{const b=buy[p.toFixed(2)]||0,s=sell[p.toFixed(2)]||0;
-return '<div style="display:grid;grid-template-columns:1fr 80px 1fr;'+(p===poc?'background:#3a2f00':'')+'"><span style="color:#16c784;text-align:right">'+(b?b.toFixed(3):'')+'</span><span style="text-align:center">'+p.toLocaleString()+'</span><span style="color:#ea3943">'+(s?s.toFixed(3):'')+'</span></div>'}).join('')||'trades aa rahe hain…';
-const bp=Math.round(tb/((tb+ts)||1)*100),sp=spoof();
-$('kfpBuy').style.flex=bp;$('kfpBuy').textContent='BUY '+bp+'%';
-$('kfpSell').style.flex=100-bp;$('kfpSell').textContent='SELL '+(100-bp)+'%';
-$('kfpSpoof').style.flex=Math.max(8,sp);$('kfpSpoof').textContent='SPOOF '+sp+'%';
-$('kfpVerdict').textContent=bp>=60?'BUYING '+bp+'%':bp<=40?'SELLING '+(100-bp)+'%':'WAIT';
-$('kfpVerdict').style.color=bp>=60?'#16c784':bp<=40?'#ea3943':'#f0b90b';
-$('kfpMeta').textContent='POC '+poc.toLocaleString()+' · CVD '+(cvd>=0?'+':'')+cvd.toFixed(3);}
-function connect(){if(ws)ws.close();if(dws)dws.close();buy={};sell={};cvd=0;start=Date.now();const s=sym.toLowerCase();
-ws=new WebSocket('wss://fstream.binance.com/market/ws/'+s+'@aggTrade');
-ws.onmessage=e=>{const d=JSON.parse(e.data),p=+d.p,q=+d.q,b=bucket(p);
-if(d.m){sell[b]=(sell[b]||0)+q;cvd-=q}else{buy[b]=(buy[b]||0)+q;cvd+=q}
-if(Date.now()-start>60000){buy={};sell={};start=Date.now()}render()};
-dws=new WebSocket('wss://fstream.binance.com/public/ws/'+s+'@depth20@100ms');
-dws.onmessage=e=>{depth=JSON.parse(e.data)};}
-$('kfpSym').onchange=e=>{sym=e.target.value;connect()};
-$('kfpHide').onclick=()=>{const b=$('kfpBody');b.style.display=b.style.display==='none'?'':'none'};
-connect();})();
+(function(){
+const $=id=>document.getElementById(id);
+const PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','LTCUSDT','NEARUSDT','UNIUSDT','ATOMUSDT','FILUSDT','INJUSDT','PAXGUSDT','TRXUSDT','DOTUSDT','BCHUSDT','XLMUSDT'];
+const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA 21/50/200',wmr:'WMR200 line',shadow:'Spoof shadow',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
+let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
+Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=true});
+$('kToolGrid').innerHTML=Object.entries(TOOLS).map(([k,v])=>'<label><input type="checkbox" data-tool="'+k+'" '+(on[k]?'checked':'')+'> '+v+'</label>').join('');
+const CARDMAP={fp:'kingFp',cvd:'kCvd',bb:'kBb',vp:'kVp'};
+function applyTools(){localStorage.setItem('king.tools',JSON.stringify(on));
+ Object.entries(CARDMAP).forEach(([k,id])=>{const el=$(id);if(el&&!el.dataset.userHidden)el.style.display=on[k]?'':'none'});
+ if(window.__kingRedraw)window.__kingRedraw();}
+$('kToolGrid').onchange=e=>{const k=e.target.dataset.tool;if(k){on[k]=e.target.checked;applyTools()}};
+
+/* movable / resizable / hide-show cards, position saved */
+const CARDS=[['kTools','Tools'],['kingFp','Footprint'],['kCvd','CVD'],['kBb','Bulls/WMR'],['kVp','VPVR/OB']];
+let saved={};try{saved=JSON.parse(localStorage.getItem('king.cards')||'{}')}catch(e){}
+function saveCards(){CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const r=el.getBoundingClientRect();
+ saved[id]={l:r.left,t:r.top,w:r.width,h:el.style.height||'',hidden:el.style.display==='none'}});
+ localStorage.setItem('king.cards',JSON.stringify(saved));renderBar()}
+function renderBar(){$('kBar').innerHTML='<b style="color:#f0b90b;padding:2px">👑</b>'+CARDS.map(([id,name])=>{
+ const el=$(id),off=!el||el.style.display==='none';
+ return '<button data-show="'+id+'" class="'+(off?'off':'')+'">'+name+'</button>'}).join('')
+ +'<button data-reset="1">Reset layout</button>';
+ $('kBar').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.show);
+  el.style.display=el.style.display==='none'?'':'none';el.dataset.userHidden=el.style.display==='none'?'1':'';saveCards()});
+ const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{localStorage.removeItem('king.cards');location.reload()};}
+CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const sv=saved[id];
+ if(sv){el.style.left=Math.max(0,Math.min(innerWidth-80,sv.l))+'px';el.style.top=Math.max(0,Math.min(innerHeight-60,sv.t))+'px';
+  el.style.right='auto';el.style.bottom='auto';if(sv.w)el.style.width=sv.w+'px';if(sv.h)el.style.height=sv.h;
+  if(sv.hidden){el.style.display='none';el.dataset.userHidden='1'}}
+ const head=el.querySelector('.khead');let drag=null;
+ head.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,input'))return;
+  const r=el.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId)});
+ head.addEventListener('pointermove',e=>{if(!drag)return;
+  el.style.left=Math.max(0,Math.min(innerWidth-60,e.clientX-drag.x))+'px';
+  el.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-drag.y))+'px';
+  el.style.right='auto';el.style.bottom='auto'});
+ head.addEventListener('pointerup',()=>{drag=null;saveCards()});
+ new ResizeObserver(()=>{clearTimeout(el._rt);el._rt=setTimeout(saveCards,400)}).observe(el);});
+document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.hide);
+ el.style.display='none';el.dataset.userHidden='1';saveCards()});
+applyTools();renderBar();
+
+/* ---------- live footprint / CVD / spoof ---------- */
+let sym='BTCUSDT',ws=null,dws=null,buy={},sell={},cvd=0,cvdSeries=[],start=Date.now(),depth={b:[],a:[]},lastPrice=0,secBuy=0,secSell=0;
+$('kfpSym').innerHTML=PAIRS.map(p=>'<option>'+p+'</option>').join('');
+function bucket(p){const b=p>10000?5:p>1000?1:p>100?0.1:p>10?0.05:p>1?0.01:0.001;return (Math.round(p/b)*b).toFixed(3)}
+function spoofPct(){const med=a=>{const v=a.map(x=>+x[1]).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0};
+ const mb=med(depth.b||[]),ma=med(depth.a||[]);
+ return Math.min(60,((depth.b||[]).filter(x=>mb>0&&+x[1]>=5*mb).length+(depth.a||[]).filter(x=>ma>0&&+x[1]>=5*ma).length)*12)}
+function fmt(n){return Math.abs(n)>=1000?n.toLocaleString(undefined,{maximumFractionDigits:0}):n.toFixed(3)}
+function render(){
+ const ps=[...new Set([...Object.keys(buy),...Object.keys(sell)])].map(Number).sort((a,b)=>b-a).slice(0,30);
+ let tb=0,ts=0,poc=0,pv=0;ps.forEach(p=>{const b=buy[p.toFixed(3)]||0,s=sell[p.toFixed(3)]||0;tb+=b;ts+=s;if(b+s>pv){pv=b+s;poc=p}});
+ $('kfpRows').innerHTML=ps.map(p=>{const b=buy[p.toFixed(3)]||0,s=sell[p.toFixed(3)]||0;
+  return '<div style="display:grid;grid-template-columns:1fr 84px 1fr;'+(p===poc?'background:#3a2f00':'')+'"><span style="color:#16c784;text-align:right">'+(b?fmt(b):'')+'</span><span style="text-align:center">'+p.toLocaleString()+'</span><span style="color:#ea3943">'+(s?fmt(s):'')+'</span></div>'}).join('')||'trades aa rahe hain…';
+ const bp=Math.round(tb/((tb+ts)||1)*100),sp=spoofPct();
+ $('kfpBuy').style.flex=Math.max(8,bp);$('kfpBuy').textContent='BUY '+bp+'%';
+ $('kfpSell').style.flex=Math.max(8,100-bp);$('kfpSell').textContent='SELL '+(100-bp)+'%';
+ $('kfpSpoof').style.flex=Math.max(8,sp);$('kfpSpoof').textContent='SPOOF '+sp+'%';
+ const v=$('kfpVerdict');v.textContent=bp>=60?'BUYING '+bp+'%':bp<=40?'SELLING '+(100-bp)+'%':'WAIT';
+ v.style.color=bp>=60?'#16c784':bp<=40?'#ea3943':'#f0b90b';
+ const delta=tb-ts;
+ $('kfpMeta').textContent='POC '+poc.toLocaleString()+' · Delta '+(delta>=0?'+':'')+fmt(delta)+' · Price '+lastPrice.toLocaleString();
+ $('kCvdVal').textContent=(cvd>=0?'+':'')+fmt(cvd);$('kCvdVal').style.color=cvd>=0?'#16c784':'#ea3943';
+ $('kCvdMeta').textContent=sym+' · '+(cvd>=0?'buyers strong':'sellers strong')+' · reset coin change par';
+ const cv=$('kCvdChart'),cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);
+ if(cvdSeries.length>1){const mn=Math.min(...cvdSeries,0),mx=Math.max(...cvdSeries,0),rg=(mx-mn)||1;
+  cx.strokeStyle='#333c4a';cx.beginPath();const zy=cv.height-((0-mn)/rg)*cv.height;cx.moveTo(0,zy);cx.lineTo(cv.width,zy);cx.stroke();
+  cx.strokeStyle=cvd>=0?'#16c784':'#ea3943';cx.lineWidth=2;cx.beginPath();
+  cvdSeries.forEach((v,i)=>{const x=i/(cvdSeries.length-1)*cv.width,y=cv.height-((v-mn)/rg)*cv.height;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();}
+}
+function connect(){if(ws)ws.close();if(dws)dws.close();buy={};sell={};cvd=0;cvdSeries=[];start=Date.now();
+ const s=sym.toLowerCase();
+ ws=new WebSocket('wss://fstream.binance.com/market/ws/'+s+'@aggTrade');
+ ws.onmessage=e=>{const d=JSON.parse(e.data),p=+d.p,q=+d.q,b=bucket(p);lastPrice=p;
+  if(d.m){sell[b]=(sell[b]||0)+q;cvd-=q}else{buy[b]=(buy[b]||0)+q;cvd+=q}
+  if(Date.now()-start>60000){buy={};sell={};start=Date.now()}
+  if(!cvdSeries.length||Date.now()-(connect._t||0)>1000){connect._t=Date.now();cvdSeries.push(cvd);if(cvdSeries.length>300)cvdSeries.shift()}
+  render()};
+ dws=new WebSocket('wss://fstream.binance.com/public/ws/'+s+'@depth20@100ms');
+ dws.onmessage=e=>{depth=JSON.parse(e.data)};}
+$('kfpSym').onchange=e=>{sym=e.target.value;connect();loadBbWmr()};
+/* chart symbol follow karo */
+const symEl=document.getElementById('symName');
+if(symEl)new MutationObserver(()=>{const t=symEl.textContent.trim();
+ if(PAIRS.includes(t)&&t!==sym){sym=t;$('kfpSym').value=t;connect();loadBbWmr()}}).observe(symEl,{childList:true,characterData:true,subtree:true});
+connect();
+
+/* ---------- Bulls/Bears + WMR200 + inflow ---------- */
+async function klines(tf,limit){const r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+tf+'&limit='+(limit||220));
+ const rows=await r.json();return rows.map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],tq:+k[10],qv:+k[7]}))}
+function ema(vals,p){const k=2/(p+1);let e=vals[0];vals.forEach(v=>e=v*k+e*(1-k));return e}
+function wmr(cs){const w=cs.slice(-200);if(w.length<20)return null;
+ const hi=Math.max(...w.map(c=>c.h)),lo=Math.min(...w.map(c=>c.l));
+ return hi===lo?50:(w[w.length-1].c-lo)/(hi-lo)*100}
+async function loadBbWmr(){try{
+ const [m1,m5,m15,h1,h4,d1]=await Promise.all(['1m','5m','15m','1h','4h','1d'].map(tf=>klines(tf,220)));
+ const e13=ema(m1.map(c=>c.c),13),last=m1[m1.length-1];
+ const bulls=last.h-e13,bears=last.l-e13;
+ const bp=Math.abs(bulls)/(Math.abs(bulls)+Math.abs(bears)||1)*100;
+ const flow=(cs,n)=>cs.slice(-n).reduce((a,c)=>a+(2*c.tq-c.qv),0);
+ const f1=flow(m1,1),f5=flow(m1,5);
+ const wm=[['1m',wmr(m1)],['5m',wmr(m5)],['15m',wmr(m15)],['1h',wmr(h1)],['4h',wmr(h4)],['1d',wmr(d1)]];
+ $('kBbBody').innerHTML=
+  '<div style="display:flex;height:16px;border-radius:4px;overflow:hidden;font-weight:700;font-size:11px">'
+  +'<div style="background:#16c784;flex:'+bp+';display:flex;align-items:center;justify-content:center">Bulls '+bp.toFixed(0)+'%</div>'
+  +'<div style="background:#ea3943;flex:'+(100-bp)+';display:flex;align-items:center;justify-content:center">Bears '+(100-bp).toFixed(0)+'%</div></div>'
+  +'<div style="margin-top:5px">Bulls '+bulls.toFixed(2)+' · Bears '+bears.toFixed(2)+' <span style="color:#9aa4b2">(sign bhool jao, bara number jeet-ta hai)</span></div>'
+  +'<div style="margin-top:5px"><b>WMR200:</b> '+wm.map(([tf,v])=>tf+' <b style="color:'+(v>=80?'#ea3943':v<=20?'#16c784':'#e6e6e6')+'">'+(v==null?'—':v.toFixed(0))+'</b>').join(' · ')+'</div>'
+  +'<div style="margin-top:5px"><b>Inflow est:</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
+}catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
+loadBbWmr();setInterval(loadBbWmr,30000);
+
+/* ---------- chart par OB / FVG / BOS / SR / VPVR / POC / EMA / WMR ---------- */
+function swings(b,lo,hi){const H=[],L=[];for(let i=Math.max(2,lo);i<=Math.min(hi,b.length-3);i++){
+ if(b[i].h>b[i-1].h&&b[i].h>b[i-2].h&&b[i].h>=b[i+1].h&&b[i].h>=b[i+2].h)H.push({i,p:b[i].h});
+ if(b[i].l<b[i-1].l&&b[i].l<b[i-2].l&&b[i].l<=b[i+1].l&&b[i].l<=b[i+2].l)L.push({i,p:b[i].l});}return{H,L}}
+function structure(b,lo,hi){const{H,L}=swings(b,lo,hi);const ev=[];let trend=0,lastH=null,lastL=null,protH=null,protL=null;
+ const pts=[...H.map(x=>({...x,k:'H'})),...L.map(x=>({...x,k:'L'}))].sort((a,b2)=>a.i-b2.i);let pi=0;
+ for(let i=lo;i<=hi;i++){while(pi<pts.length&&pts[pi].i<i){const s=pts[pi++];if(s.k==='H')lastH=s;else lastL=s}
+  const c=b[i].c;
+  if(trend>=0&&lastH&&c>lastH.p){ev.push({i,p:lastH.p,dir:1,label:'BOS'});trend=1;protL=lastL;lastH=null}
+  else if(trend<=0&&lastL&&c<lastL.p){ev.push({i,p:lastL.p,dir:-1,label:'BOS'});trend=-1;protH=lastH;lastL=null}
+  else if(trend===1&&protL&&c<protL.p){ev.push({i,p:protL.p,dir:-1,label:'CHoCH'});trend=-1;protH=lastH;protL=null;lastL=null}
+  else if(trend===-1&&protH&&c>protH.p){ev.push({i,p:protH.p,dir:1,label:'CHoCH'});trend=1;protL=lastL;protH=null;lastH=null}}
+ return{ev,H,L}}
+function fvgs(b,lo,hi){const out=[];for(let i=Math.max(2,lo);i<=hi;i++){
+ const a=b[i-2],c=b[i],mid=b[i-1],body=Math.abs(mid.c-mid.o),rng=(mid.h-mid.l)||1;
+ if(c.l>a.h&&body/rng>0.5)out.push({i,top:c.l,bot:a.h,dir:1});
+ if(c.h<a.l&&body/rng>0.5)out.push({i,top:a.l,bot:c.h,dir:-1});}
+ return out.filter(z=>{for(let j=z.i+1;j<=hi;j++){if(z.dir>0&&b[j].l<=z.bot)return false;if(z.dir<0&&b[j].h>=z.top)return false}return true}).slice(-3)}
+function orderBlocks(b,lo,hi,ev,fv){const out=[];
+ const disp=new Set([...ev.map(e=>e.i),...fv.map(z=>z.i-1)]);
+ const avgBody=b.slice(lo,hi+1).reduce((a,c)=>a+Math.abs(c.c-c.o),0)/Math.max(1,hi-lo+1);
+ for(let i=lo+1;i<=hi;i++)if(Math.abs(b[i].c-b[i].o)>1.8*avgBody)disp.add(i);
+ disp.forEach(i=>{if(i<1||i>hi)return;const up=b[i].c>b[i].o;
+  for(let j=i-1;j>=Math.max(lo,i-6);j--){const c=b[j];
+   if(up&&c.c<c.o){out.push({i:j,top:c.h,bot:c.l,dir:1});break}
+   if(!up&&c.c>c.o){out.push({i:j,top:c.h,bot:c.l,dir:-1});break}}});
+ return out.filter(z=>{for(let j=z.i+1;j<=hi;j++){if(z.dir>0&&b[j].c<z.bot)return false;if(z.dir<0&&b[j].c>z.top)return false}return true}).slice(-4)}
+function vpvr(b,lo,hi){let hiP=-Infinity,loP=Infinity;
+ for(let i=lo;i<=hi;i++){hiP=Math.max(hiP,b[i].h);loP=Math.min(loP,b[i].l)}
+ const N=24,step=((hiP-loP)/N)||1,bins=Array.from({length:N},(_,k)=>({p:loP+step*(k+.5),buy:0,sell:0}));
+ for(let i=lo;i<=hi;i++){const c=b[i],k=Math.max(0,Math.min(N-1,Math.floor(((c.h+c.l+c.c)/3-loP)/step)));
+  if(c.c>=c.o)bins[k].buy+=c.v;else bins[k].sell+=c.v}
+ let poc=0;bins.forEach((x,k)=>{if(x.buy+x.sell>bins[poc].buy+bins[poc].sell)poc=k});
+ const total=bins.reduce((a,x)=>a+x.buy+x.sell,0);let acc=bins[poc].buy+bins[poc].sell,top=poc,bot=poc;
+ while(acc<total*0.7&&(top<N-1||bot>0)){const up=top<N-1?bins[top+1].buy+bins[top+1].sell:-1,dn=bot>0?bins[bot-1].buy+bins[bot-1].sell:-1;
+  if(up>=dn){top++;acc+=up}else{bot--;acc+=dn}}
+ return{bins,poc,vah:bins[top].p,val:bins[bot].p,step}}
+let lastVpText='';
+window.__kingPaint=function(ctx,g){
+ const{b,lo,hi,xOf,yOf,plotW,main}=g;if(!b.length)return;
+ const label=(x,y,t,col)=>{ctx.font='700 10px system-ui';ctx.fillStyle=col;ctx.fillText(t,x,y)};
+ const zone=(i,top,bot,col,txt)=>{const x=Math.max(0,xOf(i)),y1=yOf(top),y2=yOf(bot);
+  ctx.fillStyle=col+'2e';ctx.fillRect(x,Math.min(y1,y2),plotW-x,Math.abs(y2-y1));
+  ctx.strokeStyle=col+'aa';ctx.strokeRect(x,Math.min(y1,y2),plotW-x,Math.abs(y2-y1));
+  label(x+3,Math.min(y1,y2)+11,txt,col)};
+ const st=structure(b,lo,hi),fv=fvgs(b,lo,hi),ob=orderBlocks(b,lo,hi,st.ev,fv);
+ if(on.ob)ob.forEach(z=>zone(z.i,z.top,z.bot,z.dir>0?'#16c784':'#ea3943',(z.dir>0?'Bull OB ':'Bear OB ')+z.bot.toLocaleString()+'–'+z.top.toLocaleString()));
+ if(on.fvg)fv.forEach(z=>zone(z.i-2,z.top,z.bot,z.dir>0?'#38bdf8':'#f472b6','FVG'));
+ if(on.bos)st.ev.slice(-6).forEach(e=>{const x=xOf(e.i),y=yOf(e.p),col=e.dir>0?'#16c784':'#ea3943';
+  ctx.strokeStyle=col;ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(Math.max(0,x-90),y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+  label(x-34,y+(e.dir>0?-4:12),e.label,col)});
+ if(on.sr){const lv=[...st.H.slice(-3).map(x=>({p:x.p,c:'#ea3943',t:'R'})),...st.L.slice(-3).map(x=>({p:x.p,c:'#16c784',t:'S'}))];
+  lv.forEach(l=>{const y=yOf(l.p);ctx.strokeStyle=l.c+'88';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);label(6,y-3,l.t+' '+l.p.toLocaleString(),l.c)})}
+ const vp=vpvr(b,lo,hi);
+ if(on.vpvr){const maxV=Math.max(...vp.bins.map(x=>x.buy+x.sell),1),W2=Math.min(150,plotW*0.22);
+  vp.bins.forEach((x,k)=>{const y=yOf(x.p),h=Math.max(2,Math.abs(yOf(x.p+vp.step/2)-yOf(x.p-vp.step/2))-1);
+   const bw=(x.buy+x.sell)/maxV*W2,buyW=x.buy+x.sell?bw*x.buy/(x.buy+x.sell):0;
+   ctx.fillStyle=k===vp.poc?'#f0b90bcc':'#16c78488';ctx.fillRect(plotW-bw,y-h/2,buyW,h);
+   ctx.fillStyle=k===vp.poc?'#f0b90b88':'#ea394388';ctx.fillRect(plotW-bw+buyW,y-h/2,bw-buyW,h)});
+  label(plotW-W2-4,main.y+12,'VPVR','#f0b90b')}
+ if(on.poc){[['POC',vp.bins[vp.poc].p,'#f0b90b'],['VAH',vp.vah,'#c084fc'],['VAL',vp.val,'#c084fc']].forEach(([t,p,c])=>{
+   const y=yOf(p);ctx.strokeStyle=c;ctx.setLineDash(t==='POC'?[]:[6,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);
+   label(plotW-118,y-3,t+' '+p.toLocaleString(),c)});
+  vp.bins.forEach((x,k)=>{if(k>0&&k<vp.bins.length-1){const v=x.buy+x.sell;
+   if(v<0.35*(vp.bins[k-1].buy+vp.bins[k-1].sell)&&v<0.35*(vp.bins[k+1].buy+vp.bins[k+1].sell)&&v>0)
+    label(plotW-52,yOf(x.p)+3,'LVN','#38bdf8')}})}
+ if(on.ema){[[21,'#fb923c'],[50,'#3b82f6'],[200,'#ec4899']].forEach(([p,c])=>{
+   ctx.strokeStyle=c;ctx.lineWidth=p===200?2:1.2;ctx.beginPath();let started=false;
+   const k=2/(p+1);let e=b[0].c;const vals=b.map(x=>e=x.c*k+e*(1-k));
+   for(let i=lo;i<=hi;i++){const x=xOf(i),y=yOf(vals[i]);started?ctx.lineTo(x,y):(ctx.moveTo(x,y),started=true)}
+   ctx.stroke();label(8,main.y+24+p/4,'EMA'+p,c)});ctx.lineWidth=1}
+ if(on.wmr){const w=wmr(b.slice(0,hi+1));
+  if(w!=null)label(8,main.y+main.h-8,'WMR200 '+w.toFixed(0)+(w>=80?' HIGH':w<=20?' LOW':''),w>=80?'#ea3943':w<=20?'#16c784':'#38bdf8')}
+ if(on.shadow&&depth.b&&depth.a&&depth.b.length&&depth.a.length){
+  const bidV=depth.b.reduce((a,x)=>a+x[0]*x[1],0),askV=depth.a.reduce((a,x)=>a+x[0]*x[1],0);
+  const imb=(bidV-askV)/((bidV+askV)||1),sp=spoofPct();
+  if(Math.abs(imb)>0.25&&sp>0){const x=xOf(hi),last=b[hi],up=imb>0;
+   const target=up?Math.max(last.h,last.c*1.0015):Math.min(last.l,last.c*0.9985);
+   const y1=yOf(Math.max(last.c,target)),y2=yOf(Math.min(last.c,target));
+   ctx.fillStyle='rgba(150,150,150,'+(0.15+Math.min(0.5,sp/100))+')';
+   ctx.fillRect(x+4,y1,10,Math.max(4,y2-y1));label(x+16,(y1+y2)/2,'shadow','#9aa4b2')}}
+ const txt='<b>'+sym+'</b> · POC '+vp.bins[vp.poc].p.toLocaleString()+'<br>VAH '+vp.vah.toLocaleString()+' · VAL '+vp.val.toLocaleString()
+  +'<br>'+(ob.length?ob.map(z=>(z.dir>0?'🟢 Bull OB ':'🔴 Bear OB ')+z.bot.toLocaleString()+'–'+z.top.toLocaleString()).join('<br>'):'fresh OB nahi')
+  +'<br>'+(fv.length?fv.length+' fresh FVG':'fresh FVG nahi')
+  +'<br><span style="color:#9aa4b2">Chart par: OB zone, FVG, BOS/CHoCH, S/R, VPVR bars (right), POC/VAH/VAL/LVN, EMA, WMR — Tools card se on/off</span>';
+ if(txt!==lastVpText){lastVpText=txt;$('kVpBody').innerHTML=txt}
+};
+/* PD VAH/VAL */
+let pd=null;
+async function loadPd(){try{const cs=await klines('15m',200);const day=new Date();day.setUTCHours(0,0,0,0);
+ const prev=cs.filter(c=>c.t<day.getTime()/1000&&c.t>=day.getTime()/1000-86400);
+ if(prev.length>10){const vp=vpvr(prev,0,prev.length-1);pd={vah:vp.vah,val:vp.val}}}catch(e){}}
+loadPd();setInterval(loadPd,300000);
+const basePaint=window.__kingPaint;
+window.__kingPaint=function(ctx,g){basePaint(ctx,g);
+ if(on.pd&&pd){[['PD VAH',pd.vah],['PD VAL',pd.val]].forEach(([t,p])=>{const y=g.yOf(p);
+  ctx.strokeStyle='#e879f9';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(g.plotW,y);ctx.stroke();ctx.setLineDash([]);
+  ctx.font='700 10px system-ui';ctx.fillStyle='#e879f9';ctx.fillText(t+' '+p.toLocaleString(),g.plotW-150,y-3)})}};
+window.__kingRedraw=function(){const cv=document.getElementById('chart');
+ if(cv)cv.dispatchEvent(new PointerEvent('pointermove',{clientX:0,clientY:0}))};
+})();
 </script>
+
 </body>
 </html>
