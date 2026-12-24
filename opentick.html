@@ -2054,6 +2054,11 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 .kgrid label{cursor:pointer;white-space:nowrap}
 .kvals{display:grid;grid-template-columns:1fr 64px;gap:3px 8px;margin-top:8px;max-height:34vh;overflow:auto}
+.kprob{border:1.5px solid #f0b90b;border-radius:7px;padding:6px 8px;margin-bottom:7px;cursor:pointer;background:#12161c}
+.kprob .lab{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:800}
+.kprob .track{height:12px;border-radius:6px;overflow:hidden;background:#232a35;margin-top:4px}
+.kprob .fill{height:100%;transition:width .6s}
+.kprob .sub{font-size:10px;color:#9aa4b2;margin-top:3px;line-height:1.3}
 .kvals input{width:60px;background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;padding:2px 4px}
 </style>
 <div class="kbar" id="kBar"></div>
@@ -2085,7 +2090,7 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 
 <div class="kcard" id="kBb" style="left:52px;bottom:44px;width:280px">
 <div class="khead"><b>🐂 Bulls/Bears · WMR</b><button data-hide="kBb">—</button></div>
-<div class="kbody"><div id="kBbBody">loading…</div></div></div>
+<div class="kbody"><div id="kProb" class="kprob" title="Tap: why this %? Past frequency, not a guarantee."><div class="lab"><span>Probability</span><b>—</b></div><div class="track"><div class="fill" style="width:0;background:#f0b90b"></div></div><div class="sub">Past episodes loading…</div></div><div id="kBbBody">loading…</div></div></div>
 
 <div class="kcard" id="kVp" style="right:8px;top:52px;width:260px">
 <div class="khead"><b>📊 VPVR / Order Block</b><button data-hide="kVp">—</button></div>
@@ -2199,7 +2204,45 @@ function ema(vals,p){const k=2/(p+1);let e=vals[0];vals.forEach(v=>e=v*k+e*(1-k)
 function wmr(cs){const w=cs.slice(-V.wmrP);if(w.length<20)return null;
  const hi=Math.max(...w.map(c=>c.h)),lo=Math.min(...w.map(c=>c.l));
  return hi===lo?50:(w[w.length-1].c-lo)/(hi-lo)*100}
-async function loadBbWmr(){try{
+
+/* ---------- Probability bar (book method) WMR panel top ---------- */
+let probCache={sym:null,at:0,rows:null};
+function chartTf(){const b=document.querySelector('#tfs button.on');let t=b?b.dataset.tf:'1m';return t==='1w'?'1d':t}
+function wmrSeriesP(cs){const P=Math.round(V.wmrP),out=new Array(cs.length).fill(null);
+ for(let i=P-1;i<cs.length;i++){let hi=-Infinity,lo=Infinity;
+  for(let j=i-P+1;j<=i;j++){if(cs[j].h>hi)hi=cs[j].h;if(cs[j].l<lo)lo=cs[j].l}
+  out[i]=hi>lo?(cs[i].c-lo)/(hi-lo)*100:50}return out}
+function probRow(tf,cs){const w=wmrSeriesP(cs);let cur=null;
+ for(let i=w.length-1;i>=0;i--)if(w[i]!=null){cur=w[i];break}
+ let hiHit=0,hiRev=0,loHit=0,loRev=0;
+ for(let i=0;i+15<w.length;i++){if(w[i]==null)continue;const prev=i?w[i-1]:null;let dir=null;
+  if(w[i]>=V.wmrHi&&(prev==null||prev<V.wmrHi))dir='down';
+  else if(w[i]<=V.wmrLo&&(prev==null||prev>V.wmrLo))dir='up';
+  if(!dir)continue;let rev=0;
+  for(let k=i+1;k<=i+15;k++)if(w[k]!=null&&(dir==='down'?w[k]<70:w[k]>30)){rev=1;break}
+  if(dir==='down'){hiHit++;hiRev+=rev}else{loHit++;loRev+=rev}}
+ return{tf,cur,hiHit,hiRev,loHit,loRev,n:cs.length}}
+function renderProb(){const el=$('kProb');if(!el)return;
+ const rows=probCache.rows;if(!rows||probCache.sym!==sym)return;
+ const tf=chartTf(),r=rows[tf]||rows['1m'];if(!r||r.cur==null)return;
+ const down=r.cur>=50,rev=down?r.hiRev:r.loRev,hit=down?r.hiHit:r.loHit;
+ const pct=hit?Math.round((rev+2)/(hit+4)*100):null; /* Bayesian smoothing, 2/2=100% nahi */
+ const col=down?'#ea3943':'#16c784',zone=down?'turn-down':'turn-up';
+ const inZone=down?r.cur>=V.wmrHi:r.cur<=V.wmrLo;
+ const hint=pct==null?'no sample yet — wait':pct>=60?'chance zyada — footprint confirm + SL, tab entry':pct>=40?'coin-flip zone — wait, fees kha jayengi':'chance kam — wait, entry nahi';
+ el.innerHTML='<div class="lab"><span>Probability · '+zone+' '+tf+(inZone?(down?' HIGH':' LOW'):'')+'</span><b style="color:'+col+'">'+(pct==null?'—':pct+'%')+'</b></div>'
+  +'<div class="track"><div class="fill" style="width:'+(pct||0)+'%;background:'+col+'"></div></div>'
+  +'<div class="sub">Past <span style="color:'+col+'">'+rev+'/'+hit+' turned</span> · WMR '+r.cur.toFixed(0)+' · '+hint+' · tap why</div>'
+  +'<div class="sub" id="kProbWhy" style="display:none">Book method: last '+r.n+' '+tf+' candles me WMR '+(down?V.wmrHi+'+':'≤'+V.wmrLo)+' '+hit+' dafa aya, '+rev+' dafa 15 candle me turn hua. % Bayesian smoothed hai taake chhota sample 100% na dikhaye. Har timeframe ki apni probability hai — chart TF badlo, bar badal jayegi. Past only, guarantee nahi. SL lazmi.</div>';
+ el.onclick=()=>{const w=$('kProbWhy');if(w)w.style.display=w.style.display==='none'?'':'none'}}
+async function loadProb(force){if(!force&&probCache.sym===sym&&probCache.rows&&Date.now()-probCache.at<300000){renderProb();return}
+ try{const tfs=['1m','5m','15m','30m','1h','4h','12h','1d'];
+  const all=await Promise.all(tfs.map(tf=>klines(tf,1000)));
+  const rows={};tfs.forEach((tf,i)=>rows[tf]=probRow(tf,all[i]));
+  probCache={sym,at:Date.now(),rows};renderProb()}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tfs button'))setTimeout(renderProb,50)});
+
+async function loadBbWmr(){loadProb();try{
  const [m1,m5,m15,h1,h4,d1]=await Promise.all(['1m','5m','15m','1h','4h','1d'].map(tf=>klines(tf,220)));
  const e13=ema(m1.map(c=>c.c),V.bbP),last=m1[m1.length-1];
  const bulls=last.h-e13,bears=last.l-e13;
