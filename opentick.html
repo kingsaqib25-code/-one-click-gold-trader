@@ -346,8 +346,10 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
 (function (root) {
   'use strict';
 
-  const SCALE = 1000;
-  const INITIAL_EQUITY_MICRO = 100000; // $100 paper balance (micro-USDT)
+  // 1e8 scale: TRX/DOGE/XLM tick 0.00001 hai — purana 1000 scale price ko 0.287 par
+  // round kar deta tha, is liye chhoti price wale coin par P&L $0.00 par atka rehta tha.
+  const SCALE = 100000000;
+  const INITIAL_EQUITY_MICRO = 100 * SCALE; // $100 paper balance (micro-USDT)
   const MAKER_BPS = 2, TAKER_BPS = 5; // Binance USD-M regular user: maker 0.02%, taker 0.05%
   const LEVERAGE = 10, MAX_LEVERAGE = 20; // 20x cap: Binance new futures accounts are capped at 20x for 30 days
   // Tier-1 maintenance margin rate (bps) + liquidation clearance fee (bps) per symbol id.
@@ -861,13 +863,25 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       return closed;
     }
     serialize() {
-      return { v: 1, balance: this.balance, realized: this.realized, fees: this.fees, fundingTotal: this.fundingTotal,
+      return { v: 2, balance: this.balance, realized: this.realized, fees: this.fees, fundingTotal: this.fundingTotal,
         nextId: this.nextId, positions: this.positions, orders: this.orders, fills: this.fills.slice(-100),
         closed: this.closed.slice(-100), fundingEvents: this.fundingEvents.slice(-100),
         settings: [...this.settings.entries()] };
     }
     restore(d) {
-      if (!d || d.v !== 1 || !isFinite(d.balance)) return false;
+      if (!d || (d.v !== 1 && d.v !== 2) || !isFinite(d.balance)) return false;
+      if (d.v === 1) {
+        // Purana save SCALE=1000 par tha; saare micro number naye scale par le jao
+        // taake balance/position reset na ho. Time/id/leverage ko haath nahi lagana.
+        const K = SCALE / 1000;
+        const mul = (o, keys) => { if (o) for (const k of keys) if (isFinite(o[k])) o[k] = Math.round(o[k] * K); };
+        mul(d, ['balance', 'realized', 'fees', 'fundingTotal']);
+        for (const x of d.positions || []) mul(x, ['qty', 'entry', 'mark', 'sl', 'tp', 'margin', 'pnl', 'costs', 'fundingPaid', 'entryFee']);
+        for (const x of d.orders || []) mul(x, ['qty', 'limit', 'stop', 'sl', 'tp', 'reserved']);
+        for (const x of d.fills || []) mul(x, ['qty', 'price', 'fee']);
+        for (const x of d.closed || []) mul(x, ['qty', 'entry', 'exit', 'pnl', 'fee', 'funding', 'remaining']);
+        for (const x of d.fundingEvents || []) mul(x, ['qty', 'cash']);
+      }
       this.balance = d.balance; this.realized = d.realized || 0; this.fees = d.fees || 0;
       this.fundingTotal = d.fundingTotal || 0; this.nextId = d.nextId || 1;
       this.positions = Array.isArray(d.positions) ? d.positions : [];
@@ -1650,7 +1664,8 @@ if (!store.get('rsiOffV1', false)) { S.ind.rsi.on = false; store.set('ind', S.in
 const inst = () => S.instruments.find((i) => i.id === S.symbol) || { symbol: '—', tick: 0.01 };
 const decimals = (tick) => Math.max(2, Math.min(6, Math.round(-Math.log10(tick || 0.01))));
 const fp = (v, d = decimals(inst().tick)) => (v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
-const fm = (v) => (v == null || !isFinite(v) ? '—' : (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const fm = (v) => { if (v == null || !isFinite(v)) return '—'; const d = Math.abs(v) > 0 && Math.abs(v) < 0.1 ? 4 : 2;
+  return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
 const fq = (v) => (v == null ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 6 }));
 // Prices go to the engine on the instrument's tick grid, which the engine requires.
 const snap = (v, tick) => (v > 0 && tick > 0 ? +(Math.round(v / tick) * tick).toFixed(8) : v);
@@ -2477,7 +2492,7 @@ S.be.subscribe((p) => { window.__kingFeed={at:Date.now(),feed:p.feed||'live',t:p
 });
 setInterval(loadCandles, 2000);
 setInterval(() => { if ($('domPane').classList.contains('on')) loadDom(); }, 1000);
-setInterval(() => { loadAccount(); if ($('watch').classList.contains('on')) renderWatch(); }, 2000);
+setInterval(() => { loadAccount(); if ($('watch').classList.contains('on')) renderWatch(); }, 1000);
 setInterval(() => { if (S.replay.state !== 'off') loadReplay(); }, 1000);
 
 if (!store.get('makerSeen', false)) { $('maker').classList.add('open'); }
@@ -2823,7 +2838,7 @@ async function loadBbWmr(){loadProb();try{
   '<div style="display:flex;height:16px;border-radius:4px;overflow:hidden;font-weight:700;font-size:11px">'
   +'<div style="background:#16c784;flex:'+bp+';display:flex;align-items:center;justify-content:center">Bulls '+bp.toFixed(0)+'%</div>'
   +'<div style="background:#ea3943;flex:'+(100-bp)+';display:flex;align-items:center;justify-content:center">Bears '+(100-bp).toFixed(0)+'%</div></div>'
-  +'<div style="margin-top:5px">Bulls '+bulls.toFixed(2)+' · Bears '+bears.toFixed(2)+' <span style="color:#9aa4b2">(sign bhool jao, bara number jeet-ta hai)</span></div>'
+  +'<div style="margin-top:5px">Bulls '+bulls.toFixed(Math.abs(bulls)<0.01?5:Math.abs(bulls)<1?4:2)+' · Bears '+bears.toFixed(Math.abs(bears)<0.01?5:Math.abs(bears)<1?4:2)+' <span style="color:#9aa4b2">(sign bhool jao, bara number jeet-ta hai)</span></div>'
   +'<div class="kwmr" style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>'<span>'+tf+' <b style="color:'+(v==null?'var(--muted)':v>=V.wmrHi?'var(--down)':v<=V.wmrLo?'var(--up)':'var(--text)')+'">'+(v==null?'—':v.toFixed(0))+'</b></span>').join('')+'</div>'
   +'<div style="margin-top:5px"><b>Taker flow (Binance):</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
 }catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
@@ -2904,7 +2919,7 @@ window.__kingToggleScan=toggleScan;
  b.onclick=()=>{const f=window.__kingFeed,age=f?Math.round((Date.now()-f.at)/1000):null;
   alert('Data source: Binance USD-M Futures live WebSocket (aggTrade + markPrice + bookTicker).\nLast update: '+(age==null?'abhi nahi aya':age+' sec pehle')+'\n5 sec se zyada purana ho to badge DELAYED, 15 sec par FEED RUKA dikhata hai aur trade band ho jata hai.')};
  upd();setInterval(upd,1000)})();
-loadBbWmr();setInterval(loadBbWmr,30000);
+loadBbWmr();setInterval(loadBbWmr,10000);
 
 /* ---------- chart par OB / FVG / BOS / SR / VPVR / POC / EMA / WMR ---------- */
 function swings(b,lo,hi){const H=[],L=[];for(let i=Math.max(2,lo);i<=Math.min(hi,b.length-3);i++){
