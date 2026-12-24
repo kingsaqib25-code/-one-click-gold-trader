@@ -100,9 +100,24 @@ main{display:grid;grid-template-columns:44px minmax(0,1fr) 300px;min-height:0}
 .summary{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;display:grid;gap:4px}
 .summary div{display:flex;justify-content:space-between}
 .summary span:first-child{color:var(--muted)}
-.submit{border-radius:7px;padding:11px;font-weight:700;font-size:13px}
+.submit{border-radius:7px;padding:11px;font-weight:700;font-size:13px;position:sticky;bottom:0;z-index:3}
+.summary{font-size:11px}
+.ticket{gap:8px}
 .submit.buy{background:var(--up);color:#04140d}.submit.sell{background:var(--down);color:#fff}
 .submit:disabled{opacity:.5;cursor:default}
+.seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:2px;gap:2px}
+.seg2 button{padding:5px 2px;border-radius:4px;color:var(--muted);font-weight:700;font-size:11px}
+.seg2 button.on{background:var(--accent);color:#04140d}
+.levrow{display:flex;align-items:center;gap:8px}
+.levrow input[type=range]{flex:1;accent-color:var(--accent)}
+.levrow b{font-family:var(--mono);min-width:38px;text-align:right}
+.checks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:10.5px;color:var(--muted)}
+.checks label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.checks select{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:3px;color:var(--text)}
+.paperbar{border:1.5px solid #f0b90b;border-radius:7px;padding:7px 9px;font-size:11px;line-height:1.45;background:#f0b90b14}
+.paperbar b{color:#f0b90b}
+.realbtn{width:100%;border:1px dashed var(--muted);border-radius:7px;padding:8px;font-weight:700;color:var(--muted)}
+.summary div.warn span:last-child{color:#f0b90b;font-weight:700}
 .msg{border-radius:6px;padding:7px 10px;font-weight:600;display:none}
 .msg.ok{display:block;background:#16c7841c;color:var(--up);border:1px solid #16c78440}
 .msg.err{display:block;background:#ea39431c;color:#ff8a92;border:1px solid #ea394340}
@@ -185,7 +200,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
 <header>
   <div class="brand"><i>◢</i>OpenTick</div>
   <div class="sym">
-    <button class="sym-btn" id="symBtn"><span id="symName">BTCUSD</span><span class="mono" id="symLast">—</span><span class="pill" id="symChg">0.00%</span>▾</button>
+    <button class="sym-btn" id="symBtn"><span id="symName">BTCUSDT</span><span class="mono" id="symLast">—</span><span class="pill" id="symChg">0.00%</span>▾</button>
     <div class="menu" id="symMenu"></div>
   </div>
   <span class="pill bid" id="hdrBid">—</span><span class="pill ask" id="hdrAsk">—</span>
@@ -227,14 +242,19 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     </div>
     <div class="pane on" id="ticket">
       <div class="ticket">
-        <div class="head"><span>NEW ORDER</span><span class="mono" id="tkSym">BTCUSD</span></div>
+        <div class="head"><span>USD-M FUTURES ORDER</span><span class="mono" id="tkSym">BTCUSDT</span></div>
+        <div class="paperbar"><b>PAPER $100</b> · Binance Futures live price/mark/funding<br>Real account <b>connected nahi</b> hai — yehi hisaab real par lagega.</div>
+        <div class="two">
+          <div><div class="lbl">Margin mode</div><div class="seg2" id="tkMarginMode"><button data-m="isolated" class="on">Isolated</button><button data-m="cross">Cross</button></div></div>
+          <div><div class="lbl">Leverage (max 20x)</div><div class="levrow"><input type="range" id="tkLev" min="1" max="20" step="1" value="10"><b id="tkLevVal">10x</b></div></div>
+        </div>
         <div class="bs">
           <button class="buy on" id="tkBuy"><small>BUY</small><span id="tkAsk">—</span></button>
           <button class="sell" id="tkSell"><small>SELL</small><span id="tkBid">—</span></button>
         </div>
         <div>
           <div class="lbl">Order type</div>
-          <div class="seg" id="tkKinds"><button data-k="MARKET" class="on">MARKET</button><button data-k="LIMIT">LIMIT</button><button data-k="STOP">STOP</button><button data-k="STOP_LIMIT">STOP LMT</button></div>
+          <div class="seg" id="tkKinds"><button data-k="MARKET" class="on">MARKET</button><button data-k="LIMIT">LIMIT</button><button data-k="STOP">STOP MKT</button><button data-k="STOP_LIMIT">STOP LMT</button></div>
         </div>
         <div id="tkPriceRow" style="display:none">
           <div class="two">
@@ -243,21 +263,42 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
           </div>
         </div>
         <div>
-          <div class="lbl">Volume (units)</div>
-          <div class="field"><button id="tkMinus">−</button><input id="tkQty" inputmode="decimal" value="0.1" /><button id="tkPlus">+</button></div>
+          <div class="lbl" id="tkAmtLbl">Margin (USDT)</div>
+          <div class="seg2" id="tkAmtMode" style="margin-bottom:6px"><button data-a="margin" class="on">Margin USDT</button><button data-a="qty">Qty (coin)</button></div>
+          <div class="field"><button id="tkMinus">−</button><input id="tkQty" inputmode="decimal" value="10" /><button id="tkPlus">+</button></div>
           <div class="presets" id="tkPresets"></div>
+        </div>
+        <div class="checks">
+          <label>TIF <select id="tkTif"><option>GTC</option><option>IOC</option><option>FOK</option></select></label>
+          <label>Trigger <select id="tkTrig"><option value="MARK">Mark</option><option value="LAST">Last</option></select></label>
+          <label><input type="checkbox" id="tkPost"> Post Only</label>
+          <label><input type="checkbox" id="tkReduce"> Reduce Only</label>
         </div>
         <div class="two">
           <div><div class="lbl">Take profit</div><input id="tkTp" inputmode="decimal" placeholder="Optional" /></div>
           <div><div class="lbl">Stop loss</div><input id="tkSl" inputmode="decimal" placeholder="Optional" /></div>
         </div>
         <div class="summary mono">
+          <div><span>Entry est. (bid/ask)</span><span id="tkEntry">—</span></div>
+          <div><span>Mark price</span><span id="tkMark">—</span></div>
+          <div><span>Qty</span><span id="tkQtyOut">—</span></div>
           <div><span>Notional</span><span id="tkNotional">—</span></div>
-          <div><span>Margin required (10×)</span><span id="tkMargin">—</span></div>
-          <div><span>Commission (0.04%)</span><span id="tkFee">—</span></div>
+          <div><span>Initial margin</span><span id="tkMargin">—</span></div>
+          <div><span id="tkFeeLbl">Open fee (taker 0.05%)</span><span id="tkFee">—</span></div>
+          <div><span>Close fee est. (taker)</span><span id="tkFeeClose">—</span></div>
+          <div><span>Round-trip fees</span><span id="tkFeeRt">—</span></div>
+          <div><span>Break-even price</span><span id="tkBE">—</span></div>
+          <div class="warn"><span>Liquidation price est.</span><span id="tkLiq">—</span></div>
+          <div><span>Maint. margin (MMR)</span><span id="tkMaint">—</span></div>
+          <div><span>Funding / next</span><span id="tkFunding">—</span></div>
+          <div><span>TP par net P&amp;L / ROE</span><span id="tkTpPnl">—</span></div>
+          <div><span>SL par net P&amp;L / ROE</span><span id="tkSlPnl">—</span></div>
           <div><span>Free margin</span><span id="tkFree">—</span></div>
+          <div><span>Max qty (free × lev)</span><span id="tkMaxQty">—</span></div>
+          <div><span>Binance filter</span><span id="tkFilter">—</span></div>
         </div>
         <button class="submit buy" id="tkSubmit">Buy</button>
+        <button class="realbtn" id="realBtn">🔒 Real Binance account connect (baad me, secure tareeqa)</button>
         <div class="msg" id="tkMsg"></div>
       </div>
     </div>
@@ -271,8 +312,8 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       <button data-p="bPos" class="on">Positions <span id="nPos"></span></button><button data-p="bOrd">Orders <span id="nOrd"></span></button><button data-p="bHist">History</button><button data-p="bFills">Fills</button><button data-p="bAlerts">Alerts <span id="nAl"></span></button>
     </div>
     <div class="acct">
-      <span><b>Balance</b><span id="aBal">—</span></span><span><b>Equity</b><span id="aEq">—</span></span><span><b>Margin</b><span id="aMar">—</span></span><span><b>Free</b><span id="aFree">—</span></span><span><b>Unrealized</b><span id="aUn">—</span></span><span><b>Realized</b><span id="aRe">—</span></span>
-      <button class="act" id="resetAcct" title="Back to $100,000">Reset</button>
+      <span><b>Balance</b><span id="aBal">—</span></span><span><b>Equity</b><span id="aEq">—</span></span><span><b>Margin</b><span id="aMar">—</span></span><span><b>Free</b><span id="aFree">—</span></span><span><b>Unrealized</b><span id="aUn">—</span></span><span><b>Realized</b><span id="aRe">—</span></span><span><b>Fees</b><span id="aFees">—</span></span><span><b>Funding</b><span id="aFund">—</span></span><span><b>Margin ratio</b><span id="aRatio">—</span></span>
+      <button class="act" id="resetAcct" title="Back to $100">Reset $100</button>
       <a class="credit" href="https://x.com/intent/follow?screen_name=RitOnchain" target="_blank" rel="noopener" title="Follow the creator on X"><i class="pfp"></i>Built by @RitOnchain</a>
     </div>
   </div>
@@ -291,13 +332,17 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
 (function (root) {
   'use strict';
 
-  const SCALE = 1000000;
-  const INITIAL_EQUITY_MICRO = 100000000000;
-  const FEE_BPS = 4;
-  const LEVERAGE = 10;
+  const SCALE = 1000;
+  const INITIAL_EQUITY_MICRO = 100000; // $100 paper balance (micro-USDT)
+  const MAKER_BPS = 2, TAKER_BPS = 5; // Binance USD-M regular user: maker 0.02%, taker 0.05%
+  const LEVERAGE = 10, MAX_LEVERAGE = 20; // 20x cap: Binance new futures accounts are capped at 20x for 30 days
+  // Tier-1 maintenance margin rate (bps) + liquidation clearance fee (bps) per symbol id.
+  // $100 at <=20x is always tier 1. Unknown alts use a conservative 1.00% MMR / 1.50% clearance.
+  const MMR_BPS = { 1: 40, 2: 40, 3: 50, 4: 50, 5: 50, 6: 65, 7: 100, 8: 50, 9: 100, 10: 100, 11: 100, 12: 100, 13: 100, 14: 100, 15: 100, 16: 100, 17: 100, 18: 100, 19: 100, 20: 100 };
+  const LIQ_FEE_BPS = { 1: 125, 2: 125, 4: 125, 5: 125, 7: 125, 10: 125, 17: 125, 18: 125, 19: 125, 20: 125 };
   const HISTORY_LIMIT = 500;
   // The same limits as the Rattle engine and server.
-  const MAX_PENDING_ORDERS = 200, MAX_POSITIONS = 200, MAX_ALERTS = 200, MAINTENANCE_DIVISOR = 2;
+  const MAX_PENDING_ORDERS = 200, MAX_POSITIONS = 200, MAX_ALERTS = 200;
   const MAX_INPUT_VALUE = 1e9;
   const TF_SECS = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800 };
 
@@ -474,7 +519,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   const big = BigInt;
   const notional = (price, qty) => Number((big(price) * big(qty)) / big(SCALE));
   const pnlMicro = (side, entry, mark, qty) => Number((big(side === 'LONG' ? mark - entry : entry - mark) * big(qty)) / big(SCALE));
-  const feeMicro = (n) => Number((big(n) * big(FEE_BPS)) / 10000n);
+  const feeMicro = (n, bps = TAKER_BPS) => Number((big(n) * big(bps)) / 10000n);
   const toMicro = (v) => Math.round(v * SCALE);
   const fromMicro = (v) => v / SCALE;
 
@@ -500,74 +545,207 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   const pushBounded = (list, x) => { if (list.length >= HISTORY_LIMIT) list.shift(); list.push(x); };
 
   class PaperEngine {
-    constructor() { this.lastPrices = new Map(); this.nextId = 1; this.rejectedTotal = 0; this.reset(); }
+    constructor() {
+      this.lastPrices = new Map(); this.quotes = new Map(); this.settings = new Map(); this.filters = {};
+      this.nextId = 1; this.rejectedTotal = 0; this.tradingLocked = false; this.pendingEvents = [];
+      this.reset();
+    }
     reset() {
-      this.balance = INITIAL_EQUITY_MICRO; this.realized = 0; this.fees = 0;
-      this.orders = []; this.positions = []; this.fills = []; this.closed = [];
-      // Pending orders that could not be filled when their price came (not enough margin then).
+      this.balance = INITIAL_EQUITY_MICRO; this.realized = 0; this.fees = 0; this.fundingTotal = 0;
+      this.orders = []; this.positions = []; this.fills = []; this.closed = []; this.fundingEvents = [];
       this.rejected = [];
     }
     allocId() { return this.nextId++; }
     lastPrice(sym) { return this.lastPrices.get(sym); }
     setLastPrice(sym, p) { this.lastPrices.set(sym, p); }
+    setQuote(sym, q) { if (q) this.quotes.set(sym, { ...(this.quotes.get(sym) || {}), ...q }); }
+    quote(sym) { return this.quotes.get(sym) || {}; }
+    setting(sym) { return this.settings.get(sym) || { leverage: LEVERAGE, isolated: true }; }
+    setSettings(sym, leverage, isolated) {
+      const lev = Math.max(1, Math.min(MAX_LEVERAGE, Math.round(leverage || LEVERAGE)));
+      const cur = this.setting(sym), iso = isolated === undefined ? cur.isolated : !!isolated;
+      const pos = this.positions.find((x) => x.symbolId === sym);
+      if (iso !== cur.isolated && (pos || this.orders.some((o) => o.symbolId === sym)))
+        throw new EngineError('Margin mode change nahi hoga: pehle is symbol ki position/order band karo (Binance rule)');
+      if (pos && lev !== pos.leverage) {
+        const newMargin = Math.trunc(notional(pos.entry, pos.qty) / lev);
+        if (newMargin > pos.margin && newMargin - pos.margin > this.snapshot().freeMargin)
+          throw new EngineError(ERR.InsufficientMargin);
+        pos.margin = newMargin; pos.leverage = lev;
+      }
+      this.settings.set(sym, { leverage: lev, isolated: iso });
+      return this.settings.get(sym);
+    }
+    mmrBps(sym) { return (this.filters[sym] && this.filters[sym].mmrBps) || MMR_BPS[sym] || 100; }
+    maintOf(p, markMicro) { return Math.trunc(notional(markMicro || p.mark, p.qty) * this.mmrBps(p.symbolId) / 10000); }
+    liqPrice(p) {
+      // Binance isolated formula (cum=0 in tier 1): LP=(WB - side*Q*EP)/(Q*MMR - side*Q)
+      let wb = p.margin - (p.costs || 0);
+      if (!p.isolated) {
+        wb = this.balance;
+        for (const o of this.positions) if (o.id !== p.id) wb += o.pnl - this.maintOf(o);
+      }
+      const side = p.side === 'LONG' ? 1 : -1, q = p.qty / SCALE, ep = p.entry / SCALE, mmr = this.mmrBps(p.symbolId) / 10000;
+      const lp = ((wb / SCALE) - side * q * ep) / (q * mmr - side * q);
+      return lp > 0 ? Math.round(lp * SCALE) : 0;
+    }
     snapshot() {
-      let margin = 0, unreal = 0;
-      for (const p of this.positions) { margin += p.margin; unreal += p.pnl; }
+      let margin = 0, unreal = 0, maint = 0;
+      for (const p of this.positions) { margin += p.margin; unreal += p.pnl; maint += this.maintOf(p); }
       for (const o of this.orders) margin += o.reserved;
       const equity = this.balance + unreal;
       return { balance: this.balance, equity, marginUsed: margin, freeMargin: Math.max(0, equity - margin),
-               realizedPnl: this.realized, unrealizedPnl: unreal, fees: this.fees };
+               realizedPnl: this.realized, unrealizedPnl: unreal, fees: this.fees, funding: this.fundingTotal,
+               maintMargin: maint, marginRatio: equity > 0 ? maint / equity : (maint > 0 ? 1 : 0) };
     }
-    placeOrder(sym, side, kind, qty, limit, stop, sl, tp, now) {
+    fillPrice(sym, side) {
+      const q = this.quote(sym);
+      const px = side === 'LONG' ? q.ask : q.bid;
+      return px > 0 ? px : (this.lastPrice(sym) || 0);
+    }
+    placeOrder(sym, side, kind, qty, limit, stop, sl, tp, now, opts = {}) {
+      if (this.tradingLocked) throw new EngineError('Live Binance Futures feed nahi hai — fake price par trade band hai');
       if (!(qty > 0)) throw new EngineError(ERR.InvalidQuantity);
-      if (this.positions.length >= MAX_POSITIONS) throw new EngineError(ERR.TooManyPositions);
+      const set = this.setSettings(sym, opts.leverage, opts.isolated);
       const last = this.lastPrice(sym);
       if (!(last > 0)) throw new EngineError(ERR.NoMarketPrice);
+      const q = this.quote(sym);
       let ref;
-      if (kind === 'MARKET') ref = last;
+      if (kind === 'MARKET') ref = this.fillPrice(sym, side);
       else if (kind === 'LIMIT' || kind === 'STOP_LIMIT') { if (!(limit > 0)) throw new EngineError(ERR.InvalidPrice); ref = limit; }
       else ref = stop;
       if ((kind === 'STOP' || kind === 'STOP_LIMIT') && !(stop > 0)) throw new EngineError(ERR.InvalidPrice);
       if (!protectiveOk(side, ref, sl, tp)) throw new EngineError(ERR.InvalidPrice);
-      const req = Math.trunc(notional(ref, qty) / LEVERAGE);
-      if (req + feeMicro(notional(ref, qty)) > this.snapshot().freeMargin) throw new EngineError(ERR.InsufficientMargin);
-      // Stop and Stop-Limit orders whose stop the market has already reached.
-      const stopHit = (kind === 'STOP' || kind === 'STOP_LIMIT') && stopReached(side, stop, last);
-      const fillsNow = kind === 'MARKET' || (kind === 'LIMIT' && limitReached(side, limit, last))
-        || (kind === 'STOP' && stopHit) || (kind === 'STOP_LIMIT' && stopHit && limitReached(side, limit, last));
+      const f = this.filters[sym];
+      if (f) {
+        if (f.stepMicro > 0 && qty % f.stepMicro !== 0) throw new EngineError(`Quantity step ${f.step} ka multiple hona chahiye`);
+        if (f.minQtyMicro > 0 && qty < f.minQtyMicro) throw new EngineError(`Minimum quantity ${f.minQty} hai`);
+        if (f.minNotional > 0 && notional(ref, qty) / SCALE < f.minNotional) throw new EngineError(`Minimum notional $${f.minNotional} hai (Binance filter)`);
+      }
+      const existing = this.positions.find((x) => x.symbolId === sym);
+      let reduceOnly = !!opts.reduceOnly;
+      if (reduceOnly) {
+        if (!existing || existing.side === side) throw new EngineError('Reduce Only: opposite position nahi hai');
+        qty = Math.min(qty, existing.qty);
+      }
+      const marketable = kind === 'MARKET' || (kind === 'LIMIT' && (side === 'LONG' ? q.ask > 0 && q.ask <= limit : q.bid > 0 && q.bid >= limit));
+      if (opts.postOnly && marketable && kind !== 'MARKET') throw new EngineError('Post Only reject: order foran fill ho jata (maker nahi banta)');
+      const stopTrigPrice = (opts.triggerType === 'LAST' ? last : (q.mark > 0 ? q.mark : last));
+      const stopHit = (kind === 'STOP' || kind === 'STOP_LIMIT') && stopReached(side, stop, stopTrigPrice);
+      const fillsNow = marketable || (kind === 'STOP' && stopHit)
+        || (kind === 'STOP_LIMIT' && stopHit && (side === 'LONG' ? q.ask > 0 && q.ask <= limit : q.bid > 0 && q.bid >= limit));
+      const tif = String(opts.tif || 'GTC').toUpperCase();
+      // Margin needed: reduce-only needs none; opposite order only needs margin for the flip part.
+      let marginQty = qty;
+      if (reduceOnly) marginQty = 0;
+      else if (existing && existing.side !== side) marginQty = Math.max(0, qty - existing.qty);
+      else if (existing && existing.side === side) marginQty = qty;
+      const req = marginQty > 0 ? Math.trunc(notional(ref, marginQty) / set.leverage) : 0;
+      const feeEst = feeMicro(notional(ref, qty), fillsNow ? TAKER_BPS : MAKER_BPS);
+      if (req + feeEst > this.snapshot().freeMargin + (existing && existing.side !== side ? existing.margin : 0))
+        throw new EngineError(ERR.InsufficientMargin);
+      if (!fillsNow && (tif === 'IOC' || tif === 'FOK'))
+        throw new EngineError(tif + ' order cancel: price par foran fill nahi hua');
       if (!fillsNow && this.orders.length >= MAX_PENDING_ORDERS) throw new EngineError(ERR.TooManyOrders);
-      // A Stop-Limit keeps its kind; `triggered` says its stop has been hit.
       const order = { id: this.allocId(), symbolId: sym, side, kind, status: 'PENDING', triggered: kind === 'STOP_LIMIT' && stopHit,
-                      qty, limit, stop, sl, tp, reserved: req, createdMs: now };
-      if (fillsNow) { order.status = 'FILLED'; order.reserved = 0; this.executeFill(order, last, now); }
-      else this.orders.push(order);
+                      qty, limit, stop, sl, tp, reserved: fillsNow ? 0 : req, createdMs: now,
+                      leverage: set.leverage, isolated: set.isolated, tif, postOnly: !!opts.postOnly,
+                      reduceOnly, triggerType: opts.triggerType === 'LAST' ? 'LAST' : 'MARK' };
+      if (fillsNow) {
+        order.status = 'FILLED';
+        const px = kind === 'LIMIT' || kind === 'STOP_LIMIT'
+          ? (side === 'LONG' ? Math.min(limit, q.ask || limit) : Math.max(limit, q.bid || limit))
+          : this.fillPrice(sym, side);
+        this.executeFill(order, px, now, TAKER_BPS);
+      } else this.orders.push(order);
       return order;
     }
-    executeFill(order, price, now) {
-      const n = notional(price, order.qty), fee = feeMicro(n);
+    executeFill(order, price, now, feeBps) {
+      const n = notional(price, order.qty), fee = feeMicro(n, feeBps);
       this.balance -= fee; this.fees += fee;
-      pushBounded(this.fills, { id: this.allocId(), orderId: order.id, symbolId: order.symbolId, side: order.side, qty: order.qty, price, fee, ms: now });
-      this.positions.push({ id: this.allocId(), symbolId: order.symbolId, side: order.side, qty: order.qty, entry: price, mark: price,
-                            sl: order.sl, tp: order.tp, margin: Math.trunc(n / LEVERAGE), pnl: 0, openedMs: now });
+      pushBounded(this.fills, { id: this.allocId(), orderId: order.id, symbolId: order.symbolId, side: order.side, qty: order.qty, price, fee, feeBps, ms: now });
+      const mark = this.quote(order.symbolId).mark || price;
+      const existing = this.positions.find((x) => x.symbolId === order.symbolId);
+      const newMargin = (qty) => Math.trunc(notional(price, qty) / order.leverage);
+      if (!existing) {
+        if (order.reduceOnly) return;
+        this.positions.push({ id: this.allocId(), symbolId: order.symbolId, side: order.side, qty: order.qty, entry: price, mark,
+          sl: order.sl, tp: order.tp, margin: newMargin(order.qty), pnl: pnlMicro(order.side, price, mark, order.qty),
+          leverage: order.leverage, isolated: order.isolated, triggerType: order.triggerType,
+          costs: fee, fundingPaid: 0, entryFee: fee, lastFunding: 0, openedMs: now });
+        return;
+      }
+      if (existing.side === order.side) {
+        const totalQty = existing.qty + order.qty;
+        existing.entry = Math.round((existing.entry * existing.qty + price * order.qty) / totalQty);
+        existing.qty = totalQty; existing.margin += newMargin(order.qty); existing.costs += fee; existing.entryFee += fee;
+        existing.leverage = order.leverage; existing.mark = mark;
+        existing.pnl = pnlMicro(existing.side, existing.entry, mark, existing.qty);
+        if (order.sl > 0) existing.sl = order.sl;
+        if (order.tp > 0) existing.tp = order.tp;
+        return;
+      }
+      // One-way mode: opposite order pehle position kam/band karta hai, bacha hua flip hota hai.
+      const closeQty = Math.min(existing.qty, order.qty);
+      const pnl = pnlMicro(existing.side, existing.entry, price, closeQty);
+      this.balance += pnl; this.realized += pnl;
+      const frac = closeQty / existing.qty;
+      pushBounded(this.closed, { id: existing.id, symbolId: existing.symbolId, side: existing.side, qty: closeQty,
+        entry: existing.entry, exit: price, pnl, fee: Math.round(fee * closeQty / order.qty),
+        funding: Math.round((existing.fundingPaid || 0) * frac), reason: order.qty > existing.qty ? 'FLIP' : 'REDUCE',
+        partial: closeQty < existing.qty, remaining: existing.qty - closeQty, ms: now });
+      const rem = existing.qty - closeQty;
+      if (rem > 0) {
+        existing.qty = rem;
+        existing.margin = Math.round(existing.margin * rem / (rem + closeQty));
+        existing.costs = Math.round((existing.costs || 0) * rem / (rem + closeQty));
+        existing.fundingPaid = Math.round((existing.fundingPaid || 0) * rem / (rem + closeQty));
+        existing.mark = mark; existing.pnl = pnlMicro(existing.side, existing.entry, mark, rem);
+        return;
+      }
+      this.positions.splice(this.positions.indexOf(existing), 1);
+      const flipQty = order.qty - closeQty;
+      if (flipQty > 0 && !order.reduceOnly) {
+        const flipFee = Math.round(fee * flipQty / order.qty);
+        this.positions.push({ id: this.allocId(), symbolId: order.symbolId, side: order.side, qty: flipQty, entry: price, mark,
+          sl: order.sl, tp: order.tp, margin: newMargin(flipQty), pnl: pnlMicro(order.side, price, mark, flipQty),
+          leverage: order.leverage, isolated: order.isolated, triggerType: order.triggerType,
+          costs: flipFee, fundingPaid: 0, entryFee: flipFee, lastFunding: 0, openedMs: now });
+      }
     }
     closePosition(id, qty, now, reason = 'MANUAL') {
       if (qty < 0) throw new EngineError(ERR.InvalidQuantity);
       const idx = this.positions.findIndex((p) => p.id === id);
       if (idx < 0) throw new EngineError(ERR.PositionNotFound);
       const pos = this.positions[idx];
-      const exit = this.lastPrice(pos.symbolId) ?? pos.mark;
+      const exit = this.fillPrice(pos.symbolId, pos.side === 'LONG' ? 'SHORT' : 'LONG') || pos.mark;
       const cq = qty === 0 || qty >= pos.qty ? pos.qty : qty;
       const pnl = pnlMicro(pos.side, pos.entry, exit, cq);
-      const fee = feeMicro(notional(exit, cq));
+      const feeBps = reason === 'LIQUIDATION' ? (LIQ_FEE_BPS[pos.symbolId] || 150) : TAKER_BPS;
+      let fee = feeMicro(notional(exit, cq), feeBps);
+      if (reason === 'LIQUIDATION' && pos.isolated) {
+        // Isolated: nuqsan sirf us position ke margin tak (entry fee/funding pehle kat chuke).
+        const cap = -Math.max(0, Math.round((pos.margin - (pos.costs || 0)) * cq / pos.qty));
+        if (pnl - fee < cap) fee = pnl - cap;
+      }
+      if (reason === 'LIQUIDATION' && this.balance + pnl - fee < 0) fee = this.balance + pnl;
       this.balance += pnl - fee; this.realized += pnl; this.fees += fee;
+      const frac = cq / pos.qty;
+      const fundingPart = Math.round((pos.fundingPaid || 0) * frac);
       if (cq === pos.qty) this.positions.splice(idx, 1);
       else {
         const rem = pos.qty - cq;
-        this.positions[idx] = { ...pos, qty: rem, margin: Number((big(pos.margin) * big(rem)) / big(pos.qty)), pnl: pnlMicro(pos.side, pos.entry, exit, rem) };
+        pos.qty = rem; pos.margin = Math.round(pos.margin * rem / (rem + cq));
+        pos.costs = Math.round((pos.costs || 0) * rem / (rem + cq));
+        pos.fundingPaid = Math.round((pos.fundingPaid || 0) * rem / (rem + cq));
+        pos.entryFee = Math.round((pos.entryFee || 0) * rem / (rem + cq));
+        pos.pnl = pnlMicro(pos.side, pos.entry, pos.mark, rem);
       }
-      pushBounded(this.fills, { id: this.allocId(), orderId: 0, symbolId: pos.symbolId, side: pos.side === 'LONG' ? 'SHORT' : 'LONG', qty: cq, price: exit, fee, ms: now });
-      const closed = { id: pos.id, symbolId: pos.symbolId, side: pos.side, qty: cq, entry: pos.entry, exit, pnl, fee, reason,
-                       partial: cq < pos.qty, remaining: pos.qty - cq, ms: now };
+      pushBounded(this.fills, { id: this.allocId(), orderId: 0, symbolId: pos.symbolId, side: pos.side === 'LONG' ? 'SHORT' : 'LONG', qty: cq, price: exit, fee, feeBps, ms: now });
+      const closed = { id: pos.id, symbolId: pos.symbolId, side: pos.side, qty: cq, entry: pos.entry, exit, pnl, fee,
+                       funding: fundingPart, reason, partial: cq < pos.qty + cq && cq < (cq + (pos.qty || 0)) && frac < 1,
+                       remaining: Math.max(0, Math.round(cq / frac) - cq), ms: now };
+      closed.partial = frac < 1;
       pushBounded(this.closed, closed);
       return closed;
     }
@@ -584,51 +762,107 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     }
     maintenanceMargin() {
       let used = 0;
-      for (const p of this.positions) used += p.margin;
-      return Math.trunc(used / MAINTENANCE_DIVISOR);
+      for (const p of this.positions) used += this.maintOf(p);
+      return used;
     }
-    mark(sym, price, now) {
+    applyFunding(sym, now) {
+      const q = this.quote(sym);
+      if (!(q.mark > 0) || !isFinite(q.fundingRate)) return;
+      // Settlement ke baad stream nextFunding aage badha deta hai; purani due time yaad rakho.
+      this.fundingClock = this.fundingClock || {};
+      const prev = this.fundingClock[sym];
+      let due = null;
+      if (prev && prev.next && now >= prev.next && prev.next !== q.nextFunding) due = prev;
+      else if (q.nextFunding && now >= q.nextFunding) due = { next: q.nextFunding, rate: q.fundingRate };
+      if (q.nextFunding) this.fundingClock[sym] = { next: q.nextFunding, rate: q.fundingRate };
+      if (!due) return;
+      for (const p of this.positions) {
+        if (p.symbolId !== sym || p.openedMs >= due.next || p.lastFunding === due.next) continue;
+        const cash = Math.round(-(p.side === 'LONG' ? 1 : -1) * notional(q.mark, p.qty) * due.rate);
+        this.balance += cash; p.fundingPaid = (p.fundingPaid || 0) - cash; p.costs = (p.costs || 0) - cash;
+        this.fundingTotal -= cash; p.lastFunding = due.next;
+        const ev = { symbolId: sym, side: p.side, qty: p.qty, rate: due.rate, cash, ms: due.next };
+        pushBounded(this.fundingEvents, ev);
+        this.pendingEvents.push({ type: 'funding', funding: { ...ev, qty: fromMicro(ev.qty), cash: fromMicro(ev.cash) } });
+      }
+    }
+    mark(sym, price, now, quote) {
       this.setLastPrice(sym, price);
-      // 0. Value this symbol's positions at the new price first, so the margin check for
-      //    fills below sees the account as it stands at this price.
-      for (const p of this.positions) if (p.symbolId === sym) { p.mark = price; p.pnl = pnlMicro(p.side, p.entry, price, p.qty); }
-      // 1. Pending orders. A Stop-Limit whose stop is hit is marked triggered and rests as a limit.
+      if (quote) this.setQuote(sym, quote);
+      const q = this.quote(sym);
+      const markPx = q.mark > 0 ? q.mark : price;
+      for (const p of this.positions) if (p.symbolId === sym) { p.mark = markPx; p.pnl = pnlMicro(p.side, p.entry, markPx, p.qty); }
+      this.applyFunding(sym, now);
+      // Pending orders: limit fills against bid/ask, stop triggers on mark (or last if chosen).
       for (let i = 0; i < this.orders.length;) {
         const o = this.orders[i];
         if (o.symbolId !== sym) { i++; continue; }
-        if (o.kind === 'STOP_LIMIT' && !o.triggered && stopReached(o.side, o.stop, price)) o.triggered = true;
-        const trig = o.kind === 'LIMIT' ? limitReached(o.side, o.limit, price)
-          : o.kind === 'STOP' ? stopReached(o.side, o.stop, price)
-          : o.kind === 'STOP_LIMIT' ? o.triggered && limitReached(o.side, o.limit, price) : false;
-        if (trig) {
-          this.orders.splice(i, 1); o.reserved = 0;
-          // The reservation is released; check the margin the fill needs at this price.
-          const n = notional(price, o.qty), needed = Math.trunc(n / LEVERAGE) + feeMicro(n);
-          if (needed > this.snapshot().freeMargin || this.positions.length >= MAX_POSITIONS) {
-            o.status = 'REJECTED'; pushBounded(this.rejected, o); this.rejectedTotal++;
-          } else { o.status = 'FILLED'; this.executeFill(o, price, now); }
-          continue;
+        const trigPx = o.triggerType === 'LAST' ? price : markPx;
+        if (o.kind === 'STOP_LIMIT' && !o.triggered && stopReached(o.side, o.stop, trigPx)) o.triggered = true;
+        const bookPx = o.side === 'LONG' ? q.ask : q.bid;
+        const limitHit = bookPx > 0 && (o.side === 'LONG' ? bookPx <= o.limit : bookPx >= o.limit);
+        const trig = o.kind === 'LIMIT' ? limitHit
+          : o.kind === 'STOP' ? stopReached(o.side, o.stop, trigPx)
+          : o.kind === 'STOP_LIMIT' ? o.triggered && limitHit : false;
+        if (!trig) { i++; continue; }
+        this.orders.splice(i, 1); o.reserved = 0;
+        const existing = this.positions.find((x) => x.symbolId === sym);
+        if (o.reduceOnly && (!existing || existing.side === o.side)) {
+          o.status = 'CANCELLED'; continue;
         }
-        i++;
+        const px = o.kind === 'STOP' ? this.fillPrice(sym, o.side)
+          : (o.side === 'LONG' ? Math.min(o.limit, bookPx || o.limit) : Math.max(o.limit, bookPx || o.limit));
+        let marginQty = o.reduceOnly ? 0 : (existing && existing.side !== o.side ? Math.max(0, o.qty - existing.qty) : o.qty);
+        const needed = (marginQty > 0 ? Math.trunc(notional(px, marginQty) / o.leverage) : 0) + feeMicro(notional(px, o.qty), o.kind === 'STOP' ? TAKER_BPS : MAKER_BPS);
+        if (needed > this.snapshot().freeMargin + (existing && existing.side !== o.side ? existing.margin : 0)) {
+          o.status = 'REJECTED'; pushBounded(this.rejected, o); this.rejectedTotal++;
+        } else { o.status = 'FILLED'; this.executeFill(o, px, now, o.kind === 'STOP' ? TAKER_BPS : MAKER_BPS); }
       }
       const toClose = [];
       for (const p of this.positions) {
         if (p.symbolId !== sym) continue;
-        p.mark = price; p.pnl = pnlMicro(p.side, p.entry, price, p.qty);
-        const hitSl = p.sl > 0 && (p.side === 'LONG' ? price <= p.sl : price >= p.sl);
-        const hitTp = p.tp > 0 && (p.side === 'LONG' ? price >= p.tp : price <= p.tp);
+        p.mark = markPx; p.pnl = pnlMicro(p.side, p.entry, markPx, p.qty);
+        const trigPx = p.triggerType === 'LAST' ? price : markPx;
+        const hitSl = p.sl > 0 && (p.side === 'LONG' ? trigPx <= p.sl : trigPx >= p.sl);
+        const hitTp = p.tp > 0 && (p.side === 'LONG' ? trigPx >= p.tp : trigPx <= p.tp);
         if (hitSl) toClose.push([p.id, 'STOP_LOSS']); else if (hitTp) toClose.push([p.id, 'TAKE_PROFIT']);
       }
       const closed = toClose.map(([id, r]) => this.closePosition(id, 0, now, r));
-      // 3. Liquidation: while equity is below the maintenance margin, close the biggest loser.
+      // Liquidation: isolated position apne margin par, cross poora account equity par (mark price).
       for (let rounds = 0; this.positions.length && rounds <= MAX_POSITIONS; rounds++) {
-        const maint = this.maintenanceMargin();
-        if (maint <= 0 || this.snapshot().equity >= maint) break;
-        let worst = this.positions[0];
-        for (const p of this.positions) if (p.pnl < worst.pnl) worst = p;
-        closed.push(this.closePosition(worst.id, 0, now, 'LIQUIDATION'));
+        let victim = null;
+        for (const p of this.positions) {
+          if (p.isolated && p.margin - (p.costs || 0) + p.pnl <= this.maintOf(p)) { victim = p; break; }
+        }
+        if (!victim) {
+          const maint = this.maintenanceMargin();
+          if (maint > 0 && this.snapshot().equity <= maint) {
+            victim = this.positions[0];
+            for (const p of this.positions) if (p.pnl < victim.pnl) victim = p;
+          }
+        }
+        if (!victim) break;
+        closed.push(this.closePosition(victim.id, 0, now, 'LIQUIDATION'));
       }
       return closed;
+    }
+    serialize() {
+      return { v: 1, balance: this.balance, realized: this.realized, fees: this.fees, fundingTotal: this.fundingTotal,
+        nextId: this.nextId, positions: this.positions, orders: this.orders, fills: this.fills.slice(-100),
+        closed: this.closed.slice(-100), fundingEvents: this.fundingEvents.slice(-100),
+        settings: [...this.settings.entries()] };
+    }
+    restore(d) {
+      if (!d || d.v !== 1 || !isFinite(d.balance)) return false;
+      this.balance = d.balance; this.realized = d.realized || 0; this.fees = d.fees || 0;
+      this.fundingTotal = d.fundingTotal || 0; this.nextId = d.nextId || 1;
+      this.positions = Array.isArray(d.positions) ? d.positions : [];
+      this.orders = Array.isArray(d.orders) ? d.orders : [];
+      this.fills = Array.isArray(d.fills) ? d.fills : [];
+      this.closed = Array.isArray(d.closed) ? d.closed : [];
+      this.fundingEvents = Array.isArray(d.fundingEvents) ? d.fundingEvents : [];
+      this.settings = new Map(Array.isArray(d.settings) ? d.settings : []);
+      return true;
     }
   }
 
@@ -729,26 +963,26 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     return bars;
   }
   const INSTRUMENTS = [
-    { id: 1, symbol: 'BTCUSD', base: 'BTC', quote: 'USD', tick: 0.01, maxLeverage: 10 },
-    { id: 2, symbol: 'ETHUSD', base: 'ETH', quote: 'USD', tick: 0.01, maxLeverage: 10 },
-    { id: 3, symbol: 'SOLUSD', base: 'SOL', quote: 'USD', tick: 0.01, maxLeverage: 10 },
-    { id: 4, symbol: 'XRPUSD', base: 'XRP', quote: 'USD', tick: 0.0001, maxLeverage: 10 },
-    { id: 5, symbol: 'BNBUSD', base: 'BNB', quote: 'USD', tick: 0.01, maxLeverage: 10 },
-    { id: 6, symbol: 'DOGEUSD', base: 'DOGE', quote: 'USD', tick: 1e-05, maxLeverage: 10 },
-    { id: 7, symbol: 'ADAUSD', base: 'ADA', quote: 'USD', tick: 0.0001, maxLeverage: 10 },
-    { id: 8, symbol: 'AVAXUSD', base: 'AVAX', quote: 'USD', tick: 0.01, maxLeverage: 10 },
-    { id: 9, symbol: 'LINKUSD', base: 'LINK', quote: 'USD', tick: 0.001, maxLeverage: 10 },
-    { id: 10, symbol: 'LTCUSD', base: 'LTC', quote: 'USD', tick: 0.01, maxLeverage: 10 },
-    { id: 11, symbol: 'NEARUSD', base: 'NEAR', quote: 'USD', tick: 0.001, maxLeverage: 10 },
-    { id: 12, symbol: 'UNIUSD', base: 'UNI', quote: 'USD', tick: 0.001, maxLeverage: 10 },
-    { id: 13, symbol: 'ATOMUSD', base: 'ATOM', quote: 'USD', tick: 0.001, maxLeverage: 10 },
-    { id: 14, symbol: 'FILUSD', base: 'FIL', quote: 'USD', tick: 0.001, maxLeverage: 10 },
-    { id: 15, symbol: 'INJUSD', base: 'INJ', quote: 'USD', tick: 0.001, maxLeverage: 10 },
-    { id: 16, symbol: 'PAXGUSD', base: 'PAXG', quote: 'USD', tick: 0.01, maxLeverage: 10 },
-    { id: 17, symbol: 'TRXUSD', base: 'TRX', quote: 'USD', tick: 1e-05, maxLeverage: 10 },
-    { id: 18, symbol: 'DOTUSD', base: 'DOT', quote: 'USD', tick: 0.001, maxLeverage: 10 },
-    { id: 19, symbol: 'BCHUSD', base: 'BCH', quote: 'USD', tick: 0.01, maxLeverage: 10 },
-    { id: 20, symbol: 'XLMUSD', base: 'XLM', quote: 'USD', tick: 1e-05, maxLeverage: 10 },
+    { id: 1, symbol: 'BTCUSDT', base: 'BTC', quote: 'USDT', tick: 0.01, maxLeverage: 20 },
+    { id: 2, symbol: 'ETHUSDT', base: 'ETH', quote: 'USDT', tick: 0.01, maxLeverage: 20 },
+    { id: 3, symbol: 'SOLUSDT', base: 'SOL', quote: 'USDT', tick: 0.01, maxLeverage: 20 },
+    { id: 4, symbol: 'XRPUSDT', base: 'XRP', quote: 'USDT', tick: 0.0001, maxLeverage: 20 },
+    { id: 5, symbol: 'BNBUSDT', base: 'BNB', quote: 'USDT', tick: 0.01, maxLeverage: 20 },
+    { id: 6, symbol: 'DOGEUSDT', base: 'DOGE', quote: 'USDT', tick: 1e-05, maxLeverage: 20 },
+    { id: 7, symbol: 'ADAUSDT', base: 'ADA', quote: 'USDT', tick: 0.0001, maxLeverage: 20 },
+    { id: 8, symbol: 'AVAXUSDT', base: 'AVAX', quote: 'USDT', tick: 0.01, maxLeverage: 20 },
+    { id: 9, symbol: 'LINKUSDT', base: 'LINK', quote: 'USDT', tick: 0.001, maxLeverage: 20 },
+    { id: 10, symbol: 'LTCUSDT', base: 'LTC', quote: 'USDT', tick: 0.01, maxLeverage: 20 },
+    { id: 11, symbol: 'NEARUSDT', base: 'NEAR', quote: 'USDT', tick: 0.001, maxLeverage: 20 },
+    { id: 12, symbol: 'UNIUSDT', base: 'UNI', quote: 'USDT', tick: 0.001, maxLeverage: 20 },
+    { id: 13, symbol: 'ATOMUSDT', base: 'ATOM', quote: 'USDT', tick: 0.001, maxLeverage: 20 },
+    { id: 14, symbol: 'FILUSDT', base: 'FIL', quote: 'USDT', tick: 0.001, maxLeverage: 20 },
+    { id: 15, symbol: 'INJUSDT', base: 'INJ', quote: 'USDT', tick: 0.001, maxLeverage: 20 },
+    { id: 16, symbol: 'PAXGUSDT', base: 'PAXG', quote: 'USDT', tick: 0.01, maxLeverage: 20 },
+    { id: 17, symbol: 'TRXUSDT', base: 'TRX', quote: 'USDT', tick: 1e-05, maxLeverage: 20 },
+    { id: 18, symbol: 'DOTUSDT', base: 'DOT', quote: 'USDT', tick: 0.001, maxLeverage: 20 },
+    { id: 19, symbol: 'BCHUSDT', base: 'BCH', quote: 'USDT', tick: 0.01, maxLeverage: 20 },
+    { id: 20, symbol: 'XLMUSDT', base: 'XLM', quote: 'USDT', tick: 1e-05, maxLeverage: 20 },
   ];
   function minuteHistory(sym, minutes, endSec) {
     const endMin = Math.floor(endSec / 60) * 60;
@@ -773,7 +1007,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     if (v === undefined || v === null || v === '') return 0;
     const n = Number(v);
     if (!Number.isFinite(n)) throw new EngineError(`Parameter '${key}' must be a number`);
-    if (n < 0 || n > MAX_INPUT_VALUE) throw new EngineError(`Parameter '${key}' must be a number from 0 to 1000000000`);
+    if (n < 0 || n > MAX_INPUT_VALUE) throw new EngineError(`Parameter '${key}' must be a number from 0 to 1000000`);
     return n;
   }
   function parseSide(v) {
@@ -788,9 +1022,10 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   const tickError = (tick) => `Prices must be multiples of the tick size ${tick}`;
   const orderOut = (o) => ({ id: o.id, symbolId: o.symbolId, side: o.side, kind: o.kind, status: o.status, triggered: !!o.triggered,
     qty: fromMicro(o.qty), limit: fromMicro(o.limit), stop: fromMicro(o.stop), sl: fromMicro(o.sl), tp: fromMicro(o.tp),
-    reserved: fromMicro(o.reserved), createdMs: o.createdMs });
+    reserved: fromMicro(o.reserved), createdMs: o.createdMs, leverage: o.leverage || LEVERAGE, isolated: o.isolated !== false,
+    tif: o.tif || 'GTC', postOnly: !!o.postOnly, reduceOnly: !!o.reduceOnly, triggerType: o.triggerType || 'MARK' });
   const closedOut = (c) => ({ ...c, qty: fromMicro(c.qty), entry: fromMicro(c.entry), exit: fromMicro(c.exit), pnl: fromMicro(c.pnl),
-    fee: fromMicro(c.fee), remaining: fromMicro(c.remaining || 0), partial: !!c.partial });
+    fee: fromMicro(c.fee), funding: fromMicro(c.funding || 0), remaining: fromMicro(c.remaining || 0), partial: !!c.partial });
 
   class LocalBackend {
     constructor(opts = {}) {
@@ -806,9 +1041,25 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
         return { inst, minutes, dailyOld, last, replay: new Replay(minutes.length), replayTime: 0 };
       });
       this.alerts = []; this.nextAlertId = 1; this.events = []; this.seq = 1; this.listeners = []; this.seenRejected = 0;
+      this.engine.tradingLocked = true; // simulated prices par order kabhi nahi; LiveBackend unlock karta hai
+      this.filtersReady = false; this.lastSave = 0;
+      try {
+        const raw = typeof localStorage !== 'undefined' && localStorage.getItem('king.futuresPaper.v1');
+        if (raw) this.engine.restore(JSON.parse(raw));
+      } catch (_) { /* fresh $100 */ }
       if (opts.autoTick !== false) this.timer = setInterval(() => this.tick(Date.now()), 500);
     }
     market(sym) { const m = this.markets.find((x) => x.inst.id === sym); if (!m) throw new EngineError('Unknown symbol'); return m; }
+    save() {
+      try { if (typeof localStorage !== 'undefined') localStorage.setItem('king.futuresPaper.v1', JSON.stringify(this.engine.serialize())); } catch (_) {}
+      this.lastSave = Date.now();
+    }
+    async setSettings(q) {
+      const m = this.market(q.symbol);
+      const set = this.engine.setSettings(q.symbol, q.leverage, q.isolated);
+      this.save();
+      return { ok: true, ...set, symbol: m.inst.symbol };
+    }
     barsFor(m, tf, cutoff) {
       const all = m.minutes;
       const vis = cutoff == null ? all.length : findBarIndex(all, cutoff) + 1;
@@ -827,14 +1078,16 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     }
     quote(m) {
       const b = syntheticBook(m.inst.id, toMicro(m.last), toMicro(m.inst.tick), 1);
-      return { bid: b.bids[0].p, ask: b.asks[0].p };
+      return { bid: b.bids[0].p, ask: b.asks[0].p, mark: m.last, fundingRate: 0, nextFunding: 0 };
     }
     change24h(m) {
       const bars = m.minutes, now = bars[bars.length - 1].t, i = findBarIndex(bars, now - 86400);
       return i < 0 ? 0 : ((m.last - bars[i].c) / bars[i].c) * 100;
     }
     async instruments() {
-      return this.markets.map((m) => ({ ...m.inst, last: m.last, ...this.quote(m), change24h: this.change24h(m) }));
+      return this.markets.map((m) => ({ ...m.inst, last: m.last, ...this.quote(m), change24h: this.change24h(m),
+        settings: this.engine.setting(m.inst.id), filter: this.engine.filters[m.inst.id] || null,
+        mmrBps: this.engine.mmrBps(m.inst.id), tradingLocked: this.engine.tradingLocked, filtersReady: this.filtersReady }));
     }
     async candles(q) {
       const m = this.market(q.symbol);
@@ -865,13 +1118,19 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       const M = fromMicro;
       return {
         account: { balance: M(s.balance), equity: M(s.equity), marginUsed: M(s.marginUsed), freeMargin: M(s.freeMargin),
-                   unrealizedPnl: M(s.unrealizedPnl), realizedPnl: M(s.realizedPnl), fees: M(s.fees) },
+                   unrealizedPnl: M(s.unrealizedPnl), realizedPnl: M(s.realizedPnl), fees: M(s.fees), funding: M(s.funding),
+                   maintMargin: M(s.maintMargin), marginRatio: s.marginRatio, tradingLocked: e.tradingLocked },
         positions: e.positions.map((p) => ({ id: p.id, symbolId: p.symbolId, side: p.side, qty: M(p.qty), entry: M(p.entry), mark: M(p.mark),
-                                             sl: M(p.sl), tp: M(p.tp), margin: M(p.margin), pnl: M(p.pnl), openedMs: p.openedMs })),
+                                             sl: M(p.sl), tp: M(p.tp), margin: M(p.margin), pnl: M(p.pnl), openedMs: p.openedMs,
+                                             leverage: p.leverage || LEVERAGE, isolated: p.isolated !== false,
+                                             liq: M(e.liqPrice(p)), maint: M(e.maintOf(p)), fundingPaid: M(p.fundingPaid || 0),
+                                             entryFee: M(p.entryFee || 0), roe: p.margin > 0 ? (p.pnl / p.margin) * 100 : 0,
+                                             notional: M(notional(p.mark, p.qty)) })),
         orders: e.orders.map(orderOut),
         fills: e.fills.slice(-100).reverse().map((f) => ({ ...f, qty: M(f.qty), price: M(f.price), fee: M(f.fee) })),
         closed: e.closed.slice(-100).reverse().map(closedOut),
         rejected: e.rejected.slice(-100).reverse().map(orderOut),
+        fundingEvents: (e.fundingEvents || []).slice(-100).reverse().map((f) => ({ ...f, qty: M(f.qty), cash: M(f.cash) })),
       };
     }
     async placeOrder(q) {
@@ -879,14 +1138,36 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       const side = parseSide(q.side);
       const kind = String(q.kind || 'MARKET').toUpperCase();
       if (!KINDS.includes(kind)) throw new EngineError("Parameter 'kind' must be MARKET, LIMIT, STOP or STOP_LIMIT");
-      if (q.qty === undefined || q.qty === null || q.qty === '') throw new EngineError("Parameter 'qty' is required");
-      const qty = toMicro(amount('qty', q.qty));
-      if (!(qty > 0)) throw new EngineError(ERR.InvalidQuantity);
+      if (this.source === 'binance' && !this.filtersReady)
+        throw new EngineError('Binance exchangeInfo filters load nahi hue — order band hai, refresh karo');
+      const set = this.engine.setSettings(q.symbol, q.leverage, q.isolated);
+      const quote = this.quote(m);
+      this.engine.setQuote(q.symbol, { bid: toMicro(quote.bid), ask: toMicro(quote.ask), mark: toMicro(quote.mark || m.last),
+        fundingRate: quote.fundingRate || 0, nextFunding: quote.nextFunding || 0 });
       const [price, stop, sl, tp] = ['price', 'stop', 'sl', 'tp'].map((k) => toMicro(amount(k, q[k])));
+      const ref = kind === 'MARKET' ? (side === 'LONG' ? quote.ask : quote.bid)
+        : kind === 'STOP' ? fromMicro(stop) : fromMicro(price);
+      let qty;
+      if (q.marginUsdt !== undefined && q.marginUsdt !== null && q.marginUsdt !== '') {
+        const marginUsdt = amount('marginUsdt', q.marginUsdt);
+        if (!(marginUsdt > 0) || !(ref > 0)) throw new EngineError('Margin USDT sahi likho');
+        const f = this.engine.filters[q.symbol];
+        const step = f && f.step > 0 ? f.step : 0.001;
+        const rawQty = (marginUsdt * set.leverage) / ref;
+        qty = toMicro(Math.floor(rawQty / step + 1e-9) * step);
+        if (!(qty > 0)) throw new EngineError(`Margin itna kam hai ke minimum quantity bhi nahi banti (step ${step})`);
+      } else {
+        if (q.qty === undefined || q.qty === null || q.qty === '') throw new EngineError("Parameter 'qty' is required");
+        qty = toMicro(amount('qty', q.qty));
+      }
+      if (!(qty > 0)) throw new EngineError(ERR.InvalidQuantity);
       const tick = toMicro(m.inst.tick);
-      if (![price, stop, sl, tp].every((p) => onTick(p, tick))) throw new EngineError(tickError(m.inst.tick));
-      const o = this.engine.placeOrder(q.symbol, side, kind, qty, price, stop, sl, tp, Date.now());
-      return { ok: true, orderId: o.id, filled: o.status === 'FILLED' };
+      if (![price, stop, sl, tp].every((x) => onTick(x, tick))) throw new EngineError(tickError(m.inst.tick));
+      const o = this.engine.placeOrder(q.symbol, side, kind, qty, price, stop, sl, tp, Date.now(), {
+        leverage: set.leverage, isolated: set.isolated, tif: q.tif, postOnly: q.postOnly,
+        reduceOnly: q.reduceOnly, triggerType: q.triggerType });
+      this.save();
+      return { ok: true, orderId: o.id, filled: o.status === 'FILLED', qty: fromMicro(o.qty) };
     }
     async cancelOrder(id) { this.engine.cancelOrder(id); return { ok: true }; }
     // No qty closes the whole position; a qty must be a positive amount.
@@ -896,16 +1177,16 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
         q = toMicro(amount('qty', qty));
         if (!(q > 0)) throw new EngineError("Parameter 'qty' must be greater than zero; leave it out to close the whole position");
       }
-      const c = this.engine.closePosition(id, q, Date.now());
+      const c = this.engine.closePosition(id, q, Date.now()); this.save();
       return { ok: true, realizedPnl: fromMicro(c.pnl), fee: fromMicro(c.fee), partial: c.partial };
     }
     async modifyPosition(id, sl, tp) {
       const slM = toMicro(amount('sl', sl)), tpM = toMicro(amount('tp', tp));
       const p = this.engine.positions.find((x) => x.id === id);
       if (p) { const inst = this.market(p.symbolId).inst; if (!onTick(slM, toMicro(inst.tick)) || !onTick(tpM, toMicro(inst.tick))) throw new EngineError(tickError(inst.tick)); }
-      this.engine.modifyPosition(id, slM, tpM); return { ok: true };
+      this.engine.modifyPosition(id, slM, tpM); this.save(); return { ok: true };
     }
-    async resetAccount() { this.engine.reset(); this.seenRejected = this.engine.rejectedTotal; return { ok: true }; }
+    async resetAccount() { this.engine.reset(); this.seenRejected = this.engine.rejectedTotal; this.save(); return { ok: true }; }
     async alertsList(sym) { return this.alerts.filter((a) => !sym || a.symbolId === sym).map(({ last, ...a }) => a); }
     async createAlert(q) {
       this.market(q.symbol);
@@ -997,7 +1278,10 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
         if (!(Number.isFinite(price) && price > 0)) continue;
         this.ingest(m, tSec, price, Number.isFinite(vol) && vol > 0 ? vol : 0);
         m.last = price; m.tickPrice = price;
-        for (const c of this.engine.mark(id, toMicro(price), tMs)) {
+        const qq = this.quote(m);
+        const quoteMicro = { bid: toMicro(qq.bid), ask: toMicro(qq.ask), mark: toMicro(qq.mark || price),
+          fundingRate: qq.fundingRate || 0, nextFunding: qq.nextFunding || 0 };
+        for (const c of this.engine.mark(id, toMicro(price), tMs, quoteMicro)) {
           const e = { type: 'close', position: closedOut(c) };
           this.pushEvent(e); newEvents.push(e);
         }
@@ -1012,12 +1296,16 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
         }
         this.seenRejected = eng.rejectedTotal;
       }
+      for (const ev of this.engine.pendingEvents.splice(0)) { this.pushEvent(ev); newEvents.push(ev); }
+      if ((this.engine.positions.length || this.engine.orders.length) && tMs - this.lastSave > 2000) this.save();
       const s = this.engine.snapshot();
       const payload = {
         t: tMs,
         quotes: this.markets.map((m) => ({ id: m.inst.id, last: m.last, ...this.quote(m), change24h: this.change24h(m), replay: m.replay.state })),
         account: { balance: fromMicro(s.balance), equity: fromMicro(s.equity), marginUsed: fromMicro(s.marginUsed), freeMargin: fromMicro(s.freeMargin),
-                   unrealizedPnl: fromMicro(s.unrealizedPnl), realizedPnl: fromMicro(s.realizedPnl), fees: fromMicro(s.fees) },
+                   unrealizedPnl: fromMicro(s.unrealizedPnl), realizedPnl: fromMicro(s.realizedPnl), fees: fromMicro(s.fees),
+                   funding: fromMicro(s.funding), maintMargin: fromMicro(s.maintMargin), marginRatio: s.marginRatio,
+                   tradingLocked: this.engine.tradingLocked },
         events: newEvents,
       };
       if (this.feedStatus) payload.feed = this.feedStatus();
@@ -1033,8 +1321,9 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   // engine, alerts, replay and paper account work exactly as in LocalBackend; only where
   // the prices come from changes. If Binance can't be reached, connect() falls back to
   // the simulated LocalBackend.
-  const BINANCE_REST = 'https://data-api.binance.vision';
-  const BINANCE_WS = 'wss://data-stream.binance.vision/stream?streams=';
+  const BINANCE_REST = 'https://fapi.binance.com';
+  const BINANCE_WS_MARKET = 'wss://fstream.binance.com/market/stream?streams=';
+  const BINANCE_WS_PUBLIC = 'wss://fstream.binance.com/public/stream?streams=';
   const LIVE_PAIRS = { 1: 'BTCUSDT', 2: 'ETHUSDT', 3: 'SOLUSDT', 4: 'XRPUSDT', 5: 'BNBUSDT', 6: 'DOGEUSDT', 7: 'ADAUSDT', 8: 'AVAXUSDT', 9: 'LINKUSDT', 10: 'LTCUSDT', 11: 'NEARUSDT', 12: 'UNIUSDT', 13: 'ATOMUSDT', 14: 'FILUSDT', 15: 'INJUSDT', 16: 'PAXGUSDT', 17: 'TRXUSDT', 18: 'DOTUSDT', 19: 'BCHUSDT', 20: 'XLMUSDT' };
   const LIVE_TICKS = { 1: 0.01, 2: 0.01, 3: 0.01, 4: 0.0001, 5: 0.01, 6: 1e-05, 7: 0.0001, 8: 0.01, 9: 0.001, 10: 0.01, 11: 0.001, 12: 0.001, 13: 0.001, 14: 0.001, 15: 0.001, 16: 0.01, 17: 1e-05, 18: 0.001, 19: 0.01, 20: 1e-05 };
   const KLINE_LIMIT = 1000;
@@ -1067,6 +1356,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       this.WS = opts.WebSocket || (typeof WebSocket !== 'undefined' ? WebSocket : null);
       this.cache = new Map(); this.inflight = new Map();
       this.book = {}; this.change = {}; this.vol = {}; this.lastTrade = {}; this.bookCache = {};
+      this.markPx = {}; this.funding = {};
       this.lastTradeId = {}; this.lastBookId = {}; this.stale = false; this.lastMsg = 0;
       for (const m of this.markets) {
         const id = m.inst.id;
@@ -1100,12 +1390,34 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       }
       try {
         const syms = encodeURIComponent(JSON.stringify(this.markets.map((m) => m.pair)));
-        const [stats, books] = await Promise.all([this.getJson(`/api/v3/ticker/24hr?symbols=${syms}`), this.getJson(`/api/v3/ticker/bookTicker?symbols=${syms}`)]);
+        const [stats, books, prem, info] = await Promise.all([
+          this.getJson(`/fapi/v1/ticker/24hr?symbols=${syms}`),
+          this.getJson(`/fapi/v1/ticker/bookTicker?symbols=${syms}`),
+          this.getJson('/fapi/v1/premiumIndex'),
+          this.getJson('/fapi/v1/exchangeInfo'),
+        ]);
         for (const m of this.markets) {
           const st = stats.find((x) => x.symbol === m.pair); if (st) this.change[m.inst.id] = +st.priceChangePercent;
           const bk = books.find((x) => x.symbol === m.pair); if (bk) this.book[m.inst.id] = { bid: +bk.bidPrice, ask: +bk.askPrice };
+          const pr = prem.find((x) => x.symbol === m.pair);
+          if (pr) { this.markPx[m.inst.id] = +pr.markPrice; this.funding[m.inst.id] = { rate: +pr.lastFundingRate, next: +pr.nextFundingTime }; }
+          const si = (info.symbols || []).find((x) => x.symbol === m.pair);
+          if (si) {
+            const pf = (si.filters || []).find((x) => x.filterType === 'PRICE_FILTER') || {};
+            const lf = (si.filters || []).find((x) => x.filterType === 'LOT_SIZE') || {};
+            const nf = (si.filters || []).find((x) => x.filterType === 'MIN_NOTIONAL') || {};
+            const tick = parseFloat(pf.tickSize) || m.inst.tick;
+            const step = parseFloat(lf.stepSize) || 0.001;
+            m.inst = { ...m.inst, tick };
+            this.engine.filters[m.inst.id] = { tick, step, stepMicro: Math.round(step * SCALE),
+              minQty: parseFloat(lf.minQty) || step, minQtyMicro: Math.round((parseFloat(lf.minQty) || step) * SCALE),
+              minNotional: parseFloat(nf.notional) || 5, mmrBps: MMR_BPS[m.inst.id] || 100,
+              status: si.status, contractType: si.contractType };
+          }
         }
-      } catch (_) { /* 24h change and best bid/ask arrive with the stream too */ }
+        this.filtersReady = this.markets.every((m) => this.engine.filters[m.inst.id]);
+        this.engine.tradingLocked = !this.filtersReady;
+      } catch (_) { this.filtersReady = false; this.engine.tradingLocked = true; }
       this.lastMsg = Date.now();
       this.openStream();
       this.timer = setInterval(() => this.tick(Date.now()), 500);
@@ -1117,9 +1429,10 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       this.stale = true;
       // A socket opened less than STALE_MS ago gets time to connect before it is replaced.
       if (nowMs - this.openedAt <= STALE_MS) return;
-      const ws = this.ws;
-      this.ws = null;
-      if (ws) { ws.onclose = null; try { ws.close(); } catch (_) { /* closing anyway */ } }
+      const ws = this.ws, ws2 = this.ws2;
+      this.ws = null; this.ws2 = null;
+      if (ws) { ws.onclose = null; try { ws.close(); } catch (_) {} }
+      if (ws2) { ws2.onclose = null; try { ws2.close(); } catch (_) {} }
       clearTimeout(this.reconnect);
       this.openStream();
     }
@@ -1130,7 +1443,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       const key = `${m.inst.id}|${tf}`, have = this.cache.get(key);
       if (have && !force && Date.now() - have.at < REFRESH_MS) return Promise.resolve();
       if (this.inflight.has(key)) return have && !force ? Promise.resolve() : this.inflight.get(key);
-      const p = this.getJson(`/api/v3/klines?symbol=${m.pair}&interval=${tf}&limit=${KLINE_LIMIT}`, timeoutMs)
+      const p = this.getJson(`/fapi/v1/klines?symbol=${m.pair}&interval=${tf}&limit=${KLINE_LIMIT}`, timeoutMs)
         .then((rows) => {
           const bars = rows.map((k) => ({ t: Math.floor(k[0] / 1000), o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }));
           this.cache.set(key, { bars, at: Date.now() });
@@ -1145,7 +1458,11 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       const bars = c ? c.bars : [];
       return (cutoff == null ? bars : bars.filter((b) => b.t <= cutoff)).map((b) => ({ ...b }));
     }
-    quote(m) { return this.book[m.inst.id] || { bid: m.last, ask: m.last }; }
+    quote(m) {
+      const b = this.book[m.inst.id] || { bid: m.last, ask: m.last };
+      const fu = this.funding[m.inst.id] || {};
+      return { ...b, mark: this.markPx[m.inst.id] || m.last, fundingRate: fu.rate || 0, nextFunding: fu.next || 0 };
+    }
     change24h(m) { return this.change[m.inst.id] || 0; }
     async candles(q) {
       const m = this.market(q.symbol);
@@ -1158,7 +1475,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
       const m = this.market(sym), want = Math.min(50, Math.max(1, levels));
       const limit = [5, 10, 20, 50].find((x) => x >= want) || 50;
       try {
-        const d = await this.getJson(`/api/v3/depth?symbol=${m.pair}&limit=${limit}`);
+        const d = await this.getJson(`/fapi/v1/depth?symbol=${m.pair}&limit=${limit}`);
         const side = (rows) => { let c = 0; return rows.slice(0, want).map(([p, s]) => { c += +s; return { p: +p, s: +s, c }; }); };
         const bids = side(d.bids), asks = side(d.asks);
         const cb = bids.length ? bids[bids.length - 1].c : 0, ca = asks.length ? asks[asks.length - 1].c : 0;
@@ -1173,30 +1490,23 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     }
     openStream() {
       if (!this.WS || this.closed) return;
-      const streams = this.markets.map((m) => { const s = m.pair.toLowerCase(); return `${s}@aggTrade/${s}@bookTicker/${s}@miniTicker`; }).join('/');
-      const ws = new this.WS(BINANCE_WS + streams);
-      this.ws = ws;
-      this.openedAt = Date.now();
       const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
-      ws.onmessage = (ev) => {
-        if (this.ws !== ws) return;
+      const onMsg = (ev) => {
         let msg; try { msg = JSON.parse(ev.data); } catch (_) { return; }
         const d = msg && msg.data; if (!d || !d.s) return;
         const m = this.markets.find((x) => x.pair === d.s); if (!m) return;
         this.lastMsg = Date.now();
-        if (this.stale) {
-          // Back after a gap: refetch candles on the next request so the missing bars fill in.
-          this.stale = false;
-          for (const c of this.cache.values()) c.at = 0;
-        }
+        if (this.stale) { this.stale = false; for (const c of this.cache.values()) c.at = 0; }
         const id = m.inst.id;
         if (d.e === 'aggTrade') {
-          // Trades arrive in id order; a repeated or older one (after a reconnect) is skipped.
           const tid = d.a === undefined ? NaN : num(d.a);
           if (Number.isFinite(tid)) { if (this.lastTradeId[id] !== undefined && tid <= this.lastTradeId[id]) return; this.lastTradeId[id] = tid; }
           const p = num(d.p), q = num(d.q);
           if (!(p > 0)) return;
           m.last = p; if (q > 0) this.vol[id] += q; this.lastTrade[id] = Date.now();
+        } else if (d.e === 'markPriceUpdate') {
+          const p = num(d.p); if (p > 0) this.markPx[id] = p;
+          this.funding[id] = { rate: num(d.r) || 0, next: num(d.T) || 0 };
         } else if (d.e === '24hrMiniTicker') {
           const o = num(d.o), c = num(d.c);
           if (o > 0 && c > 0) this.change[id] = ((c - o) / o) * 100;
@@ -1205,11 +1515,20 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
           const u = d.u === undefined ? NaN : num(d.u);
           if (Number.isFinite(u)) { if (this.lastBookId[id] !== undefined && u <= this.lastBookId[id]) return; this.lastBookId[id] = u; }
           const b = num(d.b), a = num(d.a);
-          if (b > 0 && a > 0) this.book[id] = { bid: b, ask: a };
+          if (b > 0 && a > 0) this.book[id] = { bid: b, ask: a, bidQty: num(d.B) || 0, askQty: num(d.A) || 0 };
         }
       };
-      ws.onclose = () => { if (!this.closed && this.ws === ws) this.reconnect = setTimeout(() => this.openStream(), 3000); };
-      ws.onerror = () => { try { ws.close(); } catch (_) { /* closing anyway */ } };
+      const mk = (url) => {
+        const ws = new this.WS(url);
+        ws.onmessage = onMsg;
+        ws.onclose = () => { if (!this.closed && (this.ws === ws || this.ws2 === ws)) this.reconnect = setTimeout(() => this.openStream(), 3000); };
+        ws.onerror = () => { try { ws.close(); } catch (_) {} };
+        return ws;
+      };
+      const pairs = this.markets.map((m) => m.pair.toLowerCase());
+      this.ws = mk(BINANCE_WS_MARKET + pairs.map((x) => `${x}@aggTrade/${x}@markPrice@1s/${x}@miniTicker`).join('/'));
+      this.ws2 = mk(BINANCE_WS_PUBLIC + pairs.map((x) => `${x}@bookTicker`).join('/'));
+      this.openedAt = Date.now();
     }
     nextPrice(m) {
       const id = m.inst.id, vol = this.vol[id];
@@ -1225,7 +1544,8 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     close() {
       this.closed = true;
       clearInterval(this.timer); clearInterval(this.watchdog); clearTimeout(this.reconnect);
-      if (this.ws) try { this.ws.close(); } catch (_) { /* already closed */ }
+      if (this.ws) try { this.ws.close(); } catch (_) {}
+      if (this.ws2) try { this.ws2.close(); } catch (_) {}
     }
   }
 
@@ -1270,28 +1590,17 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   }
 
   async function connect() {
-    const onPages = typeof location !== 'undefined' && (location.protocol === 'file:' || /github\.io$/.test(location.hostname));
-    if (!onPages) {
-      try {
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), 1500);
-        const res = await fetch('/api/health', { signal: ctl.signal });
-        clearTimeout(timer);
-        if (res.ok) {
-          const j = await res.json();
-          if (j.name === 'opentick') { const be = new RemoteBackend(''); be.server = j.server || 'native'; return be; }
-        }
-      } catch (_) { /* no server: fall through to the in-browser engine */ }
-    }
     if (!(typeof window !== 'undefined' && /[?&]data=simulated\b/.test(location.search))) {
-      try { return await LiveBackend.create(); } catch (_) { /* Binance unreachable: use simulated data */ }
+      try { return await LiveBackend.create(); } catch (_) { /* futures feed down: chart only, trading locked */ }
     }
-    return new LocalBackend();
+    const be = new LocalBackend();
+    be.source = 'simulated';
+    return be;
   }
 
   const OT = {
     SCALE, TF_SECS, INSTRUMENTS, resample, findBarIndex, ingestTick, sma, ema, rsi, macd, bollinger, atr, stochastic, vwap,
-    notional, pnlMicro, feeMicro, toMicro, fromMicro, PaperEngine, EngineError, syntheticBook, linePriceAt, evaluateAlerts,
+    notional, pnlMicro, feeMicro, toMicro, fromMicro, PaperEngine, EngineError, syntheticBook, linePriceAt, evaluateAlerts, MAKER_BPS, TAKER_BPS, MMR_BPS,
     Replay, minuteHistory, dailyHistory, LocalBackend, LiveBackend, ingestAligned, RemoteBackend, connect,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = OT;
@@ -1349,14 +1658,13 @@ function toast(title, body, cls = '') {
 // ---------- backend ----------
 S.be = await OT.connect();
 const live = S.be.source === 'binance';
-$('mode').textContent = S.be.kind === 'server' ? (S.be.server === 'dev' ? 'LIVE · DEV SERVER' : 'LIVE · NATIVE SERVER') : live ? 'LIVE · BINANCE DATA' : 'DEMO · SIMULATED DATA';
-$('mode').classList.toggle('live', S.be.kind === 'server' || live);
-$('mode').title = S.be.kind === 'server' ? 'Connected to the OpenTick binary'
-  : live ? "Real prices, candles and order book from Binance's free public market data. Trading is paper only."
-  : 'Binance could not be reached, so this tab is showing simulated prices. Trading is paper only.';
+$('mode').textContent = live ? 'PAPER $100 · BINANCE FUTURES LIVE' : 'FEED NAHI · TRADE BAND';
+$('mode').classList.toggle('live', live);
+$('mode').title = live ? 'Binance USD-M Futures live data. Paper $100, real account connected nahi.'
+  : 'Binance Futures feed nahi mila — fake price par order band hai.';
 S.instruments = await S.be.instruments();
 if (!S.instruments.some((i) => i.id === S.symbol)) S.symbol = S.instruments[0].id;
-for (const i of S.instruments) S.quotes[i.id] = { last: i.last, bid: i.bid, ask: i.ask, change24h: i.change24h };
+for (const i of S.instruments) S.quotes[i.id] = { last: i.last, bid: i.bid, ask: i.ask, mark: i.mark, fundingRate: i.fundingRate, nextFunding: i.nextFunding, change24h: i.change24h };
 
 // ---------- header ----------
 $('tfs').innerHTML = TFS.map((t) => `<button data-tf="${t}">${t}</button>`).join('');
@@ -1389,7 +1697,7 @@ function renderIndMenu() {
 }
 function selectSymbol(id) {
   S.symbol = id; store.set('symbol', id); S.view.offset = 0; S.view.yOff = 0; S.view.yZoom = 1; S.selected = null; S.data = null;
-  $('symMenu').classList.remove('open'); syncHeader(); renderQuotes(); loadCandles(); loadDom(); loadReplay(); loadAlerts(); renderWatch(); renderTicket();
+  $('symMenu').classList.remove('open'); syncHeader(); syncFuturesControls(); renderQuotes(); loadCandles(); loadDom(); loadReplay(); loadAlerts(); renderWatch(); renderTicket();
 }
 function renderQuotes() {
   const q = S.quotes[S.symbol] || {}, d = decimals(inst().tick);
@@ -1916,48 +2224,132 @@ function renderReplay() {
   for (const b of $('rpSpeeds').children) b.classList.toggle('on', +b.dataset.s === S.replay.speed);
 }
 
-// ---------- order ticket ----------
+// ---------- order ticket (Binance USD-M Futures, paper $100) ----------
 const sideTabs = (id, p) => { for (const b of $(id).children) b.classList.toggle('on', b.dataset.p === p); };
 function showSide(p) { sideTabs('sideTabs', p); for (const id of ['ticket', 'domPane', 'watch']) $(id).classList.toggle('on', id === p); }
 $('sideTabs').onclick = (e) => { const p = e.target.dataset.p; if (p) { showSide(p); if (p === 'domPane') loadDom(); if (p === 'watch') renderWatch(); } };
+S.lev = 10; S.isolated = true; S.amtMode = 'margin';
+function syncFuturesControls() {
+  const st = (inst() && inst().settings) || {};
+  if (st.leverage) S.lev = st.leverage;
+  if (st.isolated !== undefined) S.isolated = st.isolated;
+  $('tkLev').value = S.lev; $('tkLevVal').textContent = S.lev + 'x';
+  for (const b of $('tkMarginMode').children) b.classList.toggle('on', (b.dataset.m === 'isolated') === S.isolated);
+  for (const b of $('tkAmtMode').children) b.classList.toggle('on', b.dataset.a === S.amtMode);
+  $('tkAmtLbl').textContent = S.amtMode === 'margin' ? 'Margin (USDT)' : `Qty (${inst().base})`;
+}
+async function pushSettings() {
+  syncFuturesControls();
+  if (!S.be.setSettings) return;
+  try {
+    const r = await S.be.setSettings({ symbol: S.symbol, leverage: S.lev, isolated: S.isolated });
+    if (inst()) inst().settings = { leverage: r.leverage, isolated: r.isolated };
+    S.lev = r.leverage; S.isolated = r.isolated; syncFuturesControls(); loadAccount();
+  } catch (err) { toast('Setting nahi lagi', err.message, 'err'); syncFuturesControls(); }
+  renderTicket();
+}
+$('tkMarginMode').onclick = (e) => { const m = e.target.dataset.m; if (m) { S.isolated = m === 'isolated'; pushSettings(); } };
+$('tkLev').oninput = () => { S.lev = +$('tkLev').value; $('tkLevVal').textContent = S.lev + 'x'; renderTicket(); };
+$('tkLev').onchange = pushSettings;
+$('tkAmtMode').onclick = (e) => { const a = e.target.dataset.a; if (a && a !== S.amtMode) { S.amtMode = a; $('tkQty').value = a === 'margin' ? 10 : qtyStep(); $('tkPresets').dataset.sym = ''; syncFuturesControls(); renderTicket(); } };
 $('tkBuy').onclick = () => { S.side = 'LONG'; renderTicket(); };
 $('tkSell').onclick = () => { S.side = 'SHORT'; renderTicket(); };
 $('tkKinds').onclick = (e) => { const k = e.target.dataset.k; if (k) { S.kind = k; const q = S.quotes[S.symbol] || {}, d = decimals(inst().tick);
   if (k !== 'MARKET' && !$('tkLimit').value) $('tkLimit').value = (q.last || 0).toFixed(d);
   if ((k === 'STOP' || k === 'STOP_LIMIT') && !$('tkStop').value) $('tkStop').value = (q.last || 0).toFixed(d); renderTicket(); } };
-const PRESETS = { 1: [0.01, 0.05, 0.1, 0.5, 1], 2: [0.1, 0.5, 1, 5, 10], 3: [1, 5, 10, 50, 100], 4: [100, 500, 1000, 5000, 10000] };
-function presets() { return PRESETS[S.symbol] || [0.01, 0.1, 1, 10, 100]; }
-$('tkPresets').onclick = (e) => { const v = e.target.dataset.v; if (v) { $('tkQty').value = v; renderTicket(); } };
-const qtyStep = () => presets()[0];
-$('tkMinus').onclick = () => { $('tkQty').value = +Math.max(qtyStep(), (+$('tkQty').value || 0) - qtyStep()).toFixed(6); renderTicket(); };
-$('tkPlus').onclick = () => { $('tkQty').value = +((+$('tkQty').value || 0) + qtyStep()).toFixed(6); renderTicket(); };
+function qtyStep() { const f = inst() && inst().filter; return f && f.step > 0 ? f.step : 0.001; }
+function presets() {
+  if (S.amtMode === 'margin') return [5, 10, 25, 50];
+  const st = qtyStep(); return [st, st * 2, st * 5, st * 10];
+}
+$('tkPresets').onclick = (e) => { const v = e.target.dataset.v; if (v === 'max') {
+    const free = S.account ? S.account.account.freeMargin : 100;
+    $('tkQty').value = S.amtMode === 'margin' ? Math.max(0, Math.floor(free * 100) / 100) : Math.floor((free * S.lev / ((S.quotes[S.symbol] || {}).last || 1)) / qtyStep()) * qtyStep();
+  } else if (v) $('tkQty').value = v;
+  renderTicket(); };
+$('tkMinus').onclick = () => { const d = S.amtMode === 'margin' ? 1 : qtyStep(); $('tkQty').value = Math.max(d, (+$('tkQty').value || 0) - d); renderTicket(); };
+$('tkPlus').onclick = () => { const d = S.amtMode === 'margin' ? 1 : qtyStep(); $('tkQty').value = (+$('tkQty').value || 0) + d; renderTicket(); };
 for (const id of ['tkQty', 'tkLimit', 'tkStop', 'tkTp', 'tkSl']) $(id).oninput = renderTicket;
+for (const id of ['tkTif', 'tkTrig', 'tkPost', 'tkReduce']) $(id).onchange = renderTicket;
+function ticketCalc() {
+  const buy = S.side === 'LONG', q = S.quotes[S.symbol] || {}, I = inst(), f = I.filter || {};
+  const entry = S.kind === 'MARKET' ? (buy ? q.ask : q.bid) : S.kind === 'STOP' ? +$('tkStop').value : +$('tkLimit').value;
+  const step = qtyStep();
+  let qty = 0, wantMargin = 0;
+  if (S.amtMode === 'margin') { wantMargin = +$('tkQty').value || 0; qty = entry > 0 ? Math.floor((wantMargin * S.lev / entry) / step + 1e-9) * step : 0; }
+  else qty = Math.floor(((+$('tkQty').value || 0)) / step + 1e-9) * step;
+  qty = +qty.toFixed(8);
+  const notional = qty * (entry || 0);
+  const margin = notional / S.lev;
+  const marketable = S.kind === 'MARKET' || S.kind === 'STOP' || (buy ? q.ask > 0 && q.ask <= entry : q.bid > 0 && q.bid >= entry);
+  const openBps = marketable ? 5 : 2;
+  const feeOpen = notional * openBps / 10000, feeClose = notional * 0.0005;
+  const mmr = (I.mmrBps || 100) / 10000;
+  const wb = margin - feeOpen, side = buy ? 1 : -1;
+  const liq = qty > 0 && entry > 0 ? (wb - side * qty * entry) / (qty * mmr - side * qty) : 0;
+  const be = qty > 0 ? entry + side * (feeOpen + feeClose) / qty : 0;
+  const free = S.account ? S.account.account.freeMargin : 100;
+  return { buy, q, I, f, entry, qty, wantMargin, notional, margin, marketable, openBps, feeOpen, feeClose, mmr, liq, be, free, step };
+}
 function renderTicket() {
-  const buy = S.side === 'LONG', q = S.quotes[S.symbol] || {};
-  $('tkBuy').classList.toggle('on', buy); $('tkSell').classList.toggle('on', !buy);
+  const c = ticketCalc(), d = decimals(inst().tick);
+  $('tkBuy').classList.toggle('on', c.buy); $('tkSell').classList.toggle('on', !c.buy);
   for (const b of $('tkKinds').children) b.classList.toggle('on', b.dataset.k === S.kind);
   $('tkPriceRow').style.display = S.kind === 'MARKET' ? 'none' : '';
   $('tkStopBox').style.display = S.kind === 'STOP' || S.kind === 'STOP_LIMIT' ? '' : 'none';
   $('tkLimitBox').style.display = S.kind === 'LIMIT' || S.kind === 'STOP_LIMIT' ? '' : 'none';
-  const v = presets(); if ($('tkPresets').dataset.sym !== String(S.symbol)) { $('tkPresets').dataset.sym = S.symbol; $('tkPresets').innerHTML = v.map((x) => `<button data-v="${x}">${x}</button>`).join(''); if (!v.includes(+$('tkQty').value)) $('tkQty').value = v[2]; }
-  for (const b of $('tkPresets').children) b.classList.toggle('on', +b.dataset.v === +$('tkQty').value);
-  const qty = +$('tkQty').value || 0;
-  const ref = S.kind === 'MARKET' ? q.last : S.kind === 'STOP' ? +$('tkStop').value : +$('tkLimit').value;
-  const notional = qty * (ref || 0);
-  $('tkNotional').textContent = fm(notional); $('tkMargin').textContent = fm(notional / 10); $('tkFee').textContent = fm(notional * 0.0004);
-  $('tkFree').textContent = S.account ? fm(S.account.account.freeMargin) : '—';
-  const sb = $('tkSubmit'); sb.className = 'submit ' + (buy ? 'buy' : 'sell');
-  sb.textContent = `${buy ? 'Buy' : 'Sell'} ${fq(qty)} ${inst().symbol}${S.kind === 'MARKET' ? '' : ' · ' + S.kind.replace('_', ' ')}`;
-  sb.disabled = !(qty > 0);
+  const key = S.symbol + S.amtMode;
+  if ($('tkPresets').dataset.sym !== key) { $('tkPresets').dataset.sym = key;
+    $('tkPresets').innerHTML = presets().map((x) => `<button data-v="${x}">${S.amtMode === 'margin' ? '$' + x : x}</button>`).join('') + '<button data-v="max">Max</button>'; }
+  $('tkEntry').textContent = fp(c.entry, d);
+  $('tkMark').textContent = fp(c.q.mark, d);
+  $('tkQtyOut').textContent = c.qty > 0 ? `${c.qty} ${c.I.base}` : '0 — margin/step kam hai';
+  $('tkNotional').textContent = fm(c.notional);
+  $('tkMargin').textContent = fm(c.margin) + (S.amtMode === 'margin' && c.wantMargin > 0 && Math.abs(c.margin - c.wantMargin) > 0.01 ? ` (step ki wajah, $${c.wantMargin} nahi)` : '');
+  $('tkFeeLbl').textContent = `Open fee (${c.marketable ? 'taker 0.05%' : 'maker 0.02%'})`;
+  $('tkFee').textContent = fm(c.feeOpen);
+  $('tkFeeClose').textContent = fm(c.feeClose);
+  $('tkFeeRt').textContent = fm(c.feeOpen + c.feeClose);
+  $('tkBE').textContent = c.be > 0 ? fp(c.be, d) : '—';
+  $('tkLiq').textContent = c.liq > 0 ? fp(c.liq, d) + ` (${(((c.liq - c.entry) / c.entry) * 100).toFixed(2)}%)` : '—';
+  $('tkMaint').textContent = fm(c.notional * c.mmr) + ` (${(c.mmr * 100).toFixed(2)}%)`;
+  const nf = c.q.nextFunding ? Math.max(0, c.q.nextFunding - Date.now()) : 0;
+  const hh = Math.floor(nf / 3600000), mm = Math.floor(nf % 3600000 / 60000);
+  $('tkFunding').textContent = `${((c.q.fundingRate || 0) * 100).toFixed(4)}% · ${hh}h ${mm}m · est ${fm(-(c.buy ? 1 : -1) * c.notional * (c.q.fundingRate || 0))}`;
+  const pnlAt = (px) => {
+    if (!(px > 0) || !(c.qty > 0)) return '—';
+    const gross = (c.buy ? px - c.entry : c.entry - px) * c.qty;
+    const net = gross - c.feeOpen - px * c.qty * 0.0005;
+    return `${fm(net)} / ${c.margin > 0 ? (net / c.margin * 100).toFixed(1) : 0}%`;
+  };
+  $('tkTpPnl').textContent = pnlAt(+$('tkTp').value);
+  $('tkSlPnl').textContent = pnlAt(+$('tkSl').value);
+  $('tkFree').textContent = fm(c.free);
+  $('tkMaxQty').textContent = c.entry > 0 ? `${(Math.floor((c.free * S.lev / c.entry) / c.step) * c.step).toFixed(8).replace(/0+$/, '').replace(/\.$/, '')} ${c.I.base}` : '—';
+  $('tkFilter').textContent = c.f.step ? `step ${c.f.step} · min $${c.f.minNotional} · tick ${c.f.tick}` : 'load nahi — trade band';
+  const sb = $('tkSubmit'); sb.className = 'submit ' + (c.buy ? 'buy' : 'sell');
+  const locked = !live || (S.account && S.account.account.tradingLocked);
+  sb.textContent = locked ? '⛔ Live feed/filter nahi — trade band'
+    : `${c.buy ? 'Buy / Long' : 'Sell / Short'} ${c.qty} ${c.I.symbol} · ${S.lev}x ${S.isolated ? 'Isolated' : 'Cross'}`;
+  sb.disabled = locked || !(c.qty > 0) || c.margin + c.feeOpen > c.free + 0.001;
 }
+$('realBtn').onclick = () => toast('Real account abhi connect nahi',
+  'API secret is page/browser me kabhi nahi dalna. Pehle paper $100 par yehi hisaab test karo; phir secure backend + Vault se connect hoga, withdrawal OFF aur IP whitelist ke sath.', 'warn');
 $('tkSubmit').onclick = async () => {
   const msg = $('tkMsg'), num = (id) => (+$(id).value > 0 ? +$(id).value : 0), tick = inst().tick, px = (id) => snap(num(id), tick);
+  const c = ticketCalc();
+  const ok = confirm(`${c.buy ? 'LONG' : 'SHORT'} ${c.qty} ${inst().symbol} @ ~${c.entry}\nMargin ${fm(c.margin)} · Notional ${fm(c.notional)} · ${S.lev}x ${S.isolated ? 'Isolated' : 'Cross'}\nOpen fee ${fm(c.feeOpen)} · Liq est. ${c.liq > 0 ? c.liq.toFixed(decimals(tick)) : '—'}\n\nYe PAPER $100 order hai. Real paisa nahi lagega.`);
+  if (!ok) return;
   try {
-    const r = await S.be.placeOrder({ symbol: S.symbol, side: S.side, kind: S.kind, qty: num('tkQty'), price: px('tkLimit'), stop: px('tkStop'), sl: px('tkSl'), tp: px('tkTp') });
-    msg.className = 'msg ok'; msg.textContent = r.filled ? 'Order filled' : 'Order placed: waiting for price';
+    const payload = { symbol: S.symbol, side: S.side, kind: S.kind, price: px('tkLimit'), stop: px('tkStop'),
+      sl: px('tkSl'), tp: px('tkTp'), leverage: S.lev, isolated: S.isolated,
+      tif: $('tkTif').value, triggerType: $('tkTrig').value, postOnly: $('tkPost').checked, reduceOnly: $('tkReduce').checked };
+    if (S.amtMode === 'margin') payload.marginUsdt = num('tkQty'); else payload.qty = num('tkQty');
+    const r = await S.be.placeOrder(payload);
+    msg.className = 'msg ok'; msg.textContent = r.filled ? `Paper order filled · qty ${r.qty}` : 'Paper order placed: price ka wait';
     loadAccount();
   } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
-  clearTimeout(msg.t); msg.t = setTimeout(() => (msg.className = 'msg'), 4000);
+  clearTimeout(msg.t); msg.t = setTimeout(() => (msg.className = 'msg'), 6000);
 };
 
 // ---------- depth, watchlist ----------
@@ -1983,6 +2375,9 @@ const decOf = (id) => decimals((S.instruments.find((i) => i.id === id) || {}).ti
 function renderAccountStrip(a) {
   $('aBal').textContent = fm(a.balance); $('aEq').textContent = fm(a.equity); $('aMar').textContent = fm(a.marginUsed); $('aFree').textContent = fm(a.freeMargin);
   $('aUn').textContent = fm(a.unrealizedPnl); $('aUn').className = sgn(a.unrealizedPnl); $('aRe').textContent = fm(a.realizedPnl); $('aRe').className = sgn(a.realizedPnl);
+  $('aFees').textContent = fm(-(a.fees || 0)); $('aFund').textContent = fm(-(a.funding || 0)); $('aFund').className = sgn(-(a.funding || 0));
+  $('aRatio').textContent = ((a.marginRatio || 0) * 100).toFixed(2) + '%';
+  $('aRatio').className = (a.marginRatio || 0) > 0.8 ? 'down' : '';
   $('hdrEq').textContent = 'Equity ' + fm(a.equity);
 }
 function renderAccount() {
@@ -1990,19 +2385,20 @@ function renderAccount() {
   renderAccountStrip(A.account);
   $('nPos').textContent = A.positions.length ? `(${A.positions.length})` : ''; $('nOrd').textContent = A.orders.length ? `(${A.orders.length})` : '';
   const focus = document.activeElement && document.activeElement.closest('#bPos') ? document.activeElement.id : null;
-  if (!focus) $('bPos').innerHTML = A.positions.length ? `<table class="tbl"><tr><th>Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>Mark</th><th>Stop loss</th><th>Take profit</th><th>Margin</th><th>P&amp;L</th><th></th></tr>${A.positions.map((p) => `<tr>
+  if (!focus) $('bPos').innerHTML = A.positions.length ? `<table class="tbl"><tr><th>Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>Mark</th><th>Liq</th><th>Lev/Mode</th><th>Margin</th><th>Notional</th><th>Funding</th><th>P&amp;L / ROE</th><th>SL</th><th>TP</th><th></th></tr>${A.positions.map((p) => `<tr>
     <td>${esc(symOf(p.symbolId))}</td><td class="${p.side === 'LONG' ? 'up' : 'down'}">${p.side}</td><td>${fq(p.qty)}</td><td>${fp(p.entry, decOf(p.symbolId))}</td><td>${fp(p.mark, decOf(p.symbolId))}</td>
+    <td class="down">${p.liq > 0 ? fp(p.liq, decOf(p.symbolId)) : '—'}</td><td>${p.leverage}x ${p.isolated ? 'Iso' : 'Cross'}</td><td>${fm(p.margin)}</td><td>${fm(p.notional)}</td><td>${fm(-(p.fundingPaid || 0))}</td>
+    <td class="${sgn(p.pnl)}">${fm(p.pnl)}<br><small>${(p.roe || 0).toFixed(2)}%</small></td>
     <td><input id="sl${p.id}" value="${p.sl > 0 ? p.sl : ''}" placeholder="—"></td><td><input id="tp${p.id}" value="${p.tp > 0 ? p.tp : ''}" placeholder="—"></td>
-    <td>${fm(p.margin)}</td><td class="${sgn(p.pnl)}">${fm(p.pnl)}</td>
-    <td><button class="act" data-mod="${p.id}">Save SL/TP</button> <button class="act" data-half="${p.id}" data-q="${p.qty}">Close ½</button> <button class="act red" data-close="${p.id}">Close</button></td></tr>`).join('')}</table>` : '<div class="empty">No open positions. Place an order from the order ticket.</div>';
+    <td><button class="act" data-mod="${p.id}">Save SL/TP</button> <button class="act" data-half="${p.id}" data-q="${p.qty}">Close ½</button> <button class="act red" data-close="${p.id}">Close</button></td></tr>`).join('')}</table>` : '<div class="empty">No open positions. Paper $100 — order ticket se trade lagao.</div>';
   $('bOrd').innerHTML = A.orders.length ? `<table class="tbl"><tr><th>Symbol</th><th>Type</th><th>Side</th><th>Qty</th><th>Stop</th><th>Limit</th><th>SL</th><th>TP</th><th>Reserved</th><th></th></tr>${A.orders.map((o) => `<tr>
     <td>${esc(symOf(o.symbolId))}</td><td>${kindLabel(o)}</td><td class="${o.side === 'LONG' ? 'up' : 'down'}">${o.side === 'LONG' ? 'BUY' : 'SELL'}</td><td>${fq(o.qty)}</td>
     <td>${o.stop > 0 ? fp(o.stop, decOf(o.symbolId)) : '—'}</td><td>${o.limit > 0 ? fp(o.limit, decOf(o.symbolId)) : '—'}</td><td>${o.sl > 0 ? fp(o.sl, decOf(o.symbolId)) : '—'}</td><td>${o.tp > 0 ? fp(o.tp, decOf(o.symbolId)) : '—'}</td>
     <td>${fm(o.reserved)}</td><td><button class="act red" data-cancel="${o.id}">Cancel</button></td></tr>`).join('')}</table>` : '<div class="empty">No pending orders.</div>';
-  const reason = { MANUAL: 'Manual', STOP_LOSS: 'Stop loss', TAKE_PROFIT: 'Take profit', LIQUIDATION: 'Liquidation' };
-  $('bHist').innerHTML = A.closed.length ? `<table class="tbl"><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>Exit</th><th>P&amp;L</th><th>Fee</th><th>Reason</th></tr>${A.closed.map((c) => `<tr>
+  const reason = { MANUAL: 'Manual', STOP_LOSS: 'Stop loss', TAKE_PROFIT: 'Take profit', LIQUIDATION: 'Liquidation', REDUCE: 'Reduce', FLIP: 'Flip' };
+  $('bHist').innerHTML = A.closed.length ? `<table class="tbl"><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>Exit</th><th>Gross P&amp;L</th><th>Fee</th><th>Funding</th><th>Net</th><th>Reason</th></tr>${A.closed.map((c) => `<tr>
     <td>${new Date(c.ms).toLocaleTimeString()}</td><td>${esc(symOf(c.symbolId))}</td><td>${c.side}</td><td>${fq(c.qty)}</td><td>${fp(c.entry, decOf(c.symbolId))}</td><td>${fp(c.exit, decOf(c.symbolId))}</td>
-    <td class="${sgn(c.pnl)}">${fm(c.pnl)}</td><td>${fm(c.fee)}</td><td>${reason[c.reason] || esc(c.reason)}${c.partial ? ` · partial close, ${fq(c.remaining)} still open` : ''}</td></tr>`).join('')}</table>` : '<div class="empty">Closed trades show up here.</div>';
+    <td class="${sgn(c.pnl)}">${fm(c.pnl)}</td><td>${fm(-c.fee)}</td><td>${fm(-(c.funding || 0))}</td><td class="${sgn(c.pnl - c.fee - (c.funding || 0))}">${fm(c.pnl - c.fee - (c.funding || 0))}</td><td>${reason[c.reason] || esc(c.reason)}${c.partial ? ` · partial, ${fq(c.remaining)} open` : ''}</td></tr>`).join('')}</table>` : '<div class="empty">Closed trades show up here.</div>';
   $('bFills').innerHTML = A.fills.length ? `<table class="tbl"><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th><th>Fee</th></tr>${A.fills.map((f) => `<tr>
     <td>${new Date(f.ms).toLocaleTimeString()}</td><td>${esc(symOf(f.symbolId))}</td><td class="${f.side === 'LONG' ? 'up' : 'down'}">${f.side === 'LONG' ? 'BUY' : 'SELL'}</td><td>${fq(f.qty)}</td><td>${fp(f.price, decOf(f.symbolId))}</td><td>${fm(f.fee)}</td></tr>`).join('')}</table>` : '<div class="empty">Every execution, with its fee, shows up here.</div>';
   renderTicket();
@@ -2024,7 +2420,7 @@ document.querySelector('footer').addEventListener('click', async (e) => {
     }
     else if (b.dataset.cancel) { await S.be.cancelOrder(+b.dataset.cancel); toast('Order cancelled'); }
     else if (b.dataset.delal) { await S.be.deleteAlert(+b.dataset.delal); for (const list of Object.values(S.drawings)) for (const d of list) if (d.alertId === +b.dataset.delal) d.alertId = null; saveDrawings(); loadAlerts(); draw(); return; }
-    else if (b.id === 'resetAcct') { if (!confirm('Reset the paper account to $100,000? Open positions and orders are removed.')) return; await S.be.resetAccount(); toast('Account reset', 'Back to $100,000.'); }
+    else if (b.id === 'resetAcct') { if (!confirm('Paper account wapas $100 kar dun? Open positions/orders khatam ho jayenge.')) return; await S.be.resetAccount(); toast('Account reset', 'Wapas $100.'); }
     else return;
   } catch (err) { toast('Action failed', err.message, 'err'); }
   loadAccount();
@@ -2034,7 +2430,7 @@ document.querySelector('footer').addEventListener('click', async (e) => {
 S.be.subscribe((p) => {
   if (p.feed && live) {
     // The Binance stream went quiet: prices are frozen until it reconnects.
-    $('mode').textContent = p.feed === 'stale' ? 'LIVE · RECONNECTING…' : 'LIVE · BINANCE DATA';
+    $('mode').textContent = p.feed === 'stale' ? 'FEED RUKA · RECONNECTING…' : 'PAPER $100 · BINANCE FUTURES LIVE';
     $('mode').classList.toggle('live', p.feed !== 'stale');
   }
   for (const q of p.quotes) S.quotes[q.id] = q;
@@ -2054,12 +2450,16 @@ S.be.subscribe((p) => {
       toast(`${why} · ${symOf(ev.position.symbolId)}`, `P&L ${fm(ev.position.pnl)}`, ev.position.pnl >= 0 ? '' : 'err');
       loadAccount();
     }
+    if (ev.type === 'funding') {
+      toast(`Funding ${symOf(ev.funding.symbolId)}`, `${ev.funding.cash >= 0 ? '+' : ''}${fm(ev.funding.cash)} · rate ${(ev.funding.rate * 100).toFixed(4)}%`, ev.funding.cash >= 0 ? '' : 'warn');
+      loadAccount();
+    }
     if (ev.type === 'rejected') {
       toast(`Order rejected · ${symOf(ev.order.symbolId)}`, `${kindLabel(ev.order)} ${ev.order.side === 'LONG' ? 'BUY' : 'SELL'} ${fq(ev.order.qty)}: not enough free margin when its price came`, 'err');
       loadAccount();
     }
   }
-  renderQuotes(); draw();
+  renderQuotes(); renderTicket(); draw();
 });
 setInterval(loadCandles, 2000);
 setInterval(() => { if ($('domPane').classList.contains('on')) loadDom(); }, 1000);
@@ -2069,7 +2469,7 @@ setInterval(() => { if (S.replay.state !== 'off') loadReplay(); }, 1000);
 if (!store.get('makerSeen', false)) { $('maker').classList.add('open'); }
 const hideMaker = () => { $('maker').classList.remove('open'); store.set('makerSeen', true); };
 $('makerX').onclick = hideMaker; $('maker').querySelector('a').addEventListener('click', hideMaker);
-syncHeader(); renderQuotes(); renderTicket(); renderWatch(); resize();
+syncHeader(); syncFuturesControls(); renderQuotes(); renderTicket(); renderWatch(); resize();
 await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loadDom()]);
 })();
 </script>
@@ -2252,7 +2652,7 @@ if(symEl)new MutationObserver(()=>{const t=symEl.textContent.trim();
 connect();
 
 /* ---------- Bulls/Bears + WMR200 + inflow ---------- */
-async function klines(tf,limit){const r=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+sym+'&interval='+tf+'&limit='+(limit||220));
+async function klines(tf,limit){const r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+sym+'&interval='+tf+'&limit='+(limit||220));
  const rows=await r.json();return rows.map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],tq:+k[10],qv:+k[7]}))}
 function ema(vals,p){const k=2/(p+1);let e=vals[0];vals.forEach(v=>e=v*k+e*(1-k));return e}
 function wmr(cs){const w=cs.slice(-V.wmrP);if(w.length<20)return null;
