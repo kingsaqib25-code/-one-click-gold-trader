@@ -2517,6 +2517,7 @@ html[data-theme="light"] .kprob .sub{color:#7a6a52}
 html[data-theme="light"] .kvals input{background:#fffdf7;color:#2b2418;border-color:#e3d5bd}
 html[data-theme="light"] .kcard select{background:#fffdf7!important;color:#2b2418!important}
 html[data-theme="light"] .kcard [style*="color:#9aa4b2"],html[data-theme="light"] .kcard [style*="color: #9aa4b2"]{color:#7a6a52!important}
+html[data-theme="light"] .kcard [style*="color:#e6e6e6"],html[data-theme="light"] .kcard [style*="color: #e6e6e6"],html[data-theme="light"] .kcard [style*="color:#fff"],html[data-theme="light"] .kcard [style*="color: #fff"]{color:#2b2418!important}
 </style>
 <div class="kbar" id="kBar"></div>
 
@@ -2766,7 +2767,7 @@ async function loadBbWmr(){loadProb();try{
   +'<div style="background:#16c784;flex:'+bp+';display:flex;align-items:center;justify-content:center">Bulls '+bp.toFixed(0)+'%</div>'
   +'<div style="background:#ea3943;flex:'+(100-bp)+';display:flex;align-items:center;justify-content:center">Bears '+(100-bp).toFixed(0)+'%</div></div>'
   +'<div style="margin-top:5px">Bulls '+bulls.toFixed(2)+' · Bears '+bears.toFixed(2)+' <span style="color:#9aa4b2">(sign bhool jao, bara number jeet-ta hai)</span></div>'
-  +'<div style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>tf+' <b style="color:'+(v>=V.wmrHi?'#ea3943':v<=V.wmrLo?'#16c784':'#e6e6e6')+'">'+(v==null?'—':v.toFixed(0))+'</b>').join(' · ')+'</div>'
+  +'<div style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>tf+' <b style="color:'+(v==null?'var(--muted)':v>=V.wmrHi?'var(--down)':v<=V.wmrLo?'var(--up)':'var(--text)')+'">'+(v==null?'—':v.toFixed(0))+'</b>').join(' · ')+'</div>'
   +'<div style="margin-top:5px"><b>Inflow est:</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
 }catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
 
