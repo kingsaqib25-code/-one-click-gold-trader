@@ -1180,7 +1180,7 @@ var fallbackTimer=null,reconnectTimer=null,lastPrice=null,prevPrice=null;
 var cvd=0,cvdPoints=[],cvdStartMs=Date.now();
 var pricePoints=[]; /* {t,p} har second, aakhri ~130s */
 /* dono gold pair auto: XAUUSD spot quote (biquote poll) + XAUUSDT Binance */
-var spotQuote=null,spotFail=0,spotLastOkAt=0,spotPolling=false,prevSpotMid=null;
+var spotQuote=null,spotFail=0,spotLastOkAt=0,spotQuoteTs=0,spotPolling=false,prevSpotMid=null;
 var binanceGoldPrice=null,binanceGoldAt=0;
 var sessionRows={},current=null,completed=[],dirty=true;
 var diagMsg="",diagMsgUntil=0;
@@ -1453,12 +1453,14 @@ function backfillHistory(){
    Binance event time (E, warna T) vs browser receive time.
    Aakhri ~20 message ka median = smooth delay. */
 var tradeDelay={samples:[],medianMs:null,lastMsgAt:0,startedAt:0};
+var clockOffsetMs=0; /* local clock - Binance server clock; PC clock ghalat ho to DELAYED jhoota aata tha */
 var statusLocked=false;
 /* DELAY-LOGIC-START (pure functions, node test isi hisse ko chalata hai) */
 function medianOf(a){if(!a.length)return null;
   var x=a.slice().sort(function(p,q){return p-q}),m=Math.floor(x.length/2);
   return x.length%2?x[m]:(x[m-1]+x[m])/2}
-function fmtDelaySec(ms){return (Math.max(0,ms)/1000).toFixed(1)+"s"}
+function fmtDelaySec(ms){ms=Math.max(0,ms);return ms<100?"<0.1s":(ms/1000).toFixed(1)+"s"}
+function fmtAge(ms){ms=Math.max(0,ms);if(ms<120000)return fmtDelaySec(ms);var m=Math.round(ms/60000);return m<120?m+"m":(ms/3600000).toFixed(1)+"h"}
 function classifyDelay(medianMs,ageMs,hasData){
   if(hasData&&ageMs>3000)
     return{kind:"down",text:"NO DATA "+Math.floor(ageMs/1000)+"s"};
@@ -1480,16 +1482,37 @@ function noteDelay(state,eventMs,recvMs){
   if(eventMs&&isFinite(eventMs)){
     state.samples.push(recvMs-eventMs);
     if(state.samples.length>20)state.samples.shift();
-    state.medianMs=medianOf(state.samples)}}
+    state.medianMs=medianOf(state.samples)-clockOffsetMs}}
+function calibrateClock(){
+  var urls=["https://data-api.binance.vision/api/v3/time",
+            "https://fapi.binance.com/fapi/v1/time",
+            "https://api.binance.com/api/v3/time"];
+  (function tryUrl(i){
+    if(i>=urls.length)return;
+    var t0=Date.now();
+    fetch(urls[i],{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      var st=parseFloat(d&&d.serverTime),t1=Date.now();
+      if(!isFinite(st)||st<=0){tryUrl(i+1);return}
+      var off=Math.round((t0+t1)/2-st);
+      if(Math.abs(off)<=300000){clockOffsetMs=off;
+        if(tradeDelay.samples.length)
+          tradeDelay.medianMs=medianOf(tradeDelay.samples)-clockOffsetMs;
+        updateDelayUI()}
+    }).catch(function(){tryUrl(i+1)});
+  })(0)}
 function resetDelay(state){state.samples=[];state.medianMs=null;
   state.lastMsgAt=0;state.startedAt=Date.now()}
 function updateDelayUI(){
   if(statusLocked)return;
   var now=Date.now();
   if(isQuoteView()){
-    var ageQ=spotLastOkAt?now-spotLastOkAt:now-symChangedAt;
+    /* poll fresh hona kaafi nahi: quote khud purana (stale/market band) ho sakta hai.
+       Pehle isi liye LIVE 0.0s ke sath footprint zero rehta tha. */
+    var ageQ=spotQuoteTs?now-spotQuoteTs:(spotLastOkAt?now-spotLastOkAt:now-symChangedAt);
     if(!spotQuote&&ageQ>3000)setStatus("down","XAUUSD NO DATA "+Math.floor(ageQ/1000)+"s");
     else if(!spotQuote)setStatus("wait","XAUUSD Connecting…");
+    else if(spotQuote.stale||ageQ>120000)
+      setStatus("down","XAUUSD STALE "+fmtAge(ageQ)+" · market band/quote purana");
     else if(ageQ>3000)setStatus("down","XAUUSD DELAYED "+fmtDelaySec(ageQ));
     else if(ageQ>2000)setStatus("delayed","XAUUSD DELAYED "+fmtDelaySec(ageQ));
     else setStatus("live","LIVE · XAUUSD "+fmtDelaySec(ageQ));
@@ -1498,7 +1521,8 @@ function updateDelayUI(){
   var r;
   if(!gotData&&age>3000)r={kind:"down",text:"NO DATA "+Math.floor(age/1000)+"s"};
   else r=classifyDelay(tradeDelay.medianMs,age,gotData);
-  setStatus(r.kind,r.text)}
+  setStatus(r.kind,r.text);
+  if(gotData&&age>8000)stallReconnect()}
 /* websocket trades */
 function setStatus(kind,text,lock){
   if(lock!==undefined)statusLocked=!!lock;
@@ -1518,6 +1542,9 @@ function updateDiag(){
   if(cyclesFailed>=1&&!gotData){
     warn="Browser is blocking data — download the file and open it in Chrome; previews can block live data.";
     cls+=" fail";
+  }else if(isQuoteView()&&spotQuote&&(spotQuote.stale||(spotQuoteTs&&now-spotQuoteTs>120000))){
+    warn="XAUUSD quote purana hai (market band/stale) — footprint zero rahega. XAUUSDT ya BTC dekho, ya market khulne ka wait karo.";
+    cls+=" warn";
   }else if(isQuoteView()&&spotFail>=3){
     warn="XAUUSD data not coming — retrying every second.";
     cls+=" warn";
@@ -1555,7 +1582,16 @@ function nextEndpoint(gen,why){
     var wait=Math.min(15000,5000*cyclesFailed);
     reconnectTimer=setTimeout(function(){if(gen===wsGen)connect()},wait);return}
   reconnectAttempt=0;connect()}
+var lastStallAt=0;
+function stallReconnect(){
+  var now=Date.now();if(now-lastStallAt<10000)return;lastStallAt=now;
+  /* data aana band ho gaya lekin socket khula hai: agle endpoint se dobara jodo,
+     warna page DELAYED par atka rehta tha aur numbers zero/freeze ho jate thay */
+  feedIdx=(feedIdx+1)%tradeEndpoints().length;reconnectAttempt++;
+  setStatus("down","Data ruka — dobara jod raha hun ("+feedName()+")…",true);
+  connect()}
 function connect(){clearTimers();var gen=++wsGen;gotData=false;setFeedLabel();
+  if(ws){try{ws.close()}catch(e){}ws=null}
   resetDelay(tradeDelay);sockState="connecting";sockCode="";updateDiag();
   setStatus(reconnectAttempt||cyclesFailed?"down":"wait",
     (reconnectAttempt||cyclesFailed?"Reconnecting… ":"Connecting… ")+feedName(),false);
@@ -1682,8 +1718,13 @@ function parseBiquote(d){
     var bid=pickNum(o,["bid","bidPrice","bid_price","b","B"]);
     var ask=pickNum(o,["ask","askPrice","ask_price","a","A"]);
     var mid=pickNum(o,["mid","midPrice","mid_price","price","last","close","p","rate"]);
-    if(bid!==null&&ask!==null&&ask>=bid)return{bid:bid,ask:ask,mid:mid!==null?mid:(bid+ask)/2};
-    if(mid!==null)return{bid:bid,ask:ask,mid:mid}}
+    var stale=!!(o.stale||(d&&d.stale));
+    var ageSec=parseFloat(o.quoteAgeSeconds!=null?o.quoteAgeSeconds:(d&&d.quoteAgeSeconds));
+    var ts=Date.parse(o.timestamp||o.lastQuoteAt||(d&&(d.timestamp||d.lastQuoteAt))||"");
+    var extra={stale:stale,ageSec:isFinite(ageSec)?ageSec:null,ts:isFinite(ts)?ts:null};
+    if(bid!==null&&ask!==null&&ask>=bid)
+      return Object.assign({bid:bid,ask:ask,mid:mid!==null?mid:(bid+ask)/2},extra);
+    if(mid!==null)return Object.assign({bid:bid,ask:ask,mid:mid},extra)}
   return null}
 function goldFarq(spotMid,usdt){ /* USDT − spot, + matlab Binance zyada */
   if(spotMid===null||usdt===null||!isFinite(spotMid)||!isFinite(usdt))return null;
@@ -1716,6 +1757,8 @@ function pollSpotQuote(){
       var q=parseBiquote(d);
       if(!q)throw new Error("bad shape");
       spotQuote=q;spotFail=0;spotLastOkAt=Date.now();
+      spotQuoteTs=q.ts||(q.ageSec!==null&&q.ageSec!==undefined
+        ?spotLastOkAt-q.ageSec*1000:spotLastOkAt);
       handleQuoteTick(q.mid,spotLastOkAt);
       renderPriceStrip();updateDelayUI();updateDiag()})
     .catch(function(){spotFail++;renderPriceStrip();updateDelayUI();updateDiag()})
@@ -3314,6 +3357,7 @@ setInterval(function(){updateClocks();updateDelayUI();updateDiag();renderCountdo
 setInterval(updateTabTitle,1000);
 $("retryBtn").addEventListener("click",function(){cyclesFailed=0;spotFail=0;pollSpotQuote();restartConnection()});
 
+calibrateClock();setInterval(calibrateClock,300000);
 resetCandles();seedLastPrice();seedBullsBears();connect();updateDiag();obReset();obConnect();
 pollSpotQuote();setInterval(pollSpotQuote,1000);
 var lastCvdSec=-1,lastRender=0;
