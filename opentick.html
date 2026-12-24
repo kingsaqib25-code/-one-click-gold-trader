@@ -2697,7 +2697,7 @@ window.__kingToggleTheme=function(){const light=!__kt();
 kingThemeLabel();
 const _tb=$('themeBtn');if(_tb)_tb.onclick=window.__kingToggleTheme;
 const PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','LTCUSDT','NEARUSDT','UNIUSDT','ATOMUSDT','FILUSDT','INJUSDT','PAXGUSDT','TRXUSDT','DOTUSDT','BCHUSDT','XLMUSDT'];
-const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
+const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',cdelta:'Candle Δ + CumΔ',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
 let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
 Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=true});
 const VALDEF={ema1:['EMA 1 period',21,1,500,1],ema2:['EMA 2 period',50,1,500,1],ema3:['EMA 3 period',200,1,1000,1],
@@ -2919,7 +2919,7 @@ connect();
 
 /* ---------- Bulls/Bears + WMR200 + inflow ---------- */
 async function klines(tf,limit){const r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+sym+'&interval='+tf+'&limit='+(limit||220));
- const rows=await r.json();return rows.map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],tq:+k[10],qv:+k[7]}))}
+ const rows=await r.json();return rows.map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],tq:+k[10],qv:+k[7],tb:+k[9]}))}
 function ema(vals,p){const k=2/(p+1);let e=vals[0];vals.forEach(v=>e=v*k+e*(1-k));return e}
 function wmr(cs){const w=cs.slice(-V.wmrP);if(w.length<20)return null;
  const hi=Math.max(...w.map(c=>c.h)),lo=Math.min(...w.map(c=>c.l));
@@ -3057,6 +3057,95 @@ window.__kingToggleScan=toggleScan;
  upd();setInterval(upd,1000)})();
 loadBbWmr();setInterval(loadBbWmr,10000);
 
+/* ---------- Candle Delta + Cumulative Delta (reel style, neat strip) ----------
+   Delta = taker buy - taker sell (Binance kline asal data: 2*takerBuyQuote - quoteVol).
+   Red candle par Delta + = price neeche band hua lekin buyers zyada thay — chhupi buying,
+   upar move ka chance. Green candle par Delta - = chhupi selling, kamzor move. */
+let deltaCache={key:'',map:null,at:0,busy:false};
+async function loadDelta(){
+ const tf=chartTf(),key=sym+'|'+tf;
+ if(deltaCache.busy||(deltaCache.key===key&&Date.now()-deltaCache.at<4000))return;
+ deltaCache.busy=true;
+ try{const cs=await klines(tf,500);const map=new Map();let cum=0;
+  cs.forEach(c=>{const d=2*c.tq-c.qv;cum+=d;map.set(c.t,{d,cum})});
+  deltaCache={key,map,at:Date.now(),busy:false};
+  if(window.__kingRedraw)window.__kingRedraw();
+ }catch(e){deltaCache.busy=false;deltaCache.at=Date.now()}}
+const fmtD=v=>{const a=Math.abs(v),sg=v>=0?'+':'−';
+ return sg+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'k':a.toFixed(0))};
+function paintDelta(ctx,g){
+ if(on.cdelta===false)return;
+ const{b,lo,hi,xOf,yOf,plotW,main}=g;
+ const key=sym+'|'+chartTf();
+ if(deltaCache.key!==key||Date.now()-deltaCache.at>5000)loadDelta();
+ const map=deltaCache.key===key?deltaCache.map:null;
+ const light=__kt();
+ /* divergence nishani candle par: red+Δ+ hara ghaira upar, green+Δ- laal ghaira neeche */
+ if(map)for(let i=lo;i<=hi;i++){const c=b[i],m=map.get(c.t);if(!m||!m.d)continue;
+  const red=c.c<c.o;
+  if(red&&m.d>0){const x=xOf(i),y=yOf(c.h)-9;
+   ctx.strokeStyle='#16c784';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.stroke();
+   ctx.fillStyle='#16c784';ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill()}
+  else if(!red&&m.d<0){const x=xOf(i),y=yOf(c.l)+9;
+   ctx.strokeStyle='#ea3943';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.stroke();
+   ctx.fillStyle='#ea3943';ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill()}}
+ ctx.lineWidth=1;
+ /* neeche neat strip: Δ row + CumΔ row, har candle ke bilkul neeche aligned */
+ const stripH=52,y0=main.y+main.h-stripH;
+ ctx.fillStyle=light?'rgba(255,250,240,.94)':'rgba(10,13,19,.94)';
+ ctx.fillRect(0,y0,plotW,stripH);
+ ctx.strokeStyle='#f0b90b';ctx.beginPath();ctx.moveTo(0,y0+.5);ctx.lineTo(plotW,y0+.5);ctx.stroke();
+ ctx.strokeStyle=light?'#e3d5bd':'#232a35';
+ ctx.beginPath();ctx.moveTo(0,y0+26.5);ctx.lineTo(plotW,y0+26.5);ctx.stroke();
+ ctx.font='800 10px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillStyle='#f0b90b';ctx.fillText('Δ',6,y0+13);
+ ctx.fillStyle=light?'#7a6a52':'#9aa4b2';ctx.fillText('CumΔ',6,y0+39);
+ if(!map){ctx.fillStyle=light?'#7a6a52':'#9aa4b2';
+  ctx.fillText('Delta data aa raha hai… (Binance taker buy/sell)',44,y0+26);return}
+ const barW=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):40;
+ /* video style: Δ histogram bars + CumΔ line strip ke andar */
+ let maxD=1,cMin=Infinity,cMax=-Infinity;
+ for(let i=lo;i<=hi;i++){const m=map.get(b[i].t);if(!m)continue;
+  maxD=Math.max(maxD,Math.abs(m.d));cMin=Math.min(cMin,m.cum);cMax=Math.max(cMax,m.cum)}
+ const bw2=Math.max(2,Math.min(barW*.62,26));
+ for(let i=lo;i<=hi;i++){const m=map.get(b[i].t);if(!m)continue;const x=xOf(i);
+  if(x<30||x>plotW-10)continue;
+  const h=Math.max(1.5,Math.abs(m.d)/maxD*10);
+  ctx.fillStyle=m.d>=0?'#16c78488':'#ea394388';
+  ctx.fillRect(x-bw2/2,m.d>=0?y0+13-h:y0+13,bw2,h)}
+ if(cMax>cMin){ctx.strokeStyle='#f0b90b';ctx.lineWidth=1.6;ctx.beginPath();let st=false;
+  for(let i=lo;i<=hi;i++){const m=map.get(b[i].t);if(!m){st=false;continue}const x=xOf(i);
+   if(x<30||x>plotW-10){st=false;continue}
+   const y=y0+28+(1-(m.cum-cMin)/(cMax-cMin))*20;
+   st?ctx.lineTo(x,y):(ctx.moveTo(x,y),st=true)}
+  ctx.stroke();ctx.lineWidth=1}
+ const step=Math.max(1,Math.ceil(46/Math.max(4,barW)));
+ ctx.font='700 10.5px ui-monospace,monospace';ctx.textAlign='center';
+ for(let i=lo;i<=hi;i++){const m=map.get(b[i].t);if(!m)continue;
+  const x=xOf(i);if(x<34||x>plotW-24)continue;
+  const last=i===hi;
+  if(last||(hi-i)%step===0){
+   ctx.fillStyle=m.d>=0?'#0a8a5f':'#d92d20';
+   if(last){ctx.font='800 11.5px ui-monospace,monospace'}
+   ctx.fillText(fmtD(m.d),x,y0+13);
+   ctx.fillStyle=m.cum>=0?'#0a8a5f':'#d92d20';
+   ctx.globalAlpha=last?1:.75;
+   ctx.fillText(fmtD(m.cum),x,y0+39);
+   ctx.globalAlpha=1;ctx.font='700 10.5px ui-monospace,monospace'}}
+ /* current candle ka saaf ishara strip ke right par */
+ const c=b[hi],m=map.get(c.t);
+ if(m){let msg='',col='#f0b90b';
+  if(c.c<c.o&&m.d>0){msg='🔴 candle + Δ+ = chhupi buying, upar chance';col='#0a8a5f'}
+  else if(c.c>=c.o&&m.d<0){msg='🟢 candle + Δ− = chhupi selling, kamzor move';col='#d92d20'}
+  else if(m.d>0){msg='Δ+ buyers zor me';col='#0a8a5f'}
+  else if(m.d<0){msg='Δ− sellers zor me';col='#d92d20'}
+  if(msg){ctx.font='800 11px system-ui';const w=ctx.measureText(msg).width+14;
+   const x=plotW-w-6,y=y0-stripH+30;
+   ctx.fillStyle=light?'rgba(255,250,240,.95)':'rgba(4,6,12,.9)';
+   ctx.fillRect(x,y-11,w,20);ctx.strokeStyle=col;ctx.strokeRect(x+.5,y-10.5,w-1,19);
+   ctx.fillStyle=col;ctx.textAlign='left';ctx.fillText(msg,x+7,y)}}
+ ctx.textAlign='left'}
+
 /* ---------- chart par OB / FVG / BOS / SR / VPVR / POC / EMA / WMR ---------- */
 function swings(b,lo,hi){const H=[],L=[];for(let i=Math.max(2,lo);i<=Math.min(hi,b.length-3);i++){
  if(b[i].h>b[i-1].h&&b[i].h>b[i-2].h&&b[i].h>=b[i+1].h&&b[i].h>=b[i+2].h)H.push({i,p:b[i].h});
@@ -3186,7 +3275,7 @@ async function loadPd(){try{const cs=await klines('15m',200);const day=new Date(
  if(prev.length>10){const vp=vpvr(prev,0,prev.length-1);pd={vah:vp.vah,val:vp.val}}}catch(e){}}
 loadPd();setInterval(loadPd,300000);
 const basePaint=window.__kingPaint;
-window.__kingPaint=function(ctx,g){basePaint(ctx,g);
+window.__kingPaint=function(ctx,g){basePaint(ctx,g);try{paintDelta(ctx,g)}catch(e){}
  if(on.pd&&pd){[['PD VAH',pd.vah],['PD VAL',pd.val]].forEach(([t,p])=>{const y=g.yOf(p);
   ctx.strokeStyle='#e879f9';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(g.plotW,y);ctx.stroke();ctx.setLineDash([]);
   ctx.font='800 11px system-ui';const tt=t+' '+(Math.abs(p)>=100?Math.round(p).toLocaleString():p.toFixed(2)),tw=ctx.measureText(tt).width+10,lx=Math.min(150,g.plotW-tw-4);
