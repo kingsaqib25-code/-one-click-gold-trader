@@ -1317,7 +1317,7 @@ const IND_DEFAULT = {
 const S = {
   be: null, instruments: [], quotes: {}, symbol: store.get('symbol', 1), tf: store.get('tf', '15m'), data: null,
   ind: Object.assign({}, IND_DEFAULT, store.get('ind', {})), account: null, alerts: [], replay: { state: 'off' },
-  view: { barW: 8, offset: 0 }, tool: 'cursor', magnet: store.get('magnet', false), drawings: store.get('drawings', {}),
+  view: { barW: 8, offset: 0, yOff: 0, yZoom: 1 }, tool: 'cursor', magnet: store.get('magnet', false), drawings: store.get('drawings', {}),
   selected: null, draft: null, hover: null, side: 'LONG', kind: 'MARKET', pickReplay: false, measure: null,
 };
 for (const k of Object.keys(IND_DEFAULT)) S.ind[k] = Object.assign({}, IND_DEFAULT[k], S.ind[k] || {});
@@ -1360,7 +1360,7 @@ for (const i of S.instruments) S.quotes[i.id] = { last: i.last, bid: i.bid, ask:
 
 // ---------- header ----------
 $('tfs').innerHTML = TFS.map((t) => `<button data-tf="${t}">${t}</button>`).join('');
-$('tfs').onclick = (e) => { const t = e.target.dataset.tf; if (t) { S.tf = t; store.set('tf', t); S.view.offset = 0; syncHeader(); loadCandles(); } };
+$('tfs').onclick = (e) => { const t = e.target.dataset.tf; if (t) { S.tf = t; store.set('tf', t); S.view.offset = 0; S.view.yOff = 0; S.view.yZoom = 1; syncHeader(); loadCandles(); } };
 function syncHeader() {
   for (const b of $('tfs').children) b.classList.toggle('on', b.dataset.tf === S.tf);
   $('symName').textContent = inst().symbol; $('tkSym').textContent = inst().symbol;
@@ -1388,7 +1388,7 @@ function renderIndMenu() {
   });
 }
 function selectSymbol(id) {
-  S.symbol = id; store.set('symbol', id); S.view.offset = 0; S.selected = null; S.data = null;
+  S.symbol = id; store.set('symbol', id); S.view.offset = 0; S.view.yOff = 0; S.view.yZoom = 1; S.selected = null; S.data = null;
   $('symMenu').classList.remove('open'); syncHeader(); renderQuotes(); loadCandles(); loadDom(); loadReplay(); loadAlerts(); renderWatch(); renderTicket();
 }
 function renderQuotes() {
@@ -1514,7 +1514,8 @@ function paint() {
   if (S.ind.bb.on) for (let i = lo; i <= hi; i++) { const u = S.maps.bbUpper.get(b[i].t), l = S.maps.bbLower.get(b[i].t); if (u > ph) ph = u; if (l < pl) pl = l; }
   if (!isFinite(ph)) { ph = 1; pl = 0; }
   const pad = (ph - pl) * 0.06 || ph * 0.01 || 1;
-  yScale = { hi: ph + pad, lo: pl - pad, top: main.y, h: main.h };
+  const dispRange = ((ph - pl) + 2 * pad) / (S.view.yZoom || 1), midP = (ph + pl) / 2 + (S.view.yOff || 0) * dispRange;
+  yScale = { hi: midP + dispRange / 2, lo: midP - dispRange / 2, top: main.y, h: main.h };
   // watermark
   ctx.fillStyle = __kt() ? '#2b241812' : '#ffffff07'; ctx.font = `700 ${Math.min(72, W / 9)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(inst().symbol, plotW() / 2, main.y + main.h / 2); ctx.textAlign = 'left';
@@ -1524,7 +1525,7 @@ function paint() {
   ctx.font = '11px ' + mono; ctx.textBaseline = 'middle';
   for (let p = Math.ceil(yScale.lo / step) * step; p <= yScale.hi; p += step) {
     const y = Math.round(yOf(p)) + 0.5; line(0, y, plotW(), y, __kt() ? '#eee3cf' : '#161a22');
-    ctx.fillStyle = __kt() ? '#7a6a52' : '#7d8698'; ctx.fillText(fp(p, d), plotW() + 6, y);
+    ctx.fillStyle = __kt() ? '#5c4c33' : '#aeb8c8'; ctx.fillText(fp(p, d), plotW() + 6, y);
   }
   // time axis + vertical grid
   const tStepBars = Math.max(1, Math.ceil(90 / S.view.barW));
@@ -1532,7 +1533,7 @@ function paint() {
   for (let i = lo - (lo % tStepBars); i <= hi; i += tStepBars) {
     if (i < 0) continue; const x = Math.round(xOf(i)) + 0.5;
     line(x, 0, x, H - TIME_H, __kt() ? '#eee3cf' : '#13161d');
-    ctx.fillStyle = __kt() ? '#7a6a52' : '#7d8698'; ctx.fillText(tFmt(b[i].t, S.tf).slice(S.tf === '1d' || S.tf === '1w' ? 0 : 5), x, H - TIME_H / 2);
+    ctx.fillStyle = __kt() ? '#5c4c33' : '#aeb8c8'; ctx.fillText(tFmt(b[i].t, S.tf).slice(S.tf === '1d' || S.tf === '1w' ? 0 : 5), x, H - TIME_H / 2);
   }
   ctx.textAlign = 'left';
   line(plotW() + 0.5, 0, plotW() + 0.5, H, '#222836'); line(0, H - TIME_H + 0.5, W, H - TIME_H + 0.5, '#222836');
@@ -1601,16 +1602,20 @@ function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))), n 
 function paintLegend(b, d, mono) {
   const hv = S.hover; let i = b.length - 1;
   if (hv && hv.x < plotW()) i = Math.max(0, Math.min(b.length - 1, Math.round(idxOf(hv.x))));
-  const c = b[i], prev = b[i - 1] || c, ch = c.c - prev.c, chp = prev.c ? (ch / prev.c) * 100 : 0, col = ch >= 0 ? '#16c784' : '#ea3943';
-  ctx.font = '600 12px system-ui'; ctx.textBaseline = 'top'; let x = 10; const y = 8;
+  const c = b[i], prev = b[i - 1] || c, ch = c.c - prev.c, chp = prev.c ? (ch / prev.c) * 100 : 0, col = ch >= 0 ? '#4ade80' : '#f87171';
+  const nLeg = ['sma','ema','bb','vwap'].filter((k) => S.ind[k].on).length + (S.replay.state !== 'off' ? 1 : 0);
+  ctx.fillStyle = __kt() ? 'rgba(255,250,240,0.88)' : 'rgba(5,8,14,0.82)';
+  ctx.fillRect(4, 4, Math.min(plotW() - 8, 640), 24 + nLeg * 15);
+  ctx.strokeStyle = __kt() ? '#c9930a88' : '#f0b90b66'; ctx.strokeRect(4.5, 4.5, Math.min(plotW() - 8, 640), 24 + nLeg * 15);
+  ctx.font = '700 12px system-ui'; ctx.textBaseline = 'top'; let x = 10; const y = 8;
   const put = (t, color, font) => { if (font) ctx.font = font; ctx.fillStyle = color; ctx.fillText(t, x, y); x += ctx.measureText(t).width + 8; };
-  put(`${inst().symbol} · ${S.tf} · OpenTick`, '#d7dce5');
+  put(`${inst().symbol} · ${S.tf} · OpenTick`, __kt() ? '#2b2418' : '#ffffff');
   ctx.font = '11.5px ' + mono;
-  for (const [k, v] of [['O', c.o], ['H', c.h], ['L', c.l], ['C', c.c]]) { put(k, '#7d8698'); x -= 5; put(fp(v, d), col); }
+  for (const [k, v] of [['O', c.o], ['H', c.h], ['L', c.l], ['C', c.c]]) { put(k, __kt() ? '#5c4c33' : '#c3cbda'); x -= 5; put(fp(v, d), col); }
   put(`${ch >= 0 ? '+' : ''}${fp(ch, d)} (${chp >= 0 ? '+' : ''}${chp.toFixed(2)}%)`, col);
-  if (S.ind.vol.on) { put('Vol', '#7d8698'); x -= 5; put(fq(+c.v.toFixed(2)), '#d7dce5'); }
+  if (S.ind.vol.on) { put('Vol', __kt() ? '#5c4c33' : '#c3cbda'); x -= 5; put(fq(+c.v.toFixed(2)), __kt() ? '#2b2418' : '#ffffff'); }
   let ly = y + 18;
-  const legend = (label, color, val) => { ctx.fillStyle = color; ctx.font = '11px ' + mono; ctx.fillText(`${label}  ${val == null ? '—' : fp(val, d)}`, 10, ly); ly += 15; };
+  const legend = (label, color, val) => { ctx.fillStyle = color; ctx.font = '700 11.5px ' + mono; ctx.fillText(`${label}  ${val == null ? '—' : fp(val, d)}`, 10, ly); ly += 15; };
   if (S.ind.sma.on) legend(`SMA ${S.ind.sma.p}`, S.ind.sma.color, S.maps.sma.get(c.t));
   if (S.ind.ema.on) legend(`EMA ${S.ind.ema.p}`, S.ind.ema.color, S.maps.ema.get(c.t));
   if (S.ind.bb.on) legend(`BB ${S.ind.bb.p} ${S.ind.bb.k}`, S.ind.bb.color, S.maps.bbMiddle.get(c.t));
@@ -1635,7 +1640,7 @@ function paintSub(p, lo, hi, mono) {
   if (p.key === 'stoch') { guide(80); guide(20); }
   if (p.key === 'macd') {
     guide(0); const bw = Math.max(1, S.view.barW * 0.6);
-    for (let i = lo; i <= hi; i++) { const v = S.maps.macdHist.get(b[i].t); if (v == null) continue; ctx.fillStyle = v >= 0 ? '#16c78488' : '#ea394388'; const y0 = yv(0), y1 = yv(v); ctx.fillRect(xOf(i) - bw / 2, Math.min(y0, y1), bw, Math.abs(y1 - y0)); }
+    for (let i = lo; i <= hi; i++) { const v = S.maps.macdHist.get(b[i].t); if (v == null) continue; ctx.fillStyle = v >= 0 ? '#16c78459' : '#ea394359'; const y0 = yv(0), y1 = yv(v); ctx.fillRect(xOf(i) - bw / 2, Math.min(y0, y1), bw, Math.abs(y1 - y0)); }
   }
   const colors = { rsi: S.ind.rsi.color, macd: '#38bdf8', macdSignal: '#f59e0b', stochK: S.ind.stoch.color, stochD: '#f59e0b', atr: S.ind.atr.color };
   for (const k of keys) { if (k === 'macdHist') continue; ctx.strokeStyle = colors[k]; ctx.lineWidth = 1.3; ctx.beginPath(); let st = false;
@@ -1643,9 +1648,9 @@ function paintSub(p, lo, hi, mono) {
   ctx.restore();
   const names = { rsi: `RSI ${S.ind.rsi.p}`, macd: `MACD ${S.ind.macd.f} ${S.ind.macd.s} ${S.ind.macd.sig}`, stoch: `Stoch ${S.ind.stoch.p} ${S.ind.stoch.d}`, atr: `ATR ${S.ind.atr.p}` };
   const last = (k) => { const m = S.maps[k]; let i = S.hover && S.hover.x < plotW() ? Math.round(idxOf(S.hover.x)) : b.length - 1; i = Math.max(0, Math.min(b.length - 1, i)); const v = m.get(b[i].t); return v == null ? '—' : v.toFixed(Math.abs(v) < 10 ? 4 : 2); };
-  ctx.font = '11px ' + mono; ctx.textBaseline = 'top'; ctx.fillStyle = __kt() ? '#7a6a52' : '#7d8698';
+  ctx.font = '700 11.5px ' + mono; ctx.textBaseline = 'top'; ctx.fillStyle = __kt() ? '#2b2418' : '#ffffff';
   ctx.fillText(`${names[p.key]}  ` + keys.filter((k) => k !== 'macdHist').map(last).join('  '), 10, p.y + 4);
-  ctx.textBaseline = 'middle'; ctx.fillStyle = __kt() ? '#7a6a52' : '#7d8698';
+  ctx.textBaseline = 'middle'; ctx.fillStyle = __kt() ? '#5c4c33' : '#aeb8c8';
   for (const v of p.key === 'rsi' || p.key === 'stoch' ? [p.key === 'rsi' ? S.ind.rsi.hi : 80, p.key === 'rsi' ? S.ind.rsi.lo : 20] : [mx, mn]) ctx.fillText(v.toFixed(Math.abs(v) < 10 ? 2 : 0), plotW() + 6, yv(v));
 }
 function paintTradeLines(d) {
@@ -1761,16 +1766,18 @@ function chartPoint(e) {
 const pointers = new Map(); let drag = null, pinch = null;
 cv.addEventListener('pointerdown', (e) => {
   cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), barW: S.view.barW }; drag = null; return; }
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), barW: S.view.barW, cy: (a.y + b.y) / 2, yOff0: S.view.yOff || 0, h0: Math.max(60, panes()[0].h - 16) }; drag = null; return; }
   const P = chartPoint(e); S.hover = { x: P.x, y: P.y };
-  if (P.x > plotW() || P.y > H - TIME_H) { drag = { kind: 'pan', x0: e.clientX, off0: S.view.offset }; return; }
+  if (P.x > plotW() && P.y <= H - TIME_H) { drag = { kind: 'yscale', y0: e.clientY, zoom0: S.view.yZoom || 1 }; cv.style.cursor = 'ns-resize'; return; }
+  if (P.y > H - TIME_H) { drag = { kind: 'pan', x0: e.clientX, y0: e.clientY, off0: S.view.offset, yOff0: S.view.yOff || 0, h0: Math.max(60, panes()[0].h - 16) }; return; }
   if (S.pickReplay) { startReplayAt(P.fi); return; }
   if (S.tool === 'cursor') {
     if (S.measure) { S.measure = null; }
     const h = hitTest(P);
     if (h) { S.selected = h.dw.id; drag = { kind: 'edit', h, start: P, a0: { ...h.dw.a }, b0: h.dw.b && { ...h.dw.b }, sl0: h.dw.sl && { ...h.dw.sl }, tp0: h.dw.tp && { ...h.dw.tp } }; renderFloat(); draw(); return; }
     S.selected = null; renderFloat();
-    drag = { kind: 'pan', x0: e.clientX, off0: S.view.offset }; return;
+    drag = { kind: 'pan', x0: e.clientX, y0: e.clientY, off0: S.view.offset, yOff0: S.view.yOff || 0, h0: Math.max(60, panes()[0].h - 16) };
+    cv.style.cursor = 'grabbing'; return;
   }
   const id = Date.now() + Math.random();
   if (S.tool === 'hline' || S.tool === 'vline' || S.tool === 'text') {
@@ -1785,10 +1792,12 @@ cv.addEventListener('pointerdown', (e) => {
 });
 cv.addEventListener('pointermove', (e) => {
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; S.view.barW = Math.max(2, Math.min(40, pinch.barW * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d)); draw(); return; }
+  if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; S.view.barW = Math.max(2, Math.min(40, pinch.barW * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d)); S.view.yOff = Math.max(-3, Math.min(3, pinch.yOff0 + ((a.y + b.y) / 2 - pinch.cy) / pinch.h0)); draw(); return; }
   const P = chartPoint(e); S.hover = { x: P.x, y: P.y };
   if (drag) {
-    if (drag.kind === 'pan') S.view.offset = Math.max(-40, Math.min(bars().length - 10, drag.off0 + (e.clientX - drag.x0) / S.view.barW));
+    if (drag.kind === 'pan') { S.view.offset = Math.max(-40, Math.min(bars().length - 10, drag.off0 + (e.clientX - drag.x0) / S.view.barW));
+      S.view.yOff = Math.max(-3, Math.min(3, drag.yOff0 + (e.clientY - drag.y0) / drag.h0)); }
+    if (drag.kind === 'yscale') S.view.yZoom = Math.max(0.2, Math.min(8, drag.zoom0 * Math.exp((e.clientY - drag.y0) / 180)));
     if (drag.kind === 'draw' && S.draft) { S.draft.b = { t: P.t, p: P.p }; if (S.draft.type === 'long' || S.draft.type === 'short') { const risk = S.draft.a.p - P.p; S.draft.sl = { t: P.t, p: P.p }; S.draft.tp = { t: P.t, p: S.draft.a.p + 2 * risk }; } }
     if (drag.kind === 'measure' && S.measure) S.measure.b = { t: P.t, p: P.p };
     if (drag.kind === 'edit') {
@@ -1801,7 +1810,7 @@ cv.addEventListener('pointermove', (e) => {
         if (drag.sl0) { dw.sl = { t: drag.sl0.t + dt, p: drag.sl0.p + dp }; dw.tp = { t: drag.tp0.t + dt, p: drag.tp0.p + dp }; } }
       drag.moved = true;
     }
-  } else if (S.tool === 'cursor') cv.style.cursor = P.x > plotW() ? 'ns-resize' : hitTest(P) ? 'pointer' : 'crosshair';
+  } else if (S.tool === 'cursor') cv.style.cursor = P.x > plotW() ? 'ns-resize' : hitTest(P) ? 'pointer' : 'grab';
   else cv.style.cursor = 'crosshair';
   draw();
 });
@@ -1820,10 +1829,13 @@ function endPointer(e) {
 cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer);
 cv.addEventListener('pointerleave', () => { if (!drag) { S.hover = null; draw(); } });
 cv.addEventListener('wheel', (e) => { e.preventDefault();
-  if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) S.view.barW = Math.max(2, Math.min(40, S.view.barW * (e.deltaY > 0 ? 0.9 : 1.1)));
+  const r = cv.getBoundingClientRect(), ax = e.clientX - r.left;
+  if (e.shiftKey) S.view.yOff = Math.max(-3, Math.min(3, (S.view.yOff || 0) - e.deltaY / 500));
+  else if (ax > plotW()) S.view.yZoom = Math.max(0.2, Math.min(8, (S.view.yZoom || 1) * (e.deltaY > 0 ? 0.92 : 1.09)));
+  else if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) S.view.barW = Math.max(2, Math.min(40, S.view.barW * (e.deltaY > 0 ? 0.9 : 1.1)));
   else S.view.offset = Math.max(-40, Math.min(bars().length - 10, S.view.offset - e.deltaX / S.view.barW));
   draw(); }, { passive: false });
-cv.addEventListener('dblclick', () => { S.view.offset = 0; S.view.barW = 8; draw(); });
+cv.addEventListener('dblclick', () => { S.view.offset = 0; S.view.barW = 8; S.view.yOff = 0; S.view.yZoom = 1; draw(); });
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input,textarea')) return;
   if (e.key === 'Escape') { setTool('cursor'); S.selected = null; S.measure = null; S.pickReplay = false; $('hint').classList.remove('open'); renderFloat(); draw(); }
@@ -2342,9 +2354,14 @@ function vpvr(b,lo,hi){let hiP=-Infinity,loP=Infinity;
 let lastVpText='';
 window.__kingPaint=function(ctx,g){
  const{b,lo,hi,xOf,yOf,plotW,main}=g;if(!b.length)return;
- const label=(x,y,t,col)=>{ctx.font='700 10px system-ui';ctx.fillStyle=col;ctx.fillText(t,x,y)};
+ const BRIGHT={'#16c784':'#4ade80','#ea3943':'#f87171','#f0b90b':'#fde047','#c084fc':'#e9d5ff','#38bdf8':'#7dd3fc','#f472b6':'#f9a8d4','#9aa4b2':'#e5e7eb','#fb923c':'#fdba74','#3b82f6':'#93c5fd','#ec4899':'#f9a8d4','#e879f9':'#f0abfc'};
+ const label=(x,y,t,col)=>{ctx.font='800 11px system-ui';const w=ctx.measureText(t).width+10;
+  const lx=Math.max(2,Math.min(x,plotW-w-2));
+  ctx.fillStyle='rgba(4,6,12,0.85)';ctx.fillRect(lx,y-11,w,15);
+  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.strokeRect(lx+0.5,y-10.5,w-1,14);
+  ctx.fillStyle=BRIGHT[col]||col;ctx.fillText(t,lx+5,y)};
  const zone=(i,top,bot,col,txt)=>{const x=Math.max(0,xOf(i)),y1=yOf(top),y2=yOf(bot);
-  ctx.fillStyle=col+'2e';ctx.fillRect(x,Math.min(y1,y2),plotW-x,Math.abs(y2-y1));
+  ctx.fillStyle=col+'1c';ctx.fillRect(x,Math.min(y1,y2),plotW-x,Math.abs(y2-y1));
   ctx.strokeStyle=col+'aa';ctx.strokeRect(x,Math.min(y1,y2),plotW-x,Math.abs(y2-y1));
   label(x+3,Math.min(y1,y2)+11,txt,col)};
  const st=structure(b,lo,hi),fv=fvgs(b,lo,hi),ob=orderBlocks(b,lo,hi,st.ev,fv);
@@ -2359,8 +2376,8 @@ window.__kingPaint=function(ctx,g){
  if(on.vpvr){const maxV=Math.max(...vp.bins.map(x=>x.buy+x.sell),1),W2=Math.min(150,plotW*0.22);
   vp.bins.forEach((x,k)=>{const y=yOf(x.p),h=Math.max(2,Math.abs(yOf(x.p+vp.step/2)-yOf(x.p-vp.step/2))-1);
    const bw=(x.buy+x.sell)/maxV*W2,buyW=x.buy+x.sell?bw*x.buy/(x.buy+x.sell):0;
-   ctx.fillStyle=k===vp.poc?'#f0b90bcc':'#16c78488';ctx.fillRect(plotW-bw,y-h/2,buyW,h);
-   ctx.fillStyle=k===vp.poc?'#f0b90b88':'#ea394388';ctx.fillRect(plotW-bw+buyW,y-h/2,bw-buyW,h)});
+   ctx.fillStyle=k===vp.poc?'#f0b90bcc':'#16c78459';ctx.fillRect(plotW-bw,y-h/2,buyW,h);
+   ctx.fillStyle=k===vp.poc?'#f0b90b88':'#ea394359';ctx.fillRect(plotW-bw+buyW,y-h/2,bw-buyW,h)});
   label(plotW-W2-4,main.y+12,'VPVR','#f0b90b')}
  if(on.poc){[['POC',vp.bins[vp.poc].p,'#f0b90b'],['VAH',vp.vah,'#c084fc'],['VAL',vp.val,'#c084fc']].forEach(([t,p,c])=>{
    const y=yOf(p);ctx.strokeStyle=c;ctx.setLineDash(t==='POC'?[]:[6,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);
@@ -2372,7 +2389,7 @@ window.__kingPaint=function(ctx,g){
    ctx.strokeStyle=c;ctx.lineWidth=ei===2?2:1.2;ctx.beginPath();let started=false;
    const k=2/(p+1);let e=b[0].c;const vals=b.map(x=>e=x.c*k+e*(1-k));
    for(let i=lo;i<=hi;i++){const x=xOf(i),y=yOf(vals[i]);started?ctx.lineTo(x,y):(ctx.moveTo(x,y),started=true)}
-   ctx.stroke();label(8,main.y+24+ei*13,'EMA'+p,c)});ctx.lineWidth=1}
+   ctx.stroke();label(8,main.y+main.h-26-ei*17,'EMA'+p,c)});ctx.lineWidth=1}
  if(on.wmr){const w=wmr(b.slice(0,hi+1));
   if(w!=null)label(8,main.y+main.h-8,'WMR'+V.wmrP+' '+w.toFixed(0)+(w>=V.wmrHi?' HIGH':w<=V.wmrLo?' LOW':''),w>=V.wmrHi?'#ea3943':w<=V.wmrLo?'#16c784':'#38bdf8')}
  if(on.shadow&&depth.b&&depth.a&&depth.b.length&&depth.a.length){
@@ -2399,7 +2416,9 @@ const basePaint=window.__kingPaint;
 window.__kingPaint=function(ctx,g){basePaint(ctx,g);
  if(on.pd&&pd){[['PD VAH',pd.vah],['PD VAL',pd.val]].forEach(([t,p])=>{const y=g.yOf(p);
   ctx.strokeStyle='#e879f9';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(g.plotW,y);ctx.stroke();ctx.setLineDash([]);
-  ctx.font='700 10px system-ui';ctx.fillStyle='#e879f9';ctx.fillText(t+' '+p.toLocaleString(),g.plotW-150,y-3)})}};
+  ctx.font='800 11px system-ui';const tt=t+' '+p.toLocaleString(),tw=ctx.measureText(tt).width+10,lx=g.plotW-150;
+  ctx.fillStyle='rgba(4,6,12,0.85)';ctx.fillRect(lx,y-14,tw,15);ctx.strokeStyle='#e879f9';ctx.strokeRect(lx+0.5,y-13.5,tw-1,14);
+  ctx.fillStyle='#f0abfc';ctx.fillText(tt,lx+5,y-3)})}};
 window.__kingRedraw=function(){const cv=document.getElementById('chart');
  if(cv)cv.dispatchEvent(new PointerEvent('pointermove',{clientX:0,clientY:0}))};
 })();
