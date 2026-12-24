@@ -2788,37 +2788,66 @@ function vpvr(b,lo,hi){let hiP=-Infinity,loP=Infinity;
 let lastVpText='';
 window.__kingPaint=function(ctx,g){
  const{b,lo,hi,xOf,yOf,plotW,main}=g;if(!b.length)return;
- const BRIGHT={'#16c784':'#4ade80','#ea3943':'#f87171','#f0b90b':'#fde047','#c084fc':'#e9d5ff','#38bdf8':'#7dd3fc','#f472b6':'#f9a8d4','#9aa4b2':'#e5e7eb','#fb923c':'#fdba74','#3b82f6':'#93c5fd','#ec4899':'#f9a8d4','#e879f9':'#f0abfc'};
- const label=(x,y,t,col)=>{ctx.font='800 11px system-ui';const w=ctx.measureText(t).width+10;
-  const lx=Math.max(2,Math.min(x,plotW-w-2));
-  ctx.fillStyle='rgba(4,6,12,0.85)';ctx.fillRect(lx,y-11,w,15);
-  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.strokeRect(lx+0.5,y-10.5,w-1,14);
-  ctx.fillStyle=BRIGHT[col]||col;ctx.fillText(t,lx+5,y)};
- const zone=(i,top,bot,col,txt)=>{const x=Math.max(0,xOf(i)),y1=yOf(top),y2=yOf(bot);
-  ctx.fillStyle=col+'1c';ctx.fillRect(x,Math.min(y1,y2),plotW-x,Math.abs(y2-y1));
-  ctx.strokeStyle=col+'aa';ctx.strokeRect(x,Math.min(y1,y2),plotW-x,Math.abs(y2-y1));
-  label(x+3,Math.min(y1,y2)+11,txt,col)};
+ const BRIGHT={'#16c784':'#4ade80','#ea3943':'#f87171','#f0b90b':'#fde047','#c084fc':'#e9d5ff','#38bdf8':'#7dd3fc','#a78bfa':'#c4b5fd','#9aa4b2':'#e5e7eb','#fb923c':'#fdba74','#3b82f6':'#93c5fd','#ec4899':'#f9a8d4','#e879f9':'#f0abfc'};
+ const pf=v=>Math.abs(v)>=100?Math.round(v).toLocaleString():Math.abs(v)>=1?v.toFixed(2):v.toFixed(4);
+ /* labels pehle jama, akhir me takrao hata kar draw — text ek dusre par nahi charhega */
+ const labels=[];
+ const label=(x,y,t,col,right)=>{ctx.font='800 11px system-ui';const w=ctx.measureText(t).width+10;
+  let lx=right?x-w:x;lx=Math.max(2,Math.min(lx,plotW-w-2));
+  labels.push({x:lx,y:Math.max(main.y+12,Math.min(y,main.y+main.h-4)),ay:y,t,col,w})};
+ const drawLabels=()=>{labels.sort((a,c)=>a.y-c.y);
+  for(let pass=0;pass<4;pass++)for(let i=1;i<labels.length;i++){const a=labels[i-1],c=labels[i];
+   const xOverlap=a.x<c.x+c.w+4&&c.x<a.x+a.w+4;
+   if(xOverlap&&c.y-a.y<17)c.y=a.y+17}
+  const maxY=main.y+main.h-4;
+  for(let i=labels.length-1;i>=0;i--){if(labels[i].y>maxY)labels[i].y=maxY;
+   if(i<labels.length-1){const a=labels[i],c=labels[i+1];
+    if(a.x<c.x+c.w+4&&c.x<a.x+a.w+4&&c.y-a.y<17)a.y=c.y-17}}
+  labels.forEach(L=>{if(Math.abs(L.y-L.ay)>7){ctx.strokeStyle=L.col+'99';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(L.x+L.w/2,L.y+(L.y<L.ay?3:-12));ctx.lineTo(L.x+L.w/2,L.ay-4);ctx.stroke()}
+   ctx.fillStyle='rgba(4,6,12,0.88)';ctx.fillRect(L.x,L.y-11,L.w,15);
+   ctx.strokeStyle=L.col;ctx.lineWidth=1;ctx.strokeRect(L.x+0.5,L.y-10.5,L.w-1,14);
+   ctx.font='800 11px system-ui';ctx.fillStyle=BRIGHT[L.col]||L.col;ctx.fillText(L.t,L.x+5,L.y)})};
  const st=structure(b,lo,hi),fv=fvgs(b,lo,hi),ob=orderBlocks(b,lo,hi,st.ev,fv);
- if(on.ob)ob.forEach(z=>zone(z.i,z.top,z.bot,z.dir>0?'#16c784':'#ea3943',(z.dir>0?'Bull OB ':'Bear OB ')+z.bot.toLocaleString()+'–'+z.top.toLocaleString()));
- if(on.fvg)fv.forEach(z=>zone(z.i-2,z.top,z.bot,z.dir>0?'#38bdf8':'#f472b6','FVG'));
- if(on.bos)st.ev.slice(-V.bosCount).forEach(e=>{const x=xOf(e.i),y=yOf(e.p),col=e.dir>0?'#16c784':'#ea3943';
-  ctx.strokeStyle=col;ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(Math.max(0,x-90),y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
-  label(x-34,y+(e.dir>0?-4:12),e.label,col)});
- if(on.sr){const lv=[...st.H.slice(-V.srCount).map(x=>({p:x.p,c:'#ea3943',t:'R'})),...st.L.slice(-V.srCount).map(x=>({p:x.p,c:'#16c784',t:'S'}))];
-  lv.forEach(l=>{const y=yOf(l.p);ctx.strokeStyle=l.c+'88';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);label(6,y-3,l.t+' '+l.p.toLocaleString(),l.c)})}
  const vp=vpvr(b,lo,hi);
- if(on.vpvr){const maxV=Math.max(...vp.bins.map(x=>x.buy+x.sell),1),W2=Math.min(150,plotW*0.22);
+ const vpW=on.vpvr?Math.min(110,plotW*0.16):0;
+ const zoneRight=plotW-vpW-6;
+ /* 1) VPVR sab se peeche, halka — candle aur zone is ke upar saaf dikhenge */
+ if(on.vpvr){const maxV=Math.max(...vp.bins.map(x=>x.buy+x.sell),1);
   vp.bins.forEach((x,k)=>{const y=yOf(x.p),h=Math.max(2,Math.abs(yOf(x.p+vp.step/2)-yOf(x.p-vp.step/2))-1);
-   const bw=(x.buy+x.sell)/maxV*W2,buyW=x.buy+x.sell?bw*x.buy/(x.buy+x.sell):0;
-   ctx.fillStyle=k===vp.poc?'#f0b90bcc':'#16c78459';ctx.fillRect(plotW-bw,y-h/2,buyW,h);
-   ctx.fillStyle=k===vp.poc?'#f0b90b88':'#ea394359';ctx.fillRect(plotW-bw+buyW,y-h/2,bw-buyW,h)});
-  label(plotW-W2-4,main.y+12,'VPVR','#f0b90b')}
+   const bw=(x.buy+x.sell)/maxV*vpW,buyW=x.buy+x.sell?bw*x.buy/(x.buy+x.sell):0;
+   ctx.fillStyle=k===vp.poc?'#f0b90b99':'#16c78433';ctx.fillRect(plotW-bw,y-h/2,buyW,h);
+   ctx.fillStyle=k===vp.poc?'#f0b90b66':'#ea394333';ctx.fillRect(plotW-bw+buyW,y-h/2,bw-buyW,h)});
+  label(plotW-4,main.y+12,'VPVR','#f0b90b',true)}
+ /* ek hi rang ke takrate zone: sirf naya wala rakho, purana duplicate hatao */
+ const dedupe=zs=>{const kept=[];[...zs].sort((a,c)=>c.i-a.i).forEach(z=>{
+   const dup=kept.some(k=>k.dir===z.dir&&Math.min(k.top,z.top)-Math.max(k.bot,z.bot)>0.7*Math.min(k.top-k.bot,z.top-z.bot));
+   if(!dup)kept.push(z)});return kept.sort((a,c)=>a.i-c.i)};
+ /* zone: halka rang + upar/neeche saaf kinara + left khari patti, taake hadd samajh aye kahan se kahan tak */
+ const zone=(i,top,bot,col,txt,dotted)=>{const x=Math.max(0,xOf(i)),y1=yOf(top),y2=yOf(bot);
+  const yt=Math.min(y1,y2),yb=Math.max(y1,y2),w=Math.max(30,zoneRight-x);
+  ctx.fillStyle=col+(dotted?'0d':'14');ctx.fillRect(x,yt,w,Math.max(2,yb-yt));
+  ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.setLineDash(dotted?[4,3]:[]);
+  ctx.beginPath();ctx.moveTo(x,yt);ctx.lineTo(x+w,yt);ctx.moveTo(x,yb);ctx.lineTo(x+w,yb);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=col;ctx.fillRect(x,yt,3,Math.max(2,yb-yt));
+  label(x+6,yt+12,txt,col)};
+ if(on.fvg)dedupe(fv).forEach(z=>zone(z.i-2,z.top,z.bot,'#a78bfa','FVG '+(z.dir>0?'↑ ':'↓ ')+pf(z.bot)+'–'+pf(z.top),true));
+ if(on.ob)dedupe(ob).forEach(z=>zone(z.i,z.top,z.bot,z.dir>0?'#16c784':'#ea3943',(z.dir>0?'Bull OB ↑ ':'Bear OB ↓ ')+pf(z.bot)+'–'+pf(z.top)));
+ if(on.bos)st.ev.slice(-V.bosCount).forEach(e=>{const x=xOf(e.i),y=yOf(e.p),col=e.dir>0?'#16c784':'#ea3943';
+  ctx.strokeStyle=col+'bb';ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(Math.max(0,x-90),y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+  label(x-34,y+(e.dir>0?-4:14),e.label,col)});
+ if(on.sr){const lv=[...st.H.slice(-V.srCount).map(x=>({p:x.p,c:'#ea3943',t:'R'})),...st.L.slice(-V.srCount).map(x=>({p:x.p,c:'#16c784',t:'S'}))];
+  lv.forEach(l=>{const y=yOf(l.p);ctx.strokeStyle=l.c+'55';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(zoneRight,y);ctx.stroke();ctx.setLineDash([]);label(6,y-3,l.t+' '+pf(l.p),l.c)})}
  if(on.poc){[['POC',vp.bins[vp.poc].p,'#f0b90b'],['VAH',vp.vah,'#c084fc'],['VAL',vp.val,'#c084fc']].forEach(([t,p,c])=>{
-   const y=yOf(p);ctx.strokeStyle=c;ctx.setLineDash(t==='POC'?[]:[6,4]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);
-   label(plotW-118,y-3,t+' '+p.toLocaleString(),c)});
+   const y=yOf(p);ctx.strokeStyle=c+(t==='POC'?'':'aa');ctx.lineWidth=t==='POC'?1.6:1;ctx.setLineDash(t==='POC'?[]:[6,4]);
+   ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
+   label(plotW-4,y-3,t+' '+pf(p),c,true)});
+  /* LVN sirf price ke qareeb wale 2, warna labelon ki bheer */
+  const last=b[hi].c,lvns=[];
   vp.bins.forEach((x,k)=>{if(k>0&&k<vp.bins.length-1){const v=x.buy+x.sell;
-   if(v<(V.lvnPct/100)*(vp.bins[k-1].buy+vp.bins[k-1].sell)&&v<(V.lvnPct/100)*(vp.bins[k+1].buy+vp.bins[k+1].sell)&&v>0)
-    label(plotW-52,yOf(x.p)+3,'LVN','#38bdf8')}})}
+   if(v<(V.lvnPct/100)*(vp.bins[k-1].buy+vp.bins[k-1].sell)&&v<(V.lvnPct/100)*(vp.bins[k+1].buy+vp.bins[k+1].sell)&&v>0)lvns.push(x)}});
+  lvns.sort((a,c)=>Math.abs(a.p-last)-Math.abs(c.p-last)).slice(0,2)
+   .forEach(x=>label(plotW-vpW-8,yOf(x.p)+3,'LVN '+pf(x.p),'#38bdf8',true))}
  if(on.ema){[[V.ema1,'#fb923c'],[V.ema2,'#3b82f6'],[V.ema3,'#ec4899']].forEach(([p,c],ei)=>{
    ctx.strokeStyle=c;ctx.lineWidth=ei===2?2:1.2;ctx.beginPath();let started=false;
    const k=2/(p+1);let e=b[0].c;const vals=b.map(x=>e=x.c*k+e*(1-k));
@@ -2832,12 +2861,13 @@ window.__kingPaint=function(ctx,g){
   if(Math.abs(imb)>V.shadowImb/100&&sp>0){const x=xOf(hi),last=b[hi],up=imb>0;
    const target=up?Math.max(last.h,last.c*1.0015):Math.min(last.l,last.c*0.9985);
    const y1=yOf(Math.max(last.c,target)),y2=yOf(Math.min(last.c,target));
-   ctx.fillStyle='rgba(150,150,150,'+(0.15+Math.min(0.5,sp/100))+')';
-   ctx.fillRect(x+4,y1,10,Math.max(4,y2-y1));label(x+16,(y1+y2)/2,'shadow','#9aa4b2')}}
- const txt='<b>'+sym+'</b> · POC '+vp.bins[vp.poc].p.toLocaleString()+'<br>VAH '+vp.vah.toLocaleString()+' · VAL '+vp.val.toLocaleString()
-  +'<br>'+(ob.length?ob.map(z=>(z.dir>0?'🟢 Bull OB ':'🔴 Bear OB ')+z.bot.toLocaleString()+'–'+z.top.toLocaleString()).join('<br>'):'fresh OB nahi')
-  +'<br>'+(fv.length?fv.length+' fresh FVG':'fresh FVG nahi')
-  +'<br><span style="color:#9aa4b2">Chart par: OB zone, FVG, BOS/CHoCH, S/R, VPVR bars (right), POC/VAH/VAL/LVN, EMA, WMR — Tools card se on/off</span>';
+   ctx.fillStyle='rgba(150,150,150,'+(0.12+Math.min(0.35,sp/150))+')';
+   ctx.fillRect(x+4,y1,8,Math.max(4,y2-y1));label(x-6,(y1+y2)/2,'spoof shadow','#9aa4b2',true)}}
+ drawLabels();
+ const txt='<b>'+sym+'</b> · POC '+pf(vp.bins[vp.poc].p)+'<br>VAH '+pf(vp.vah)+' · VAL '+pf(vp.val)
+  +'<br>'+(ob.length?dedupe(ob).map(z=>(z.dir>0?'🟢 Bull OB ↑ ':'🔴 Bear OB ↓ ')+pf(z.bot)+'–'+pf(z.top)).join('<br>'):'fresh OB nahi')
+  +'<br>'+(fv.length?dedupe(fv).length+' fresh FVG (jamni, dotted kinara)':'fresh FVG nahi')
+  +'<br><span style="color:#9aa4b2">Zone parhna: label me neeche–upar ki hadd hai, left khari patti zone ki shuruaat, upar/neeche wali line hadd. Tools card se on/off.</span>';
  if(txt!==lastVpText){lastVpText=txt;$('kVpBody').innerHTML=txt}
 };
 /* PD VAH/VAL */
@@ -2850,7 +2880,7 @@ const basePaint=window.__kingPaint;
 window.__kingPaint=function(ctx,g){basePaint(ctx,g);
  if(on.pd&&pd){[['PD VAH',pd.vah],['PD VAL',pd.val]].forEach(([t,p])=>{const y=g.yOf(p);
   ctx.strokeStyle='#e879f9';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(g.plotW,y);ctx.stroke();ctx.setLineDash([]);
-  ctx.font='800 11px system-ui';const tt=t+' '+p.toLocaleString(),tw=ctx.measureText(tt).width+10,lx=g.plotW-150;
+  ctx.font='800 11px system-ui';const tt=t+' '+(Math.abs(p)>=100?Math.round(p).toLocaleString():p.toFixed(2)),tw=ctx.measureText(tt).width+10,lx=Math.min(150,g.plotW-tw-4);
   ctx.fillStyle='rgba(4,6,12,0.85)';ctx.fillRect(lx,y-14,tw,15);ctx.strokeStyle='#e879f9';ctx.strokeRect(lx+0.5,y-13.5,tw-1,14);
   ctx.fillStyle='#f0abfc';ctx.fillText(tt,lx+5,y-3)})}};
 window.__kingRedraw=function(){const cv=document.getElementById('chart');
