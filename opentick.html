@@ -1930,7 +1930,7 @@ function paint() {
   line(plotW() + 0.5, 0, plotW() + 0.5, H, '#222836'); line(0, H - TIME_H + 0.5, W, H - TIME_H + 0.5, '#222836');
   // volume
   ctx.save(); ctx.beginPath(); ctx.rect(0, main.y, plotW(), main.h); ctx.clip();
-  const bw = Math.max(1, S.view.barW * 0.7);
+  const bw = Math.max(1, S.view.barW * (window.__kingNarrowCandle ? 0.34 : 0.7)); /* footprint side blocks ke liye candle beech me, rang original */
   if (S.ind.vol.on) {
     let vmax = 0; for (let i = lo; i <= hi; i++) vmax = Math.max(vmax, b[i].v);
     const vh = main.h * 0.18;
@@ -2189,7 +2189,7 @@ cv.addEventListener('pointerdown', (e) => {
 });
 cv.addEventListener('pointermove', (e) => {
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; S.view.barW = Math.max(2, Math.min(40, pinch.barW * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d)); S.view.yOff = Math.max(-3, Math.min(3, pinch.yOff0 + ((a.y + b.y) / 2 - pinch.cy) / pinch.h0)); draw(); return; }
+  if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; S.view.barW = Math.max(2, Math.min(110, pinch.barW * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d)); S.view.yOff = Math.max(-3, Math.min(3, pinch.yOff0 + ((a.y + b.y) / 2 - pinch.cy) / pinch.h0)); draw(); return; }
   const P = chartPoint(e); S.hover = { x: P.x, y: P.y };
   if (drag) {
     if (drag.kind === 'pan') { S.view.offset = Math.max(-40, Math.min(bars().length - 10, drag.off0 + (e.clientX - drag.x0) / S.view.barW));
@@ -2229,7 +2229,7 @@ cv.addEventListener('wheel', (e) => { e.preventDefault();
   const r = cv.getBoundingClientRect(), ax = e.clientX - r.left;
   if (e.shiftKey) S.view.yOff = Math.max(-3, Math.min(3, (S.view.yOff || 0) - e.deltaY / 500));
   else if (ax > plotW()) S.view.yZoom = Math.max(0.2, Math.min(8, (S.view.yZoom || 1) * (e.deltaY > 0 ? 0.92 : 1.09)));
-  else if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) S.view.barW = Math.max(2, Math.min(40, S.view.barW * (e.deltaY > 0 ? 0.9 : 1.1)));
+  else if (e.ctrlKey || Math.abs(e.deltaY) >= Math.abs(e.deltaX)) S.view.barW = Math.max(2, Math.min(110, S.view.barW * (e.deltaY > 0 ? 0.9 : 1.1)));
   else S.view.offset = Math.max(-40, Math.min(bars().length - 10, S.view.offset - e.deltaX / S.view.barW));
   draw(); }, { passive: false });
 cv.addEventListener('dblclick', () => { S.view.offset = 0; S.view.barW = 8; S.view.yOff = 0; S.view.yZoom = 1; draw(); });
@@ -2698,7 +2698,7 @@ window.__kingToggleTheme=function(){const light=!__kt();
 kingThemeLabel();
 const _tb=$('themeBtn');if(_tb)_tb.onclick=window.__kingToggleTheme;
 const PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','LTCUSDT','NEARUSDT','UNIUSDT','ATOMUSDT','FILUSDT','INJUSDT','PAXGUSDT','TRXUSDT','DOTUSDT','BCHUSDT','XLMUSDT'];
-const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',cdelta:'Har candle block · B/S % Total Δ CumΔ',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
+const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',cdelta:'Har candle side B/S · top Total · bottom Δ CumΔ',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
 let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
 Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=true});
 const VALDEF={ema1:['EMA 1 period',21,1,500,1],ema2:['EMA 2 period',50,1,500,1],ema3:['EMA 3 period',200,1,1000,1],
@@ -3064,8 +3064,9 @@ loadBbWmr();setInterval(loadBbWmr,10000);
    Har timeframe ka delta usi TF ki candle se banta hai (1m ka alag, 5m ka alag, 1w ka alag).
    Red candle par Δ+ = price neeche band hua lekin buyers zyada thay — chhupi buying,
    upar move ka chance. Green candle par Δ- = chhupi selling, kamzor move.
-   Layout old block jaisa, side by side har candle: upar B% / S% + Total $, candle ke
-   candle ka rang original green/red hi rehta hai, andar half-half nahi. Neeche usi candle ka Δ aur CumΔ. Koi candle skip nahi. */
+   Layout: koi grid/header-footer patti nahi. Candle ke left SELL block, right BUY
+   block, top wick ke just upar Total $ + B/S %, bottom wick ke just neeche usi
+   candle ka Δ + CumΔ. Candle ka rang original green/red, half-half nahi. */
 let deltaCache={key:'',map:null,at:0,busy:false};
 let deltaZoomKey='';
 function deltaTf(){const b=document.querySelector('#tfs button.on');return b?b.dataset.tf:'1m'}
@@ -3091,80 +3092,77 @@ const fmtD=v=>{const a=Math.abs(v),sg=v>=0?'+':'−';
 const fmtAmt=v=>{const a=Math.abs(v);
  return a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'k':a.toFixed(0)};
 function paintDelta(ctx,g){
+ const narrowWas=window.__kingNarrowCandle;window.__kingNarrowCandle=on.cdelta!==false;
+ if(narrowWas!==window.__kingNarrowCandle&&window.__kingRedraw)setTimeout(()=>window.__kingRedraw(),0);
  if(on.cdelta===false)return;
  const{b,lo,hi,xOf,yOf,plotW,main}=g;
  const tf=deltaTf(),key=sym+'|'+tf;
  if(deltaCache.key!==key||Date.now()-deltaCache.at>3000)loadDelta();
  const map=deltaCache.key===key?deltaCache.map:null;
  const light=__kt();
- /* har candle ka block parha jaye is liye TF/coin badalne par ek dafa zoom
-    itna kar do ke har candle ko apni jagah mile; baad me user zoom out kar sakta hai */
+ /* har candle ke side/top/bottom block parhe jayen is liye TF/coin badalne par
+    ek dafa zoom itna kar do ke har candle ko apni jagah mile; baad me user
+    zoom out kar sakta hai. Koi grid / header-footer patti nahi banti. */
  if(deltaZoomKey!==key){deltaZoomKey=key;
-  try{if(typeof S!=='undefined'&&S.view&&S.view.barW<54){S.view.barW=54;
+  try{if(typeof S!=='undefined'&&S.view&&S.view.barW<84){S.view.barW=84;
    if(window.__kingRedraw)setTimeout(()=>window.__kingRedraw(),0)}}catch(e){}}
- const spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):54;
- const fs=Math.max(7,Math.min(11,spacing/5.2));
- const headH=46,footH=46;
- const headY=main.y+1,footY=main.y+main.h-footH;
- /* divergence nishani candle par: red+Δ+ hara ghaira upar, green+Δ- laal ghaira neeche */
- if(map)for(let i=lo;i<=hi;i++){const c=b[i],m=map.get(c.t);if(!m||!m.d)continue;
-  const red=c.c<c.o;
-  if(red&&m.d>0){const x=xOf(i),y=yOf(c.h)-9;
-   ctx.strokeStyle='#16c784';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.stroke();
-   ctx.fillStyle='#16c784';ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill()}
-  else if(!red&&m.d<0){const x=xOf(i),y=yOf(c.l)+9;
-   ctx.strokeStyle='#ea3943';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.stroke();
-   ctx.fillStyle='#ea3943';ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill()}}
- ctx.lineWidth=1;
- /* upar header patti + neeche footer patti ka background */
- ctx.fillStyle=light?'rgba(255,250,240,.94)':'rgba(10,13,19,.94)';
- ctx.fillRect(0,headY,plotW,headH);ctx.fillRect(0,footY,plotW,footH);
- ctx.strokeStyle='#f0b90b';ctx.beginPath();
- ctx.moveTo(0,headY+headH-.5);ctx.lineTo(plotW,headY+headH-.5);
- ctx.moveTo(0,footY+.5);ctx.lineTo(plotW,footY+.5);ctx.stroke();
- ctx.strokeStyle=light?'#e3d5bd':'#232a35';ctx.beginPath();
- ctx.moveTo(0,footY+23.5);ctx.lineTo(plotW,footY+23.5);ctx.stroke();
- ctx.textBaseline='middle';
- if(!map){ctx.font='800 10px system-ui';ctx.textAlign='left';
-  ctx.fillStyle=light?'#7a6a52':'#9aa4b2';
-  ctx.fillText('Har candle Δ / CumΔ data aa raha hai… ('+tf+' · Binance taker buy/sell)',8,footY+23);return}
- /* Δ histogram ka scale (footer Δ row ke peeche halki bars) */
- let maxD=1;for(let i=lo;i<=hi;i++){const m=map.get(b[i].t);if(m)maxD=Math.max(maxD,Math.abs(m.d))}
- const colW=Math.max(10,spacing-2);
+ const spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):84;
+ const clamp=(v,a,z)=>Math.max(a,Math.min(z,v));
+ const pill=(x,y,w,h,fill,stroke)=>{
+  x=clamp(x,1,Math.max(1,plotW-w-1));y=clamp(y,main.y+1,Math.max(main.y+1,main.y+main.h-h-1));
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,y,w,h,4);else ctx.rect(x,y,w,h);
+  ctx.fillStyle=fill;ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}
+  return[x,y]};
+ const two=(x,y,w,top,bot,topCol,botCol,fs)=>{
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='800 '+fs+'px ui-monospace,monospace';ctx.fillStyle=topCol;
+  ctx.fillText(top,x+w/2,y+8);
+  ctx.font='800 '+(fs+.5)+'px ui-monospace,monospace';ctx.fillStyle=botCol;
+  ctx.fillText(bot,x+w/2,y+19)};
+ ctx.lineWidth=1;ctx.textBaseline='middle';
+ if(!map){const w=238,h=20;const[x,y]=pill(6,main.y+6,w,h,light?'rgba(255,250,240,.95)':'rgba(10,13,19,.95)','#f0b90b');
+  ctx.font='800 10px system-ui';ctx.textAlign='left';ctx.fillStyle=light?'#7a6a52':'#9aa4b2';
+  ctx.fillText('Har candle B/S · Δ data aa raha hai… ('+tf+')',x+8,y+h/2);return}
+ const fs=clamp(spacing/9,6.5,9);
+ const topW=clamp(spacing-4,54,78),topH=27;
+ const sideW=clamp(spacing/2-16,23,30),sideH=27;
  for(let i=lo;i<=hi;i++){const c=b[i],m=map.get(c.t);if(!m)continue;
   const tot=m.buy+m.sell;if(tot<=0)continue;
   const x=xOf(i);if(x<-spacing||x>plotW+spacing)continue;
-  const last=i===hi,cx0=x-colW/2;
+  const last=i===hi;
   const sPct=Math.round(m.sell/tot*100),bPct=100-sPct;
-  /* column ki hadd — har candle apna alag block, side by side */
-  ctx.strokeStyle=last?'rgba(240,185,11,.85)':(light?'rgba(201,180,138,.4)':'rgba(58,67,86,.45)');
-  ctx.strokeRect(cx0+.5,headY+.5,colW-1,main.h-2);
-  /* UPAR: left laal S% + $, right hara B% + $, neeche Total $ */
-  const hw=colW/2;
-  ctx.fillStyle='#d92d20';ctx.fillRect(cx0,headY,hw,17);
-  ctx.fillStyle='#0a8a5f';ctx.fillRect(cx0+hw,headY,colW-hw,17);
-  ctx.fillStyle='#ffffff';ctx.textAlign='center';
-  ctx.font='800 '+fs+'px ui-monospace,monospace';
-  ctx.fillText('S'+sPct+'%',cx0+hw/2,headY+9);
-  ctx.fillText('B'+bPct+'%',cx0+hw+(colW-hw)/2,headY+9);
-  ctx.font='700 '+Math.max(6.5,fs-1.5)+'px ui-monospace,monospace';
-  ctx.fillStyle='#d92d20';ctx.fillText('$'+fmtAmt(m.sell),cx0+hw/2,headY+24);
-  ctx.fillStyle='#0a8a5f';ctx.fillText('$'+fmtAmt(m.buy),cx0+hw+(colW-hw)/2,headY+24);
-  ctx.fillStyle=light?'#2b2418':'#e6e6e6';
-  ctx.fillText('Tot $'+fmtAmt(tot),x,headY+38);
-  /* NEECHE: isi candle ka Δ (upar row) aur CumΔ (neeche row) */
-  const bh=Math.max(1.5,Math.abs(m.d)/maxD*9);
-  ctx.fillStyle=m.d>=0?'rgba(22,199,132,.35)':'rgba(234,57,67,.35)';
-  ctx.fillRect(cx0+1,m.d>=0?footY+12-bh:footY+12,colW-2,bh);
-  ctx.font=(last?'800 ':'700 ')+fs+'px ui-monospace,monospace';
-  ctx.fillStyle=m.d>=0?'#0a8a5f':'#d92d20';
-  ctx.fillText('Δ'+fmtD(m.d),x,footY+12);
-  ctx.fillStyle=m.cum>=0?'#0a8a5f':'#d92d20';
-  ctx.fillText('C'+fmtD(m.cum),x,footY+35);}
- /* patti ke naam left par chhote se, taake Δ aur CumΔ me farq saaf rahe */
- ctx.font='800 9px system-ui';ctx.textAlign='left';
- ctx.fillStyle='#f0b90b';ctx.fillText(tf+' Δ',4,footY+12);
- ctx.fillStyle=light?'#7a6a52':'#9aa4b2';ctx.fillText('CumΔ',4,footY+35);
+  const yHigh=yOf(c.h),yLow=yOf(c.l);
+  const bodyMid=yOf((Math.max(c.o,c.c)+Math.min(c.o,c.c))/2);
+  /* TOP: total buy+sell value + B/S %, candle ki top wick ke just upar */
+  let[tx,ty]=pill(x-topW/2,yHigh-topH-5,topW,topH,
+   light?'rgba(255,250,240,.96)':'rgba(10,13,19,.96)',last?'#f0b90b':(light?'#d8c49a':'#3a4356'));
+  two(tx,ty,topW,'Tot $'+fmtAmt(tot),'B'+bPct+'% · S'+sPct+'%',
+   light?'#2b2418':'#f3f4f6',light?'#6b5a3e':'#cbd5e1',fs);
+  /* SIDES: left SELL block, right BUY block — candle body ke bahir dono side,
+     beech wali candle ka original rang half-half hue baghair waisa hi rehta hai */
+  const sideY=clamp(bodyMid-sideH/2,main.y+topH+4,main.y+main.h-sideH-32);
+  let[sx,sy]=pill(x-spacing/2+1,sideY,sideW,sideH,'rgba(185,28,28,.94)',last?'#f0b90b':'rgba(255,255,255,.35)');
+  two(sx,sy,sideW,'SELL','$'+fmtAmt(m.sell),'#fecaca','#ffffff',Math.max(6.5,fs-1));
+  let[bx,by]=pill(x+spacing/2-sideW-1,sideY,sideW,sideH,'rgba(4,120,87,.94)',last?'#f0b90b':'rgba(255,255,255,.35)');
+  two(bx,by,sideW,'BUY','$'+fmtAmt(m.buy),'#a7f3d0','#ffffff',Math.max(6.5,fs-1));
+  /* BOTTOM: isi candle ka Δ + CumΔ, bottom wick ke just neeche — screen ke bilkul neeche nahi */
+  let[dx,dy]=pill(x-topW/2,yLow+5,topW,topH,
+   light?'rgba(255,250,240,.96)':'rgba(10,13,19,.96)',
+   m.d>=0?'#0a8a5f':'#d92d20');
+  two(dx,dy,topW,'Δ'+fmtD(m.d),'Cum'+fmtD(m.cum),
+   m.d>=0?'#0a8a5f':'#d92d20',m.cum>=0?'#0a8a5f':'#d92d20',fs);
+  /* divergence nishani: red candle+Δ+ hara ghaira top block par,
+     green candle+Δ- laal ghaira bottom block par */
+  const red=c.c<c.o;
+  if(red&&m.d>0){ctx.strokeStyle='#16c784';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(tx+topW-5,ty+5,4,0,7);ctx.stroke();
+   ctx.fillStyle='#16c784';ctx.beginPath();ctx.arc(tx+topW-5,ty+5,1.6,0,7);ctx.fill()}
+  else if(!red&&m.d<0){ctx.strokeStyle='#ea3943';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(dx+topW-5,dy+topH-5,4,0,7);ctx.stroke();
+   ctx.fillStyle='#ea3943';ctx.beginPath();ctx.arc(dx+topW-5,dy+topH-5,1.6,0,7);ctx.fill()}
+  ctx.lineWidth=1}
  ctx.textAlign='left'}
 
 /* ---------- chart par OB / FVG / BOS / SR / VPVR / POC / EMA / WMR ---------- */
