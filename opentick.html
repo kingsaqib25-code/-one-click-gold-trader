@@ -8,6 +8,8 @@
 <meta name="twitter:creator" content="@RitOnchain" />
 <title>King Terminal — OpenTick + Footprint</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%2316c784%22/%3E%3Cpath d=%22M3 12L13 4v8z%22 fill=%22%2304140d%22/%3E%3C/svg%3E" />
+<script>window.__kt=function(){return document.documentElement.dataset.theme==='light'};
+try{if(localStorage.getItem('king.theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <style>
 :root{--bg:#0c0e13;--panel:#12151c;--panel2:#171b24;--border:#222836;--text:#d7dce5;--muted:#7d8698;--dim:#4b5366;--up:#16c784;--down:#ea3943;--accent:#16c784;--blue:#3b82f6;--orange:#f59e0b;--purple:#a78bfa;--grid:#161a22;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -161,6 +163,22 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
   footer{max-height:34dvh}
   .acct{display:none}
 }
+
+/* KING warm white cream theme */
+html[data-theme="light"]{--bg:#faf6ee;--panel:#fffaf0;--panel2:#f3ead8;--border:#e3d5bd;--text:#2b2418;--muted:#7a6a52;--dim:#a08c6d;--up:#0e9f6e;--down:#d92d20;--accent:#0e9f6e;--blue:#2563eb;--orange:#d97706;--purple:#7c3aed;--grid:#eee3cf}
+html[data-theme="light"] .brand,html[data-theme="light"] .sym-btn,html[data-theme="light"] .watch b,html[data-theme="light"] .maker b{color:var(--text)}
+html[data-theme="light"] .menu .row:hover,html[data-theme="light"] .float-tools button:hover,html[data-theme="light"] .replay-bar button:hover,html[data-theme="light"] .replay-bar button.on,html[data-theme="light"] .watch .r:hover,html[data-theme="light"] .watch .r.on,html[data-theme="light"] .tbl tr:hover td{background:#2b241808}
+html[data-theme="light"] .menu,html[data-theme="light"] .float-tools,html[data-theme="light"] .replay-bar,html[data-theme="light"] .maker,html[data-theme="light"] .toast{box-shadow:0 10px 26px #8a6d3b33}
+html[data-theme="light"] .mode{background:#2563eb1f;color:#1d4ed8}
+html[data-theme="light"] .mode.live{background:#0e9f6e22;color:var(--up)}
+html[data-theme="light"] .follow{background:#2b2418;color:#fffaf0}
+html[data-theme="light"] .follow:hover{background:#453a28}
+html[data-theme="light"] .credit:hover,html[data-theme="light"] .gh:hover{color:var(--text)}
+html[data-theme="light"] .tbl td{border-bottom-color:#eee3cf}
+html[data-theme="light"] .msg.err,html[data-theme="light"] .act.red{color:#b42318}
+html[data-theme="light"] .ind-menu input[type=number]{color:var(--text)}
+html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sell{color:#fff}
+#themeBtn{font-size:14px;line-height:1;padding:5px 8px}
 </style>
 </head>
 <body>
@@ -179,6 +197,7 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
     <div class="menu ind-menu" id="indMenu"></div>
   </div>
   <button class="hbtn" id="replayBtn" title="Bar replay">⟲ Replay</button>
+  <button class="hbtn" id="themeBtn" title="Warm white cream / dark theme">☀️</button>
   <div class="spacer"></div>
   <a class="follow" href="https://x.com/intent/follow?screen_name=RitOnchain" target="_blank" rel="noopener" title="OpenTick is built by @RitOnchain. Follow on X for more open-source tools like this"><i class="pfp"></i>Follow @RitOnchain <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
   <span class="mode" id="mode">CONNECTING</span>
@@ -1484,7 +1503,7 @@ function axisTag(y, text, bg, fg = '#fff') {
 }
 function paint() {
   const b = bars();
-  ctx.fillStyle = '#0c0e13'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = __kt() ? '#faf6ee' : '#0c0e13'; ctx.fillRect(0, 0, W, H);
   if (!b.length) { ctx.fillStyle = '#4b5366'; ctx.font = '13px system-ui'; ctx.fillText('Loading…', 20, 30); return; }
   const mono = getComputedStyle(document.body).getPropertyValue('--mono');
   const [lo, hi] = visibleRange();
@@ -1497,23 +1516,23 @@ function paint() {
   const pad = (ph - pl) * 0.06 || ph * 0.01 || 1;
   yScale = { hi: ph + pad, lo: pl - pad, top: main.y, h: main.h };
   // watermark
-  ctx.fillStyle = '#ffffff07'; ctx.font = `700 ${Math.min(72, W / 9)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = __kt() ? '#2b241812' : '#ffffff07'; ctx.font = `700 ${Math.min(72, W / 9)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(inst().symbol, plotW() / 2, main.y + main.h / 2); ctx.textAlign = 'left';
   // grid + price axis
   const d = decimals(inst().tick);
   const step = niceStep((yScale.hi - yScale.lo) / Math.max(2, Math.floor(main.h / 60)));
   ctx.font = '11px ' + mono; ctx.textBaseline = 'middle';
   for (let p = Math.ceil(yScale.lo / step) * step; p <= yScale.hi; p += step) {
-    const y = Math.round(yOf(p)) + 0.5; line(0, y, plotW(), y, '#161a22');
-    ctx.fillStyle = '#7d8698'; ctx.fillText(fp(p, d), plotW() + 6, y);
+    const y = Math.round(yOf(p)) + 0.5; line(0, y, plotW(), y, __kt() ? '#eee3cf' : '#161a22');
+    ctx.fillStyle = __kt() ? '#7a6a52' : '#7d8698'; ctx.fillText(fp(p, d), plotW() + 6, y);
   }
   // time axis + vertical grid
   const tStepBars = Math.max(1, Math.ceil(90 / S.view.barW));
   ctx.textAlign = 'center';
   for (let i = lo - (lo % tStepBars); i <= hi; i += tStepBars) {
     if (i < 0) continue; const x = Math.round(xOf(i)) + 0.5;
-    line(x, 0, x, H - TIME_H, '#13161d');
-    ctx.fillStyle = '#7d8698'; ctx.fillText(tFmt(b[i].t, S.tf).slice(S.tf === '1d' || S.tf === '1w' ? 0 : 5), x, H - TIME_H / 2);
+    line(x, 0, x, H - TIME_H, __kt() ? '#eee3cf' : '#13161d');
+    ctx.fillStyle = __kt() ? '#7a6a52' : '#7d8698'; ctx.fillText(tFmt(b[i].t, S.tf).slice(S.tf === '1d' || S.tf === '1w' ? 0 : 5), x, H - TIME_H / 2);
   }
   ctx.textAlign = 'left';
   line(plotW() + 0.5, 0, plotW() + 0.5, H, '#222836'); line(0, H - TIME_H + 0.5, W, H - TIME_H + 0.5, '#222836');
@@ -1573,7 +1592,7 @@ function paint() {
     if (hv.y < main.y + main.h) axisTag(hv.y, fp(pOfY(hv.y), d), '#2a3040');
     const fi = Math.round(idxOf(hv.x)), tt = tFmt(timeOfIdx(fi), S.tf);
     ctx.font = '11px ' + mono; const tw = ctx.measureText(tt).width + 12;
-    ctx.fillStyle = '#2a3040'; ctx.fillRect(hv.x - tw / 2, H - TIME_H + 2, tw, TIME_H - 4); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(tt, hv.x, H - TIME_H / 2); ctx.textAlign = 'left';
+    ctx.fillStyle = __kt() ? '#e9dcc0' : '#2a3040'; ctx.fillRect(hv.x - tw / 2, H - TIME_H + 2, tw, TIME_H - 4); ctx.fillStyle = __kt() ? '#2b2418' : '#fff'; ctx.textAlign = 'center'; ctx.fillText(tt, hv.x, H - TIME_H / 2); ctx.textAlign = 'left';
   }
   if (S.pickReplay && hv) { line(Math.round(hv.x) + 0.5, 0, Math.round(hv.x) + 0.5, H - TIME_H, '#3b82f6', 2); }
   paintLegend(b, d, mono);
@@ -1611,7 +1630,7 @@ function paintSub(p, lo, hi, mono) {
   if (mx === mn) { mx += 1; mn -= 1; }
   const yv = (v) => p.y + 6 + ((mx - v) / (mx - mn)) * (p.h - 12);
   ctx.save(); ctx.beginPath(); ctx.rect(0, p.y, plotW(), p.h); ctx.clip();
-  const guide = (v) => line(0, Math.round(yv(v)) + 0.5, plotW(), Math.round(yv(v)) + 0.5, '#2a3040', 1, [3, 3]);
+  const guide = (v) => line(0, Math.round(yv(v)) + 0.5, plotW(), Math.round(yv(v)) + 0.5, __kt() ? '#c9b48a' : '#2a3040', 1, [3, 3]);
   if (p.key === 'rsi') { ctx.fillStyle = '#a78bfa0d'; ctx.fillRect(0, yv(S.ind.rsi.hi), plotW(), yv(S.ind.rsi.lo) - yv(S.ind.rsi.hi)); guide(S.ind.rsi.hi); guide(S.ind.rsi.lo); }
   if (p.key === 'stoch') { guide(80); guide(20); }
   if (p.key === 'macd') {
@@ -1624,9 +1643,9 @@ function paintSub(p, lo, hi, mono) {
   ctx.restore();
   const names = { rsi: `RSI ${S.ind.rsi.p}`, macd: `MACD ${S.ind.macd.f} ${S.ind.macd.s} ${S.ind.macd.sig}`, stoch: `Stoch ${S.ind.stoch.p} ${S.ind.stoch.d}`, atr: `ATR ${S.ind.atr.p}` };
   const last = (k) => { const m = S.maps[k]; let i = S.hover && S.hover.x < plotW() ? Math.round(idxOf(S.hover.x)) : b.length - 1; i = Math.max(0, Math.min(b.length - 1, i)); const v = m.get(b[i].t); return v == null ? '—' : v.toFixed(Math.abs(v) < 10 ? 4 : 2); };
-  ctx.font = '11px ' + mono; ctx.textBaseline = 'top'; ctx.fillStyle = '#7d8698';
+  ctx.font = '11px ' + mono; ctx.textBaseline = 'top'; ctx.fillStyle = __kt() ? '#7a6a52' : '#7d8698';
   ctx.fillText(`${names[p.key]}  ` + keys.filter((k) => k !== 'macdHist').map(last).join('  '), 10, p.y + 4);
-  ctx.textBaseline = 'middle'; ctx.fillStyle = '#7d8698';
+  ctx.textBaseline = 'middle'; ctx.fillStyle = __kt() ? '#7a6a52' : '#7d8698';
   for (const v of p.key === 'rsi' || p.key === 'stoch' ? [p.key === 'rsi' ? S.ind.rsi.hi : 80, p.key === 'rsi' ? S.ind.rsi.lo : 20] : [mx, mn]) ctx.fillText(v.toFixed(Math.abs(v) < 10 ? 2 : 0), plotW() + 6, yv(v));
 }
 function paintTradeLines(d) {
@@ -1682,7 +1701,7 @@ function paintDrawings() {
         ctx.fillStyle = '#ea394333'; ctx.fillRect(x1, Math.min(E.y, Sl.y), x2 - x1, Math.abs(Sl.y - E.y));
         line(x1, E.y, x2, E.y, '#d7dce5', 1);
         const risk = Math.abs(dw.a.p - dw.sl.p), reward = Math.abs(dw.tp.p - dw.a.p), rr = risk ? reward / risk : 0;
-        ctx.font = '600 11px system-ui'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d7dce5';
+        ctx.font = '600 11px system-ui'; ctx.textBaseline = 'middle'; ctx.fillStyle = __kt() ? '#2b2418' : '#d7dce5';
         ctx.fillText(`${dw.type === 'long' ? 'Long' : 'Short'}  R:R ${rr.toFixed(2)}`, x1 + 4, E.y + (dw.type === 'long' ? 10 : -10));
         ctx.fillStyle = '#4ade80'; ctx.fillText(`TP ${fp(dw.tp.p)} (${((reward / dw.a.p) * 100).toFixed(2)}%)`, x1 + 4, Tp.y + (dw.type === 'long' ? 10 : -10));
         ctx.fillStyle = '#f87171'; ctx.fillText(`SL ${fp(dw.sl.p)} (${((risk / dw.a.p) * 100).toFixed(2)}%)`, x1 + 4, Sl.y + (dw.type === 'long' ? -10 : 10));
@@ -1703,7 +1722,7 @@ function paintDrawings() {
     if (sel && dw.type !== 'long' && dw.type !== 'short') { handle(A.x, A.y); if (dw.b && dw.type !== 'hline' && dw.type !== 'vline') handle(B.x, B.y); }
   }
 }
-function handle(x, y) { ctx.fillStyle = '#0c0e13'; ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+function handle(x, y) { ctx.fillStyle = __kt() ? '#faf6ee' : '#0c0e13'; ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
 
 // ---------- hit testing ----------
 function distSeg(p, a, b) { const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy; if (l < 1e-9) return Math.hypot(p.x - a.x, p.y - a.y);
@@ -2060,6 +2079,18 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 .kprob .fill{height:100%;transition:width .6s}
 .kprob .sub{font-size:10px;color:#9aa4b2;margin-top:3px;line-height:1.3}
 .kvals input{width:60px;background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;padding:2px 4px}
+
+html[data-theme="light"] .kcard{background:#fffaf0f2;color:#2b2418;border-color:#c9930a;box-shadow:0 4px 18px #8a6d3b33}
+html[data-theme="light"] .khead{background:#f3ead8}
+html[data-theme="light"] .khead b{color:#9a6b00}
+html[data-theme="light"] .khead button,html[data-theme="light"] .kbar button{background:#fffdf7;color:#2b2418;border-color:#e3d5bd}
+html[data-theme="light"] .kbar{background:#fffaf0f2;border-color:#c9930a}
+html[data-theme="light"] .kprob{background:#fdf8ec;border-color:#c9930a}
+html[data-theme="light"] .kprob .track{background:#eadfc8}
+html[data-theme="light"] .kprob .sub{color:#7a6a52}
+html[data-theme="light"] .kvals input{background:#fffdf7;color:#2b2418;border-color:#e3d5bd}
+html[data-theme="light"] .kcard select{background:#fffdf7!important;color:#2b2418!important}
+html[data-theme="light"] .kcard [style*="color:#9aa4b2"],html[data-theme="light"] .kcard [style*="color: #9aa4b2"]{color:#7a6a52!important}
 </style>
 <div class="kbar" id="kBar"></div>
 
@@ -2099,6 +2130,15 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 <script>
 (function(){
 const $=id=>document.getElementById(id);
+function kingThemeLabel(){const b=$('themeBtn');if(b)b.textContent=__kt()?'🌙':'☀️';
+ const kb=document.querySelector('[data-theme-toggle]');if(kb)kb.textContent=__kt()?'🌙 Dark':'☀️ Cream'}
+window.__kingToggleTheme=function(){const light=!__kt();
+ if(light)document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;
+ try{localStorage.setItem('king.theme',light?'light':'dark')}catch(e){}
+ kingThemeLabel();if(window.__kingRedraw)window.__kingRedraw();
+ window.dispatchEvent(new Event('resize'))};
+kingThemeLabel();
+const _tb=$('themeBtn');if(_tb)_tb.onclick=window.__kingToggleTheme;
 const PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','LTCUSDT','NEARUSDT','UNIUSDT','ATOMUSDT','FILUSDT','INJUSDT','PAXGUSDT','TRXUSDT','DOTUSDT','BCHUSDT','XLMUSDT'];
 const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
 let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
@@ -2130,9 +2170,11 @@ function saveCards(){CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const r
 function renderBar(){$('kBar').innerHTML='<b style="color:#f0b90b;padding:2px">👑</b>'+CARDS.map(([id,name])=>{
  const el=$(id),off=!el||el.style.display==='none';
  return '<button data-show="'+id+'" class="'+(off?'off':'')+'">'+name+'</button>'}).join('')
+ +'<button data-theme-toggle="1">'+(__kt()?'🌙 Dark':'☀️ Cream')+'</button>'
  +'<button data-reset="1">Reset layout</button>';
  $('kBar').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.show);
   el.style.display=el.style.display==='none'?'':'none';el.dataset.userHidden=el.style.display==='none'?'1':'';saveCards()});
+ const thb=$('kBar').querySelector('[data-theme-toggle]');if(thb)thb.onclick=window.__kingToggleTheme;
  const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{localStorage.removeItem('king.cards');location.reload()};}
 CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const sv=saved[id];
  if(sv){el.style.left=Math.max(0,Math.min(innerWidth-80,sv.l))+'px';el.style.top=Math.max(0,Math.min(innerHeight-60,sv.t))+'px';
@@ -2176,7 +2218,7 @@ function render(){
  $('kCvdMeta').textContent=sym+' · '+(cvd>=0?'buyers strong':'sellers strong')+' · reset coin change par';
  const cv=$('kCvdChart'),cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);
  if(cvdSeries.length>1){const mn=Math.min(...cvdSeries,0),mx=Math.max(...cvdSeries,0),rg=(mx-mn)||1;
-  cx.strokeStyle='#333c4a';cx.beginPath();const zy=cv.height-((0-mn)/rg)*cv.height;cx.moveTo(0,zy);cx.lineTo(cv.width,zy);cx.stroke();
+  cx.strokeStyle=__kt()?'#c9b48a':'#333c4a';cx.beginPath();const zy=cv.height-((0-mn)/rg)*cv.height;cx.moveTo(0,zy);cx.lineTo(cv.width,zy);cx.stroke();
   cx.strokeStyle=cvd>=0?'#16c784':'#ea3943';cx.lineWidth=2;cx.beginPath();
   cvdSeries.forEach((v,i)=>{const x=i/(cvdSeries.length-1)*cv.width,y=cv.height-((v-mn)/rg)*cv.height;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();}
 }
