@@ -2495,6 +2495,17 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 body.foot-off{grid-template-rows:42px minmax(0,1fr) 0 0}body.foot-off footer,body.foot-off #splitY{display:none}
 .kscan-row{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:4px;cursor:pointer;font-family:monospace}.kscan-row:hover{background:#f0b90b22}
 .kscan-tf button{margin-right:3px}.kscan-tf button.on{background:#f0b90b;color:#111;font-weight:700}
+.kheat-wrap{overflow:auto;max-height:52dvh;border:1px solid #f0b90b55;border-radius:6px}
+.kheat{border-collapse:separate;border-spacing:2px;width:100%;font:11px system-ui;text-align:center}
+.kheat th{position:sticky;top:0;z-index:2;background:var(--panel2);color:var(--text);padding:4px 3px;cursor:pointer;white-space:nowrap}
+.kheat th.on{outline:2px solid #f0b90b}
+.kheat td{padding:4px 2px;border-radius:4px;cursor:pointer;font-weight:700;min-width:38px;color:var(--text)}
+.kheat td.coin{position:sticky;left:0;z-index:1;background:var(--panel2);text-align:left;font-weight:800;white-space:nowrap;padding-right:6px}
+.kheat td:hover{outline:2px solid #f0b90b}
+.kheat .ext{color:#fff}
+.klegend{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px;font-size:10px}
+.klegend span{padding:2px 6px;border-radius:4px;font-weight:700;color:var(--text)}
+.klegend .ext{color:#fff}
 .kbar button.off{opacity:.45}
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 .kgrid label{cursor:pointer;white-space:nowrap}
@@ -2554,11 +2565,11 @@ html[data-theme="light"] .kcard [style*="color:#e6e6e6"],html[data-theme="light"
 <div class="khead"><b>📊 VPVR / Order Block</b><button data-hide="kVp">—</button></div>
 <div class="kbody"><div id="kVpBody">chart par OB + VPVR draw ho raha hai…</div></div></div>
 
-<div class="kcard" id="kScan" style="left:52px;top:52px;width:300px;display:none">
+<div class="kcard" id="kScan" style="left:52px;top:52px;width:min(480px,calc(100vw - 16px));display:none">
 <div class="khead"><b>⚖️ Oversold / Overbought Coins</b><button data-hide="kScan">—</button></div>
 <div class="kbody"><div class="kscan-tf" id="kScanTf"></div>
 <div id="kScanBody" style="margin-top:6px">Scan button dabao…</div>
-<div style="color:#9aa4b2;margin-top:6px">WMR200 hisaab: neeche wala = oversold (bounce chance), upar wala = overbought (girne chance). Coin par click = chart usi coin par. Past/zone hai, guarantee nahi — footprint confirm + SL lazmi.</div></div></div>
+<div style="color:#9aa4b2;margin-top:6px">Heatmap: har coin, har timeframe ka WMR. Hara = oversold (bounce chance), laal = overbought (girne chance). Cell click = chart usi coin + usi TF par. Upar TF click = us TF se sort. Past/zone hai, guarantee nahi — footprint confirm + SL lazmi.</div></div></div>
 
 <script>
 (function(){
@@ -2771,33 +2782,57 @@ async function loadBbWmr(){loadProb();try{
   +'<div style="margin-top:5px"><b>Inflow est:</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
 }catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
 
-/* ---------- Oversold / Overbought coin scan (WMR200, Binance Futures live) ---------- */
-let scanTf=null,scanTimer=null;
-function scanTfBtns(){const tfs=['1m','5m','15m','1h','4h','1d'];
- if(!scanTf){const ct=chartTf();scanTf=tfs.includes(ct)?ct:'5m'}
- $('kScanTf').innerHTML=tfs.map(t=>'<button data-stf="'+t+'" class="'+(t===scanTf?'on':'')+'">'+t+'</button>').join('')
+/* ---------- Oversold / Overbought HEATMAP (WMR200, RSI-heatmap style table) ---------- */
+let scanTf=null,scanTimer=null,scanBusy=false;
+const SCAN_TFS=['1m','5m','15m','1h','4h','1d'];
+function scanTfBtns(){if(!scanTf){const ct=chartTf();scanTf=SCAN_TFS.includes(ct)?ct:'5m'}
+ $('kScanTf').innerHTML='<span style="color:var(--muted)">Sort TF:</span> '+SCAN_TFS.map(t=>'<button data-stf="'+t+'" class="'+(t===scanTf?'on':'')+'">'+t+'</button>').join('')
   +'<button data-sref="1">↻ Refresh</button>';
  $('kScanTf').querySelectorAll('[data-stf]').forEach(b=>b.onclick=()=>{scanTf=b.dataset.stf;scanTfBtns();runScan()});
- const r=$('kScanTf').querySelector('[data-sref]');if(r)r.onclick=runScan;}
-async function runScan(){const body=$('kScanBody');body.innerHTML='Scan ho raha hai… ('+scanTf+', '+PAIRS.length+' coins)';
- try{const rows=await Promise.all(PAIRS.map(async p=>{
-   const r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+p+'&interval='+scanTf+'&limit=220');
-   const k=await r.json();if(!Array.isArray(k)||k.length<20)return null;
-   const cs=k.map(x=>({h:+x[2],l:+x[3],c:+x[4]}));const w=cs.slice(-V.wmrP);
-   const hi=Math.max(...w.map(c=>c.h)),lo=Math.min(...w.map(c=>c.l));
-   const v=hi===lo?50:(cs[cs.length-1].c-lo)/(hi-lo)*100;
-   return{p,v,price:cs[cs.length-1].c}}));
-  const ok=rows.filter(Boolean);
-  const over=ok.filter(r=>r.v<=V.wmrLo).sort((a,b)=>a.v-b.v);
-  const bought=ok.filter(r=>r.v>=V.wmrHi).sort((a,b)=>b.v-a.v);
-  const row=(r,col)=>'<div class="kscan-row" data-coin="'+r.p+'"><b>'+r.p+'</b><span>'+r.price.toLocaleString(undefined,{maximumFractionDigits:4})+'</span><b style="color:'+col+'">WMR '+r.v.toFixed(0)+'</b></div>';
-  body.innerHTML='<b style="color:#16c784">🟢 OVERSOLD ≤'+V.wmrLo+' ('+over.length+')</b>'
-   +(over.length?over.map(r=>row(r,'#16c784')).join(''):'<div style="color:#9aa4b2;padding:3px 6px">is TF par koi coin oversold nahi</div>')
-   +'<b style="color:#ea3943;display:block;margin-top:7px">🔴 OVERBOUGHT ≥'+V.wmrHi+' ('+bought.length+')</b>'
-   +(bought.length?bought.map(r=>row(r,'#ea3943')).join(''):'<div style="color:#9aa4b2;padding:3px 6px">is TF par koi coin overbought nahi</div>')
-   +'<div style="color:#9aa4b2;margin-top:5px">'+scanTf+' · WMR'+V.wmrP+' · '+new Date().toLocaleTimeString()+' · har 60s khud refresh</div>';
-  body.querySelectorAll('[data-coin]').forEach(el=>el.onclick=()=>pickCoin(el.dataset.coin));
- }catch(e){body.innerHTML='Scan fail — net check karke Refresh dabao'}}
+ const r=$('kScanTf').querySelector('[data-sref]');if(r)r.onclick=()=>runScan(true);}
+function heatStyle(v){if(v==null)return['transparent','var(--muted)',''];
+ if(v<=V.wmrLo)return['#0e9f6e','#fff','ext'];
+ if(v<=35)return['#16c78466','var(--text)',''];
+ if(v<50)return['#16c7842e','var(--text)',''];
+ if(v<65)return['#ea39432e','var(--text)',''];
+ if(v<V.wmrHi)return['#ea394366','var(--text)',''];
+ return['#d92d20','#fff','ext']}
+async function runScan(force){if(scanBusy&&!force)return;scanBusy=true;
+ const body=$('kScanBody');body.innerHTML='Heatmap scan ho raha hai… ('+PAIRS.length+' coins × '+SCAN_TFS.length+' TF)';
+ try{const jobs=[];PAIRS.forEach(p=>SCAN_TFS.forEach(tf=>jobs.push({p,tf})));
+  const out={};PAIRS.forEach(p=>out[p]={p,price:null,vals:{}});
+  let idx=0;
+  async function worker(){while(idx<jobs.length){const j=jobs[idx++];
+   try{const r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+j.p+'&interval='+j.tf+'&limit=220');
+    const k=await r.json();if(!Array.isArray(k)||k.length<20)continue;
+    const cs=k.map(x=>({h:+x[2],l:+x[3],c:+x[4]}));const w=cs.slice(-V.wmrP);
+    const hi=Math.max(...w.map(c=>c.h)),lo=Math.min(...w.map(c=>c.l));
+    out[j.p].vals[j.tf]=hi===lo?50:(cs[cs.length-1].c-lo)/(hi-lo)*100;
+    if(j.tf==='5m')out[j.p].price=cs[cs.length-1].c;}catch(e){}}}
+  await Promise.all(Array.from({length:12},worker));
+  const rows=Object.values(out).filter(r=>Object.keys(r.vals).length);
+  rows.forEach(r=>{const vs=SCAN_TFS.map(t=>r.vals[t]).filter(v=>v!=null);
+   r.avg=vs.reduce((a,b)=>a+b,0)/(vs.length||1);
+   r.overN=vs.filter(v=>v<=V.wmrLo).length;r.boughtN=vs.filter(v=>v>=V.wmrHi).length});
+  rows.sort((a,b)=>((a.vals[scanTf]??999)-(b.vals[scanTf]??999))||(a.avg-b.avg));
+  const overCells=rows.reduce((a,r)=>a+r.overN,0),boughtCells=rows.reduce((a,r)=>a+r.boughtN,0);
+  let h='<div style="margin-bottom:5px"><b style="color:var(--up)">🟢 Oversold cells '+overCells+'</b> · <b style="color:var(--down)">🔴 Overbought cells '+boughtCells+'</b> <span style="color:var(--muted)">(sort: '+scanTf+' WMR, kam upar)</span></div>';
+  h+='<div class="kheat-wrap"><table class="kheat"><thead><tr><th style="left:0;z-index:3">Coin</th>'
+   +SCAN_TFS.map(t=>'<th data-htf="'+t+'" class="'+(t===scanTf?'on':'')+'">'+t+'</th>').join('')+'<th>Avg</th></tr></thead><tbody>';
+  rows.forEach(r=>{h+='<tr><td class="coin" data-coin="'+r.p+'" title="'+(r.price!=null?r.price.toLocaleString(undefined,{maximumFractionDigits:4}):'')+'">'+r.p.replace('USDT','')+(r.overN?' 🟢'+r.overN:'')+(r.boughtN?' 🔴'+r.boughtN:'')+'</td>';
+   SCAN_TFS.forEach(t=>{const v=r.vals[t];const[bg,fg,cls]=heatStyle(v);
+    h+='<td class="'+cls+'" data-coin="'+r.p+'" data-tf="'+t+'" style="background:'+bg+';color:'+fg+'">'+(v==null?'—':v.toFixed(0))+'</td>'});
+   const[abg,afg,acls]=heatStyle(r.avg);
+   h+='<td class="'+acls+'" data-coin="'+r.p+'" style="background:'+abg+';color:'+afg+'">'+r.avg.toFixed(0)+'</td></tr>'});
+  h+='</tbody></table></div>';
+  h+='<div class="klegend"><span class="ext" style="background:#0e9f6e">≤'+V.wmrLo+' oversold</span><span style="background:#16c78466">21–35</span><span style="background:#16c7842e">36–49</span><span style="background:#ea39432e">50–64</span><span style="background:#ea394366">65–'+(V.wmrHi-1)+'</span><span class="ext" style="background:#d92d20">≥'+V.wmrHi+' overbought</span></div>';
+  h+='<div style="color:var(--muted);margin-top:5px">WMR'+V.wmrP+' · '+new Date().toLocaleTimeString()+' · har 60s khud refresh · cell click = coin + TF chart par</div>';
+  body.innerHTML=h;
+  body.querySelectorAll('th[data-htf]').forEach(el=>el.onclick=()=>{scanTf=el.dataset.htf;scanTfBtns();runScan(true)});
+  body.querySelectorAll('[data-coin]').forEach(el=>el.onclick=()=>{pickCoin(el.dataset.coin);
+   if(el.dataset.tf){const b=document.querySelector('#tfs button[data-tf="'+el.dataset.tf+'"]');if(b)setTimeout(()=>b.click(),60)}});
+ }catch(e){body.innerHTML='Scan fail — net check karke Refresh dabao'}
+ scanBusy=false;}
 function pickCoin(p){const btn=$('symBtn');if(!btn)return;btn.click();
  const rows=[...document.querySelectorAll('#symMenu .row')];
  const hit=rows.find(r=>r.querySelector('b')&&r.querySelector('b').textContent.trim()===p);
