@@ -949,6 +949,7 @@ img,canvas{max-width:100%}
     <span class="pwabar"><button type="button" class="hbtn" id="installBtn" hidden title="Install as app on home screen">⬇ Install App</button><button type="button" class="hbtn" id="floatBtn" title="Open floating / picture-in-picture window">⧉ Floating</button></span>
     <button type="button" class="hbtn" id="layoutResetBtn" title="Reset panel sizes to default">⟲ Layout</button>
     <button type="button" class="hbtn" id="guideBtn">Guide</button>
+    <a class="hbtn" href="opentick.html" style="text-decoration:none;display:inline-flex;align-items:center;border-color:#f0b90b;color:#f0b90b" title="King Open Trade — alag naya project, is purane footprint se alag page hai">👑 Open Trade (new) ↗</a>
     <button type="button" class="hbtn" id="soundBtn" aria-pressed="false" title="BUY/SELL voice + vibration at 85% confirmation, CLOSE TRADE when signal weakens">🔇 Sound OFF</button>
     <button type="button" class="hbtn" id="themeBtn" aria-label="Light or dark theme">☀ Light</button>
   </header>
@@ -1167,6 +1168,9 @@ function isQuoteView(){return symbol==="XAUUSD"}
 var symbol="BTCUSDT",candleSec=300, /* default hamesha BTC 5m on load */bucket=SYMBOLS[symbol].bucket,bucketAuto=true;
 var feedIdx=0,ws=null,wsGen=0,gotData=false,reconnectAttempt=0;
 var sockState="connecting",sockCode="",msgCount=0,cyclesFailed=0,seedPrice=null,symChangedAt=Date.now();
+var clockOffsetMs=0; /* local clock - Binance server clock. PC clock 1 ghanta aage tha
+   to candle future me banti thi aur asal trades grid me girte hi nahi thay (zero). */
+function nowMs(){return Date.now()-clockOffsetMs} /* asal (Binance) time */
 function tradeEndpoints(){var s=feedSymbol().toLowerCase();
   /* Binance USD-M Futures split routes (Dec 2026): aggTrade sirf /market route par
      aata hai. Purana root /ws connect ho jata tha lekin data kabhi nahi aata tha. */
@@ -1217,7 +1221,7 @@ var pktFmt=null;
 try{pktFmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"})}catch(e){}
 function fmtUTC(ms){var d=new Date(ms);return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())+":"+pad(d.getUTCSeconds())}
 function fmtPKT(ms){return pktFmt?pktFmt.format(new Date(ms)):fmtUTC(ms+5*3600000)}
-function updateClocks(){var n=Date.now();$("pktClock").textContent=fmtPKT(n);$("utcClock").textContent=fmtUTC(n)}
+function updateClocks(){var n=nowMs();$("pktClock").textContent=fmtPKT(n);$("utcClock").textContent=fmtUTC(n)}
 function applyTheme(t){document.documentElement.dataset.theme=t;
   try{localStorage.setItem("kingfp-theme",t)}catch(e){}
   $("themeBtn").textContent=t==="light"?"🌙 Dark":"☀ Light";drawCVD()}
@@ -1327,10 +1331,17 @@ function handleTrade(price,qty,isBuy,ms,aggId){
   var start=alignedStart(ms);
   if(start===current.start)addTrade(current,price,qty,isBuy,ms);
   else if(start>current.start){rollover(ms);if(start===current.start)addTrade(current,price,qty,isBuy,ms)}
-  else for(var j=completed.length-1;j>=0;j--)
-    if(completed[j].start===start){addTrade(completed[j],price,qty,isBuy,ms);break}
+  else{
+    var placed=false;
+    for(var j=completed.length-1;j>=0;j--)
+      if(completed[j].start===start){addTrade(completed[j],price,qty,isBuy,ms);placed=true;break}
+    /* clock skew self-heal: current candle future me hai aur khaali hai,
+       asal trade purani candle ka hai -> window asal time par le aao */
+    if(!placed&&current.trades===0&&current.start-start<=candleSec*1000*13){
+      current=newCandle(start,true);completed=[];
+      addTrade(current,price,qty,isBuy,ms);backfillHistory()}}
   dirty=true}
-function resetCandles(){var now=Date.now(),start=alignedStart(now);
+function resetCandles(){var now=nowMs(),start=alignedStart(now);
   current=newCandle(start,now-start>1000);completed=[];seenAggIds={};
   applyAutoBucket(); /* TF default now; backfill ke baad range se refine hoga */
   dirty=true;renderAll();backfillHistory()}
@@ -1432,7 +1443,7 @@ function backfillHistory(){
         setHistStatus("history unavailable — live candles will build")}});
     return}
   var sym=feedSymbol(),win=backfillWindow(current.start,candleSec);
-  var endMs=Date.now();
+  var endMs=nowMs();
   histLoading=true;setHistStatus("loading history…");
   backfillBinance(gen,sym,win,endMs).then(function(res){
     if(gen!==histGen||sym!==feedSymbol())return;
@@ -1453,7 +1464,6 @@ function backfillHistory(){
    Binance event time (E, warna T) vs browser receive time.
    Aakhri ~20 message ka median = smooth delay. */
 var tradeDelay={samples:[],medianMs:null,lastMsgAt:0,startedAt:0};
-var clockOffsetMs=0; /* local clock - Binance server clock; PC clock ghalat ho to DELAYED jhoota aata tha */
 var statusLocked=false;
 /* DELAY-LOGIC-START (pure functions, node test isi hisse ko chalata hai) */
 function medianOf(a){if(!a.length)return null;
@@ -1494,10 +1504,14 @@ function calibrateClock(){
       var st=parseFloat(d&&d.serverTime),t1=Date.now();
       if(!isFinite(st)||st<=0){tryUrl(i+1);return}
       var off=Math.round((t0+t1)/2-st);
-      if(Math.abs(off)<=300000){clockOffsetMs=off;
+      /* pehle sirf 5 minute tak ka farq qabool tha; PC clock 1 ghanta aage ho
+         to offset reject ho jata tha, DELAYED 3627s aur candle gayab. */
+      if(Math.abs(off)<=172800000){var prevOff=clockOffsetMs;clockOffsetMs=off;
         if(tradeDelay.samples.length)
           tradeDelay.medianMs=medianOf(tradeDelay.samples)-clockOffsetMs;
-        updateDelayUI()}
+        updateClocks();updateDelayUI();updateDiag();
+        if(Math.abs(off-prevOff)>2000&&current&&
+           alignedStart(nowMs())!==current.start)resetCandles()}
     }).catch(function(){tryUrl(i+1)});
   })(0)}
 function resetDelay(state){state.samples=[];state.medianMs=null;
@@ -1547,6 +1561,10 @@ function updateDiag(){
     cls+=" warn";
   }else if(isQuoteView()&&spotFail>=3){
     warn="XAUUSD data not coming — retrying every second.";
+    cls+=" warn";
+  }else if(Math.abs(clockOffsetMs)>5000){
+    warn="PC clock Binance se "+fmtAge(Math.abs(clockOffsetMs))+" "+
+      (clockOffsetMs>0?"aage":"peeche")+" hai — page asal Binance time use kar raha hai. PC time automatic kar lo.";
     cls+=" warn";
   }else if(symbol==="XAUUSDT"&&!gotData&&now-symChangedAt>15000){
     warn="XAU (Gold) futures data not coming — tap BTC to test; if BTC works, only the gold feed has a problem.";
@@ -1806,12 +1824,12 @@ function medianNum(a){if(!a.length)return null;var x=a.slice().sort(function(p,q
 function checkAbsorption(c,isCurrent){
   if(!c||c.low===null||c.high===null||c.close===null)return null;
   var range=c.high-c.low;if(range<bucket*0.5)return null;
-  if(isCurrent&&Date.now()-c.start<Math.min(10000,candleSec*333))return null;
+  if(isCurrent&&nowMs()-c.start<Math.min(10000,candleSec*333))return null;
   if(c.trades<(isQuoteView()?10:30))return null;
   var recent=[];completed.forEach(function(x){if(x!==c&&x.buy+x.sell>0)recent.push(x.buy+x.sell)});
   if(!recent.length){if(c.trades<50)return null}
   else{var med=medianNum(recent),exp=med;
-    if(isCurrent)exp=med*Math.max(.25,Math.min(1,(Date.now()-c.start)/(candleSec*1000)));
+    if(isCurrent)exp=med*Math.max(.25,Math.min(1,(nowMs()-c.start)/(candleSec*1000)));
     if(c.buy+c.sell<0.5*exp)return null}
   var zoneW=Math.min(range*.5,Math.max(bucket,range*.25));
   var ref=isCurrent&&lastPrice!==null?lastPrice:c.close;
@@ -1820,11 +1838,11 @@ function checkAbsorption(c,isCurrent){
   rows.forEach(function(r){
     if(r.price+bucket>c.low&&r.price<c.low+zoneW){lb+=r.buy;ls+=r.sell}
     if(r.price+bucket>c.high-zoneW&&r.price<c.high+bucket){hb+=r.buy;hs+=r.sell}});
-  var lowAge=isCurrent?Date.now()-(c.lowMs||c.start):c.end-(c.lowMs||c.start);
+  var lowAge=isCurrent?nowMs()-(c.lowMs||c.start):c.end-(c.lowMs||c.start);
   if(ls+lb>0&&c.sell>0&&ls/(ls+lb)*100>=65&&ls/c.sell*100>=50
      &&ref>=c.low+zoneW*.75&&ref>c.low+bucket*.5&&lowAge>=3000)
     return{side:"low",isCurrent:isCurrent,zonePct:ls/(ls+lb)*100};
-  var hiAge=isCurrent?Date.now()-(c.highMs||c.start):c.end-(c.highMs||c.start);
+  var hiAge=isCurrent?nowMs()-(c.highMs||c.start):c.end-(c.highMs||c.start);
   if(hb+hs>0&&c.buy>0&&hb/(hb+hs)*100>=65&&hb/c.buy*100>=50
      &&ref<=c.high-zoneW*.75&&ref<c.high-bucket*.5&&hiAge>=3000)
     return{side:"high",isCurrent:isCurrent,zonePct:hb/(hb+hs)*100};
@@ -1872,7 +1890,7 @@ function exhaustionOf(cs,minTrades,minMove){
 function checkExhaustion(){
   var series=completed.slice(-5);
   if(current&&current.trades>=10
-     &&Date.now()-current.start>=Math.min(10000,candleSec*333))series.push(current);
+     &&nowMs()-current.start>=Math.min(10000,candleSec*333))series.push(current);
   return exhaustionOf(series,isQuoteView()?20:40,bucket*0.5)}
 function renderExhaustion(){
   var hit=null;try{hit=checkExhaustion()}catch(e){hit=null}
@@ -2160,7 +2178,7 @@ function renderStrip(){
   renderPriceStrip();renderBullsBears();renderWmrProb();checkSound(bp,sp,c.trades);
   renderAbsorption();renderExhaustion();
   /* per-second last 10 */
-  var now=Date.now(),off=Math.floor((now-c.start)/1000);
+  var now=nowMs(),off=Math.floor((now-c.start)/1000);
   if(off<0)off=0;if(off>=candleSec)off=candleSec-1;
   var html="";
   for(var i=off;i>=Math.max(0,off-9);i--){var s=c.seconds[i]||{buy:0,sell:0},t=s.buy+s.sell;
@@ -2242,7 +2260,7 @@ function renderVP(){
       +'<span class="vt" title="Candles that traded at this price (time at price)">⏱'+tc+"c</span></div>"}
   $("vpBody").innerHTML=html}
 function renderCountdown(){
-  var remain=Math.max(0,current.end-Date.now()),s=Math.ceil(remain/1000);
+  var remain=Math.max(0,current.end-nowMs()),s=Math.ceil(remain/1000);
   var el=$("countdown");if(el)el.textContent="⏱ "+candleLabel(candleSec)+" candle ends in "+fmtDuration(s)}
 function renderAll(){renderBoard();renderStrip();renderCountdown();dirty=false}
 /* ---------- controls ---------- */
@@ -2937,7 +2955,7 @@ function wmrMerge1s(pages){var seen={},out=[];
   out.sort(function(a,b){return +a[0]-+b[0]});return out}
 function wmrFetch30s(sym){ /* 30s approx: futures continuous 1s klines paginated
   (5 x 1500s), gold may need TRADIFI_PERPETUAL, spot 1s fallback (8 x 1000s) */
-  var now=Date.now();
+  var now=nowMs();
   function contPages(ct){var pages=[];
     for(var k=0;k<5;k++)pages.push(wmrFetchJson("https://fapi.binance.com/fapi/v1/continuousKlines?pair="
       +sym+"&contractType="+ct+"&interval=1s&limit=1500&endTime="+(now-k*1500000)));
@@ -3368,7 +3386,7 @@ setInterval(function(){
     if(lastPrice!==null){pricePoints.push({t:now,p:lastPrice});
       while(pricePoints.length&&now-pricePoints[0].t>130000)pricePoints.shift()}
     dirty=true}
-  var rolled=rollover(now);
+  var rolled=rollover(nowMs());
   renderCountdown();
   if((dirty||rolled)&&now-lastRender>=120&&!wmrScrollHold()){lastRender=now;renderAll()}
   else if(secNow!==renderAll._s){renderAll._s=secNow;renderStrip()}
@@ -3568,9 +3586,9 @@ function flowStripLoadFast(force){
     flowStripFastLoading=false;
     if(gen!==flowStripFastGen||sym!==feedSymbol()){
       if(flowStripFastPending){flowStripFastPending=false;flowStripLoadFast(true)}return}
-    var t=Date.now();
+    var t=nowMs();
     /* 1m = last 1 minute, 5m = last 5 minutes, from 1m candles */
-    var c=flowStripMerge(sym,{fastAt:t,
+    var c=flowStripMerge(sym,{fastAt:Date.now(),
       oneNet:flowSum(kl,t-60000,t+1).net,
       fiveNet:flowSum(kl,t-300000,t+1).net});
     flowStripPaint(c);
@@ -3597,7 +3615,7 @@ function flowStripLoadSlow(force){
     flowStripSlowLoading=false;
     if(gen!==flowStripSlowGen||sym!==feedSymbol()){
       if(flowStripSlowPending){flowStripSlowPending=false;flowStripLoadSlow(true)}return}
-    var t=Date.now();
+    var t=nowMs();
     /* Short (15m/1h) = last 1h from 15m candles; Long (4h/24h) = last 24h from 1h candles (4h fetched as guard/cross-check) */
     var shortNet=flowSum(res[0],t-3600000,t+1).net;
     var longNet=flowSum(res[1],t-86400000,t+1).net;
