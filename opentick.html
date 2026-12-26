@@ -14,7 +14,7 @@ try{if(localStorage.getItem('king.theme')==='light')document.documentElement.dat
 :root{--sideW:300px;--footH:clamp(120px,28vh,230px);--bg:#0c0e13;--panel:#12151c;--panel2:#171b24;--border:#222836;--text:#d7dce5;--muted:#7d8698;--dim:#4b5366;--up:#16c784;--down:#ea3943;--accent:#16c784;--blue:#3b82f6;--orange:#f59e0b;--purple:#a78bfa;--grid:#161a22;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font:12px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:grid;grid-template-rows:42px minmax(0,1fr) 7px var(--footH);height:100dvh;width:100vw;max-width:100vw}
+body{background:var(--bg);color:var(--text);font:12px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:grid;grid-template-rows:42px minmax(0,1fr) 7px var(--footH) 32px;height:100dvh;width:100vw;max-width:100vw}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 .mono{font-family:var(--mono)}
@@ -58,6 +58,11 @@ header::-webkit-scrollbar{display:none}
 .swatch{width:10px;height:10px;border-radius:2px;display:inline-block}
 /* main */
 main{display:grid;grid-template-columns:44px minmax(0,1fr) 7px var(--sideW);min-height:0;min-width:0;overflow:hidden}
+/* demo trade panel hide = chart full width, TradingView jaisi pehli look */
+body.trade-off main{grid-template-columns:44px minmax(0,1fr) 0 0}
+body.trade-off .side,body.trade-off #splitX{display:none}
+#tradeBtn{font-weight:800;border:1px solid var(--border);color:var(--text)}
+#tradeBtn.on{background:var(--accent);color:#04140d;border-color:var(--accent)}
 .split{background:var(--panel2);position:relative;z-index:20;touch-action:none;flex:none}
 .split:hover,.split.on{background:#f0b90b88}
 .split-x{cursor:col-resize;border-left:1px solid var(--border);border-right:1px solid var(--border)}
@@ -188,7 +193,8 @@ footer{background:var(--panel);display:flex;flex-direction:column;min-height:0;m
 .gh svg{width:17px;height:17px;fill:currentColor}
 @media (max-width:1150px){:root{--sideW:262px}.acct{gap:8px}}
 @media (max-width:900px){
-  body{grid-template-rows:42px minmax(0,1fr) 0 auto}
+  body{grid-template-rows:42px minmax(0,1fr) 0 auto 32px}
+  body.trade-off main{grid-template-columns:40px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
   main{grid-template-columns:40px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .split{display:none}
   .side{grid-column:1/-1;border-left:0;border-top:1px solid var(--border);max-height:46dvh}
@@ -225,6 +231,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   <span class="pill bid" id="hdrBid">—</span><span class="pill ask" id="hdrAsk">—</span>
   <div class="sep"></div>
   <div class="tfs" id="tfs"></div>
+  <button class="hbtn" id="tradeBtn" title="Demo trade panel dikhao/chhupao — chhupa ho to chart full size">Trade</button>
   <div class="sep"></div>
   <div class="sym">
     <button class="hbtn" id="indBtn">ƒx Indicators ▾</button>
@@ -259,7 +266,7 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   <div class="split split-x" id="splitX" title="Candle panel size: drag left/right · double-click reset"></div>
   <aside class="side">
     <div class="tabs" id="sideTabs">
-      <button data-p="ticket" class="on">Order</button><button data-p="domPane">Depth</button><button data-p="watch">Watchlist</button>
+      <button data-p="ticket" class="on">Order</button><button data-p="domPane">Depth</button><button data-p="watch">Watchlist</button><button id="sideHide" title="Trade panel chhupao, chart full size" style="flex:0 0 40px;font-size:14px">✕</button>
     </div>
     <div class="pane on" id="ticket">
       <div class="ticket">
@@ -1654,7 +1661,7 @@ const store = {
 };
 const TFS = ['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w'];
 const IND_DEFAULT = {
-  sma: { on: true, p: 20, color: '#f0b90b', name: 'SMA' }, ema: { on: false, p: 50, color: '#3b82f6', name: 'EMA' },
+  sma: { on: false, p: 20, color: '#f0b90b', name: 'SMA' }, ema: { on: false, p: 50, color: '#3b82f6', name: 'EMA' },
   bb: { on: false, p: 20, k: 2, color: '#60a5fa', name: 'Bollinger Bands' }, vwap: { on: false, color: '#c084fc', name: 'VWAP' },
   vol: { on: true, name: 'Volume' }, rsi: { on: false, p: 14, hi: 70, lo: 30, color: '#a78bfa', name: 'RSI' }, macd: { on: false, f: 12, s: 26, sig: 9, color: '#38bdf8', name: 'MACD' },
   stoch: { on: false, p: 14, d: 3, color: '#f472b6', name: 'Stochastic' }, atr: { on: false, p: 14, color: '#fb923c', name: 'ATR' },
@@ -1667,6 +1674,22 @@ const S = {
 };
 for (const k of Object.keys(IND_DEFAULT)) S.ind[k] = Object.assign({}, IND_DEFAULT[k], S.ind[k] || {});
 if (!store.get('rsiOffV1', false)) { S.ind.rsi.on = false; store.set('ind', S.ind); store.set('rsiOffV1', true); }
+// Clean TradingView look migration (26 Dec 2026, King order): purani saved setting
+// jo har candle par blocks/labels on rakhti thi, wo ek dafa clean default se badal do.
+// Baad me KING TOOLS se jo on karoge wo save rahega, migration dobara nahi chalegi.
+if (!localStorage.getItem('king.cleanV1')) {
+  for (const k of ['sma', 'ema', 'bb', 'vwap', 'rsi', 'macd', 'stoch', 'atr']) if (S.ind[k]) S.ind[k].on = false;
+  if (S.ind.vol) S.ind.vol.on = true;
+  store.set('ind', S.ind);
+  try {
+    localStorage.setItem('king.tools', JSON.stringify({ ema: true, bb: true, conf: true, ae: true }));
+    localStorage.removeItem('king.cards');
+    localStorage.setItem('king.footOff', '1');
+    localStorage.setItem('king.tradePanel', '0');
+    localStorage.setItem('king.wmrOpen', '0');
+    localStorage.setItem('king.cleanV1', '1');
+  } catch (_) {}
+}
 
 // ---------- formatting ----------
 const inst = () => S.instruments.find((i) => i.id === S.symbol) || { symbol: '—', tick: 0.01 };
@@ -1915,15 +1938,14 @@ function paint() {
   const step = niceStep((yScale.hi - yScale.lo) / Math.max(2, Math.floor(main.h / 60)));
   ctx.font = '11px ' + mono; ctx.textBaseline = 'middle';
   for (let p = Math.ceil(yScale.lo / step) * step; p <= yScale.hi; p += step) {
-    const y = Math.round(yOf(p)) + 0.5; line(0, y, plotW(), y, __kt() ? '#eee3cf' : '#161a22');
+    const y = Math.round(yOf(p)) + 0.5; /* grid nahi — sirf price axis number, saaf TradingView look */
     ctx.fillStyle = __kt() ? '#5c4c33' : '#aeb8c8'; ctx.fillText(fp(p, d), plotW() + 6, y);
   }
   // time axis + vertical grid
   const tStepBars = Math.max(1, Math.ceil(90 / S.view.barW));
   ctx.textAlign = 'center';
   for (let i = lo - (lo % tStepBars); i <= hi; i += tStepBars) {
-    if (i < 0) continue; const x = Math.round(xOf(i)) + 0.5;
-    line(x, 0, x, H - TIME_H, __kt() ? '#eee3cf' : '#13161d');
+    if (i < 0) continue; const x = Math.round(xOf(i)) + 0.5; /* vertical grid bhi nahi */
     ctx.fillStyle = __kt() ? '#5c4c33' : '#aeb8c8'; ctx.fillText(tFmt(b[i].t, S.tf).slice(S.tf === '1d' || S.tf === '1w' ? 0 : 5), x, H - TIME_H / 2);
   }
   ctx.textAlign = 'left';
@@ -1971,7 +1993,7 @@ function paint() {
   if (ly > main.y && ly < main.y + main.h) {
     const col = lastC.c >= lastC.o ? '#16c784' : '#ea3943';
     line(0, Math.round(ly) + 0.5, plotW(), Math.round(ly) + 0.5, col, 1, [2, 3]);
-    if (live && q.bid) { const by = yOf(q.bid), ay = yOf(q.ask); if (Math.abs(ay - ly) > 18) axisTag(ay, fp(q.ask, d), '#ea3943cc'); if (Math.abs(by - ly) > 18) axisTag(by, fp(q.bid, d), '#16c784cc', '#04140d'); }
+    if (live && q.bid) { const by = yOf(q.bid), ay = yOf(q.ask); if (Math.abs(ay - ly) > 18) axisTag(ay, fp(q.ask, d), '#ea3943cc'); if (Math.abs(by - ly) > 18 && Math.abs(by - ay) > 18) axisTag(by, fp(q.bid, d), '#16c784cc', '#04140d'); }
     axisTag(ly, fp(lastP, d), col, lastC.c >= lastC.o ? '#04140d' : '#fff');
   }
   { // candle timer SIRF price bar me (right axis), chart timeframe ke hisab se, last price ke neeche
@@ -2001,16 +2023,16 @@ function paintLegend(b, d, mono) {
   if (hv && hv.x < plotW()) i = Math.max(0, Math.min(b.length - 1, Math.round(idxOf(hv.x))));
   const c = b[i], prev = b[i - 1] || c, ch = c.c - prev.c, chp = prev.c ? (ch / prev.c) * 100 : 0, col = ch >= 0 ? '#4ade80' : '#f87171';
   const nLeg = ['sma','ema','bb','vwap'].filter((k) => S.ind[k].on).length + (S.replay.state !== 'off' ? 1 : 0);
-  ctx.fillStyle = __kt() ? 'rgba(255,250,240,0.88)' : 'rgba(5,8,14,0.82)';
-  ctx.fillRect(4, 4, Math.min(plotW() - 8, 640), 24 + nLeg * 15);
-  ctx.strokeStyle = __kt() ? '#c9930a88' : '#f0b90b66'; ctx.strokeRect(4.5, 4.5, Math.min(plotW() - 8, 640), 24 + nLeg * 15);
+  ctx.fillStyle = __kt() ? 'rgba(255,250,240,0.55)' : 'rgba(5,8,14,0.45)';
+  ctx.fillRect(4, 4, Math.min(plotW() - 8, 600), 24 + nLeg * 15);
   ctx.font = '700 12px system-ui'; ctx.textBaseline = 'top'; let x = 10; const y = 8;
   const put = (t, color, font) => { if (font) ctx.font = font; ctx.fillStyle = color; ctx.fillText(t, x, y); x += ctx.measureText(t).width + 8; };
-  put(`${inst().symbol} · ${S.tf} · OpenTick`, __kt() ? '#2b2418' : '#ffffff');
+  const compact = plotW() < 560;
+  put(compact ? `${inst().symbol} · ${S.tf}` : `${inst().symbol} · ${S.tf} · OpenTick`, __kt() ? '#2b2418' : '#ffffff');
   ctx.font = '11.5px ' + mono;
-  for (const [k, v] of [['O', c.o], ['H', c.h], ['L', c.l], ['C', c.c]]) { put(k, __kt() ? '#5c4c33' : '#c3cbda'); x -= 5; put(fp(v, d), col); }
+  for (const [k, v] of (compact ? [['C', c.c]] : [['O', c.o], ['H', c.h], ['L', c.l], ['C', c.c]])) { put(k, __kt() ? '#5c4c33' : '#c3cbda'); x -= 5; put(fp(v, d), col); }
   put(`${ch >= 0 ? '+' : ''}${fp(ch, d)} (${chp >= 0 ? '+' : ''}${chp.toFixed(2)}%)`, col);
-  if (S.ind.vol.on) { put('Vol', __kt() ? '#5c4c33' : '#c3cbda'); x -= 5; put(fq(+c.v.toFixed(2)), __kt() ? '#2b2418' : '#ffffff'); }
+  if (S.ind.vol.on && !compact) { put('Vol', __kt() ? '#5c4c33' : '#c3cbda'); x -= 5; put(fq(+c.v.toFixed(2)), __kt() ? '#2b2418' : '#ffffff'); }
   let ly = y + 18;
   const legend = (label, color, val) => { ctx.fillStyle = color; ctx.font = '700 11.5px ' + mono; ctx.fillText(`${label}  ${val == null ? '—' : fp(val, d)}`, 10, ly); ly += 15; };
   if (S.ind.sma.on) legend(`SMA ${S.ind.sma.p}`, S.ind.sma.color, S.maps.sma.get(c.t));
@@ -2555,7 +2577,7 @@ setInterval(() => { if ($('domPane').classList.contains('on')) loadDom(); }, 100
 setInterval(() => { loadAccount(); if ($('watch').classList.contains('on')) renderWatch(); }, 1000);
 setInterval(() => { if (S.replay.state !== 'off') loadReplay(); }, 1000);
 
-if (!store.get('makerSeen', false)) { $('maker').classList.add('open'); }
+/* clean look: maker card default band, chart saaf rahe (credit header me hai) */
 const hideMaker = () => { $('maker').classList.remove('open'); store.set('makerSeen', true); };
 $('makerX').onclick = hideMaker; $('maker').querySelector('a').addEventListener('click', hideMaker);
 syncHeader(); syncFuturesControls(); renderQuotes(); renderTicket(); renderWatch(); resize();
@@ -2569,8 +2591,8 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 .khead b{color:#f0b90b;white-space:nowrap}
 .khead button,.kbar button{background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;cursor:pointer;padding:2px 7px}
 .kbody{padding:8px}
-.kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:2px;z-index:1000;background:transparent;border:0;border-radius:0;padding:0;display:flex;gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;max-width:calc(100vw - 8px);font:10.5px system-ui;opacity:.92}.kbar>*{flex:none}.kbar button{padding:1px 6px;border-radius:10px;background:#12161c99}.kbar:hover{opacity:1}
-body.foot-off{grid-template-rows:42px minmax(0,1fr) 0 0}body.foot-off footer,body.foot-off #splitY{display:none}
+.kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:3px;height:28px;align-items:center;z-index:1000;background:transparent;border:0;border-radius:0;padding:0;display:flex;gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;max-width:calc(100vw - 8px);font:10.5px system-ui;opacity:.92}.kbar>*{flex:none}.kbar button{padding:1px 6px;border-radius:10px;background:#12161c99}.kbar:hover{opacity:1}
+body.foot-off{grid-template-rows:42px minmax(0,1fr) 0 0 32px}body.foot-off footer,body.foot-off #splitY{display:none}
 .kscan-row{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:4px;cursor:pointer;font-family:monospace}.kscan-row:hover{background:#f0b90b22}
 .kscan-tf button{margin-right:3px}.kscan-tf button.on{background:#f0b90b;color:#111;font-weight:700}
 .kheat-wrap{overflow:auto;max-height:52dvh;border:1px solid #f0b90b55;border-radius:6px}
@@ -2627,6 +2649,23 @@ html[data-theme="light"] #kfpRows>div:nth-child(even){background:#2b241808}
 .kvdt-banner{margin-top:6px;padding:7px 8px;border-radius:6px;border:1.5px solid #f0b90b;background:rgba(240,185,11,.12);font-weight:800;line-height:1.45}
 html[data-theme="light"] .kvdt-sec b.t{color:#9a6b00}
 .kwmr{display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center;line-height:1.5}
+/* WMR card default ek line collapsed, click par poora khulta hai */
+#kBb.collapsed{min-height:0;resize:none}
+#kBb.collapsed .kbody{display:none}
+#kBbMini{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;white-space:nowrap}
+#kBbHead{flex-wrap:nowrap;white-space:nowrap}
+#kBbHead button{padding:1px 6px}
+/* candle click data card: sirf select ki hui candle ka saaf data */
+#kCandleCard{position:fixed;z-index:1001;width:min(300px,calc(100vw - 16px));background:#12161c;border:1.5px solid #f0b90b;border-radius:9px;color:#e6e6e6;font:12px system-ui;box-shadow:0 8px 26px #000a;display:none}
+#kCandleCard .kcc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#1a1f28;border-radius:9px 9px 0 0;font-weight:800}
+#kCandleCard .kcc-head button{background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;cursor:pointer;padding:2px 8px}
+#kCandleCard .kcc-body{padding:8px 10px;line-height:1.55;font-family:ui-monospace,monospace;font-size:11.5px}
+#kCandleCard .kcc-row{display:flex;justify-content:space-between;gap:10px}
+#kCandleCard .kcc-row span:first-child{color:#9aa4b2;font-family:system-ui}
+html[data-theme="light"] #kCandleCard{background:#fffaf0;color:#2b2418;border-color:#c9930a}
+html[data-theme="light"] #kCandleCard .kcc-head{background:#f3ead8}
+html[data-theme="light"] #kCandleCard .kcc-head button{background:#fffdf7;color:#2b2418;border-color:#e3d5bd}
+html[data-theme="light"] #kCandleCard .kcc-row span:first-child{color:#7a6a52}
 .kwmr span{white-space:nowrap}
 @media (max-width:640px){
  header{gap:4px;padding:0 6px}
@@ -2676,8 +2715,8 @@ html[data-theme="light"] .kvdt-sec b.t{color:#9a6b00}
 <canvas id="kCvdChart" width="250" height="70" style="width:100%"></canvas>
 <div id="kCvdMeta" style="color:#9aa4b2"></div></div></div>
 
-<div class="kcard" id="kBb" style="left:52px;bottom:44px;width:280px">
-<div class="khead"><b>🐂 Bulls/Bears · WMR</b><button data-hide="kBb">—</button></div>
+<div class="kcard collapsed" id="kBb" style="left:52px;bottom:64px;width:360px">
+<div class="khead" id="kBbHead" title="Click: WMR card kholo/band karo"><b>🐂 WMR</b><span id="kBbMini">loading…</span><span><button id="kBbToggle" title="Kholo/band karo">▾</button><button data-hide="kBb">—</button></span></div>
 <div class="kbody"><div id="kProb" class="kprob" title="Tap: why this %? Past frequency, not a guarantee."><div class="lab"><span>Probability</span><b>—</b></div><div class="track"><div class="fill" style="width:0;background:#f0b90b"></div></div><div class="sub">Past episodes loading…</div></div><div id="kBbBody">loading…</div></div></div>
 
 <div class="kcard" id="kVp" style="right:8px;top:52px;width:260px">
@@ -2694,6 +2733,8 @@ html[data-theme="light"] .kvdt-sec b.t{color:#9a6b00}
 <div id="kScanBody" style="margin-top:6px">Scan button dabao…</div>
 <div style="color:#9aa4b2;margin-top:6px">Heatmap: har coin, har timeframe ka WMR. Hara = oversold (bounce chance), laal = overbought (girne chance). Cell click = chart usi coin + usi TF par. Upar TF click = us TF se sort. Past/zone hai, guarantee nahi — footprint confirm + SL lazmi.</div></div></div>
 
+<div id="kCandleCard"><div class="kcc-head"><span id="kccTitle">Candle</span><button id="kccClose" title="Band karo">✕</button></div><div class="kcc-body" id="kccBody"></div></div>
+
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -2709,7 +2750,11 @@ const _tb=$('themeBtn');if(_tb)_tb.onclick=window.__kingToggleTheme;
 const PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','LTCUSDT','NEARUSDT','UNIUSDT','ATOMUSDT','FILUSDT','INJUSDT','PAXGUSDT','TRXUSDT','DOTUSDT','BCHUSDT','XLMUSDT'];
 const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',cdelta:'Har candle side B/S · top Total · bottom Δ CumΔ',tpo:'TPO est · kitni der',dout:'Delta outlier ⚡',sp:'Single print SP',conf:'Reaction check 4/4',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card',vdt:'Vol·Δ·TPO card'};
 let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
-Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=true});
+/* Clean default (26 Dec 2026): chart par sirf halki EMA lines. Har candle block,
+   OB/FVG/BOS/SR label, VPVR/TPO/SP/outlier sab default BAND — KING TOOLS se on karo.
+   WMR card (bb) aur Reaction check (conf) ka data chalta rahega, card button se khulega. */
+const TOOL_DEF_ON={ema:true,bb:true,conf:true,ae:true};
+Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=!!TOOL_DEF_ON[k]});
 const VALDEF={ema1:['EMA 1 period',21,1,500,1],ema2:['EMA 2 period',50,1,500,1],ema3:['EMA 3 period',200,1,1000,1],
 wmrP:['WMR period',200,10,1000,1],wmrHi:['WMR high %',80,51,99,1],wmrLo:['WMR low %',20,1,49,1],
 bbP:['Bulls/Bears EMA',13,1,200,1],vpBins:['VPVR bins',24,4,80,1],vaPct:['Value area %',70,10,99,1],lvnPct:['LVN % of neighbour',35,1,99,1],
@@ -2728,7 +2773,9 @@ function applyTools(){localStorage.setItem('king.tools',JSON.stringify(on));if(w
  Object.entries(CARDMAP).forEach(([k,id])=>{const el=$(id);if(el&&!el.dataset.userHidden)el.style.display=on[k]?'':'none'});
  const ae=$('kfpAE');if(ae)ae.style.display=on.ae===false?'none':'';
  if(window.__kingRedraw)window.__kingRedraw();}
-$('kToolGrid').onchange=e=>{const k=e.target.dataset.tool;if(k){on[k]=e.target.checked;applyTools()}};
+$('kToolGrid').onchange=e=>{const k=e.target.dataset.tool;if(!k)return;on[k]=e.target.checked;
+ const cid=CARDMAP[k];if(cid){const el=$(cid);if(el){el.dataset.userHidden=on[k]?'':'1';el.style.display=on[k]?'':'none'}}
+ applyTools();saveCards()};
 
 
 /* adjustable candle panel: drag gold splitters, size saved, screen ke andar clamp */
@@ -2762,18 +2809,21 @@ function saveCards(){CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const r
 function renderBar(){$('kBar').innerHTML='<b style="color:#f0b90b;padding:2px">👑</b>'+CARDS.map(([id,name])=>{
  const el=$(id),off=!el||el.style.display==='none';
  return '<button data-show="'+id+'" class="'+(off?'off':'')+'">'+name+'</button>'}).join('')
- +'<button data-scan="1" style="border-color:#f0b90b;color:#f0b90b;font-weight:700">⚖️ Oversold/Overbought</button>'
- +'<button data-foot="1">'+(document.body.classList.contains('foot-off')?'Footer dikhao':'Footer chhupao')+'</button>'
+ +'<button data-trade="1" style="border-color:#16c784;font-weight:800" title="Demo trade panel dikhao/chhupao">'+(document.body.classList.contains('trade-off')?'Trade dikhao':'Trade chhupao')+'</button>'
+ +'<button data-scan="1" style="border-color:#f0b90b;color:#f0b90b;font-weight:700" title="Oversold/Overbought heatmap">⚖️ Oversold</button>'
+ +'<button data-foot="1" title="Positions/Orders footer dikhao/chhupao">'+(document.body.classList.contains('foot-off')?'Footer dikhao':'Footer chhupao')+'</button>'
  +'<button data-theme-toggle="1">'+(__kt()?'🌙 Dark':'☀️ Cream')+'</button>'
  +'<button data-reset="1">Reset layout</button>';
  $('kBar').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.show);
   el.style.display=el.style.display==='none'?'':'none';el.dataset.userHidden=el.style.display==='none'?'1':'';saveCards()});
  const thb=$('kBar').querySelector('[data-theme-toggle]');if(thb)thb.onclick=window.__kingToggleTheme;
- const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{if(!confirm('⚠️ Reset layout?\n\nSaare cards aur panel size wapas default jagah par chale jayenge.\nPaper $100 balance, positions aur orders par koi asar nahi hoga.'))return;localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');localStorage.removeItem('king.footOff');location.reload()};
+ const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{if(!confirm('⚠️ Reset layout?\n\nSaare cards aur panel size wapas default jagah par chale jayenge.\nPaper $100 balance, positions aur orders par koi asar nahi hoga.'))return;localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');localStorage.removeItem('king.tools');localStorage.setItem('king.footOff','1');localStorage.setItem('king.tradePanel','0');localStorage.setItem('king.wmrOpen','0');location.reload()};
  const sb=$('kBar').querySelector('[data-scan]');if(sb)sb.onclick=()=>toggleScan();
+ const trb=$('kBar').querySelector('[data-trade]');if(trb)trb.onclick=()=>window.__kingTradePanel(document.body.classList.contains('trade-off'));
  const fb=$('kBar').querySelector('[data-foot]');if(fb)fb.onclick=()=>{const off=document.body.classList.toggle('foot-off');
   try{localStorage.setItem('king.footOff',off?'1':'')}catch(e){}renderBar();window.dispatchEvent(new Event('resize'))};}
 CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const sv=saved[id];
+ if(!sv&&id!=='kBb'){el.style.display='none';el.dataset.userHidden='1'} /* clean default: sirf WMR ek line, baaki button se */
  if(sv){el.style.left=(+sv.l||52)+'px';el.style.top=(+sv.t||52)+'px';
   el.style.right='auto';el.style.bottom='auto';if(sv.w)el.style.width=sv.w+'px';if(sv.h)el.style.height=sv.h;
   if(sv.hidden){el.style.display='none';el.dataset.userHidden='1'}}
@@ -2990,6 +3040,8 @@ async function loadBbWmr(){loadProb();try{
   +'<div style="margin-top:5px">Bulls '+bulls.toFixed(Math.abs(bulls)<0.01?5:Math.abs(bulls)<1?4:2)+' · Bears '+bears.toFixed(Math.abs(bears)<0.01?5:Math.abs(bears)<1?4:2)+' <span style="color:#9aa4b2">(sign bhool jao, bara number jeet-ta hai)</span></div>'
   +'<div class="kwmr" style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>'<span>'+tf+' <b style="color:'+(v==null?'var(--muted)':v>=V.wmrHi?'var(--down)':v<=V.wmrLo?'var(--up)':'var(--text)')+'">'+(v==null?'—':v.toFixed(0))+'</b></span>').join('')+'</div>'
   +'<div style="margin-top:5px"><b>Taker flow (Binance):</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
+ const mini=$('kBbMini');if(mini){const w1=wm[0][1];
+  mini.innerHTML='Bulls '+bp.toFixed(0)+'% · Bears '+(100-bp).toFixed(0)+'% · WMR '+(w1==null?'—':'<b style="color:'+(w1>=V.wmrHi?'#ea3943':w1<=V.wmrLo?'#16c784':'inherit')+'">'+w1.toFixed(0)+'</b>')}
 }catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
 
 /* ---------- Oversold / Overbought HEATMAP (WMR200, RSI-heatmap style table) ---------- */
@@ -3101,6 +3153,7 @@ async function loadDelta(){
    map.set(t,{d,cum,buy:r.buy,sell:r.sell});list.push(row)});
   deltaCache={key,map,rows:list,at:Date.now(),busy:false};
   if(window.__kingVdtCard)window.__kingVdtCard();
+  if(window.__kingCandleCard)window.__kingCandleCard();
   if(window.__kingRedraw)window.__kingRedraw();
  }catch(e){deltaCache.busy=false;deltaCache.at=Date.now()}}
 const fmtD=v=>{const a=Math.abs(v),sg=v>=0?'+':'−';
@@ -3281,11 +3334,16 @@ window.__kingPaint=function(ctx,g){
    if(v<(V.lvnPct/100)*(vp.bins[k-1].buy+vp.bins[k-1].sell)&&v<(V.lvnPct/100)*(vp.bins[k+1].buy+vp.bins[k+1].sell)&&v>0)lvns.push(x)}});
   lvns.sort((a,c)=>Math.abs(a.p-last)-Math.abs(c.p-last)).slice(0,2)
    .forEach(x=>label(plotW-vpW-8,yOf(x.p)+3,'LVN '+pf(x.p),'#38bdf8',true))}
- if(on.ema){[[V.ema1,'#fb923c'],[V.ema2,'#3b82f6'],[V.ema3,'#ec4899']].forEach(([p,c],ei)=>{
-   ctx.strokeStyle=c;ctx.lineWidth=ei===2?2:1.2;ctx.beginPath();let started=false;
+ if(on.ema){ctx.globalAlpha=0.55;[[V.ema1,'#fb923c'],[V.ema2,'#3b82f6'],[V.ema3,'#ec4899']].forEach(([p,c],ei)=>{
+   ctx.strokeStyle=c;ctx.lineWidth=1.1;ctx.beginPath();let started=false;
    const k=2/(p+1);let e=b[0].c;const vals=b.map(x=>e=x.c*k+e*(1-k));
    for(let i=lo;i<=hi;i++){const x=xOf(i),y=yOf(vals[i]);started?ctx.lineTo(x,y):(ctx.moveTo(x,y),started=true)}
-   ctx.stroke();label(8,main.y+main.h-26-ei*17,'EMA'+p,c)});ctx.lineWidth=1}
+   ctx.stroke()});ctx.globalAlpha=1;ctx.lineWidth=1;
+  /* EMA legend ek chhoti line me, neeche-left, labelon ki bheer nahi */
+  ctx.font='700 10.5px system-ui';let lx=8;const ly2=main.y+41;
+  ctx.fillStyle=__kt()?'rgba(255,250,240,.65)':'rgba(5,8,14,.5)';ctx.fillRect(4,main.y+30,168,15);
+  [[V.ema1,'#fb923c'],[V.ema2,'#3b82f6'],[V.ema3,'#ec4899']].forEach(([p,c])=>{
+   ctx.fillStyle=c;ctx.fillText('EMA'+p,lx,ly2);lx+=ctx.measureText('EMA'+p).width+10})}
  if(on.wmr){const w=wmr(b.slice(0,hi+1));
   if(w!=null)label(8,main.y+main.h-8,'WMR'+V.wmrP+' '+w.toFixed(0)+(w>=V.wmrHi?' HIGH':w<=V.wmrLo?' LOW':''),w>=V.wmrHi?'#ea3943':w<=V.wmrLo?'#16c784':'#38bdf8')}
  if(on.shadow&&depth.b&&depth.a&&depth.b.length&&depth.a.length){
@@ -3466,14 +3524,140 @@ async function loadPd(){try{const cs=await klines('15m',200);const day=new Date(
  if(prev.length>10){const vp=vpvr(prev,0,prev.length-1);pd={vah:vp.vah,val:vp.val}}}catch(e){}}
 loadPd();setInterval(loadPd,300000);
 const basePaint=window.__kingPaint;
-window.__kingPaint=function(ctx,g){basePaint(ctx,g);try{paintVdt(ctx,g)}catch(e){}try{paintDelta(ctx,g)}catch(e){}try{paintVdtOutlierOnly(ctx,g)}catch(e){}
+window.__kingPaint=function(ctx,g){window.__kingGeom=g;basePaint(ctx,g);try{paintVdt(ctx,g)}catch(e){}try{paintDelta(ctx,g)}catch(e){}try{paintVdtOutlierOnly(ctx,g)}catch(e){}try{paintSelCandle(ctx,g)}catch(e){}
  if(on.pd&&pd){[['PD VAH',pd.vah],['PD VAL',pd.val]].forEach(([t,p])=>{const y=g.yOf(p);
   ctx.strokeStyle='#e879f9';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(g.plotW,y);ctx.stroke();ctx.setLineDash([]);
   ctx.font='800 11px system-ui';const tt=t+' '+(Math.abs(p)>=100?Math.round(p).toLocaleString():p.toFixed(2)),tw=ctx.measureText(tt).width+10,lx=Math.min(150,g.plotW-tw-4);
   ctx.fillStyle='rgba(4,6,12,0.85)';ctx.fillRect(lx,y-14,tw,15);ctx.strokeStyle='#e879f9';ctx.strokeRect(lx+0.5,y-13.5,tw-1,14);
   ctx.fillStyle='#f0abfc';ctx.fillText(tt,lx+5,y-3)})}};
-window.__kingRedraw=function(){const cv=document.getElementById('chart');
- if(cv)cv.dispatchEvent(new PointerEvent('pointermove',{clientX:0,clientY:0}))};
+
+/* ---------- Clean look: Trade panel hide/show, WMR collapsed, candle click data ----------
+   King order 26 Dec 2026: default saaf TradingView look, demo panel chhupa, chart
+   full size. Candle par click = sirf usi candle ka data, dusra click = hide. */
+window.__kingTradePanel=function(show){
+ document.body.classList.toggle('trade-off',!show);
+ try{localStorage.setItem('king.tradePanel',show?'1':'0')}catch(e){}
+ const tb=$('tradeBtn');if(tb){tb.classList.toggle('on',show);tb.textContent=show?'Trade ✕':'Trade'}
+ renderBar();window.dispatchEvent(new Event('resize'))};
+(function(){let show=false;try{show=localStorage.getItem('king.tradePanel')==='1'}catch(e){}
+ window.__kingTradePanel(show);
+ const tb=$('tradeBtn');if(tb)tb.onclick=()=>window.__kingTradePanel(document.body.classList.contains('trade-off'));
+ const sh=$('sideHide');if(sh)sh.onclick=()=>window.__kingTradePanel(false);
+ const ft=$('floatTools');if(ft)ft.addEventListener('click',e=>{
+  if(e.target.closest&&e.target.closest('[data-a="trade"]'))window.__kingTradePanel(true)},true);})();
+
+/* WMR card: default ek line, head click par poora khulta hai. Formula/probability waisi hi. */
+(function(){const card=$('kBb'),head=$('kBbHead'),btn=$('kBbToggle');if(!card||!head)return;
+ function setOpen(open){card.classList.toggle('collapsed',!open);
+  if(btn)btn.textContent=open?'▴':'▾';
+  try{localStorage.setItem('king.wmrOpen',open?'1':'0')}catch(e){}
+  if(window.__kingClampCards)setTimeout(window.__kingClampCards,30)}
+ let open=false;try{open=localStorage.getItem('king.wmrOpen')==='1'}catch(e){}
+ setOpen(open);
+ let downAt=null;
+ head.addEventListener('pointerdown',e=>{downAt={x:e.clientX,y:e.clientY}});
+ head.addEventListener('click',e=>{
+  if(e.target.closest('[data-hide]'))return;
+  if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>6)return; /* drag tha, click nahi */
+  setOpen(card.classList.contains('collapsed'))});})();
+
+/* Candle click data */
+let selCandle=null,lastCandleToggle=0;
+const ccDec=p=>Math.abs(p)>=100?2:Math.abs(p)>=1?4:6;
+const ccPf=p=>Number(p).toLocaleString('en-US',{minimumFractionDigits:ccDec(p),maximumFractionDigits:ccDec(p)});
+function hideCandleCard(){selCandle=null;const el=$('kCandleCard');if(el)el.style.display='none';
+ if(window.__kingRedraw)window.__kingRedraw()}
+function renderCandleCard(){
+ const el=$('kCandleCard');if(!el||!selCandle)return;
+ if(selCandle.sym!==sym||selCandle.tf!==deltaTf()){hideCandleCard();return}
+ const g=window.__kingGeom,b=g?g.b:[];
+ const c=b.find(x=>x.t===selCandle.t);
+ if(!c){el.style.display='none';return}
+ const key=sym+'|'+deltaTf();
+ if(deltaCache.key!==key||Date.now()-deltaCache.at>3000)loadDelta();
+ const m=deltaCache.key===key&&deltaCache.map?deltaCache.map.get(c.t):null;
+ const tzM=parseInt(localStorage.getItem('king.tzMin')||'0',10)||0;
+ const d=new Date((c.t+tzM*60)*1000),p2=n=>String(n).padStart(2,'0');
+ const when=d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())+' '+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes());
+ const liveC=b.length&&c.t===b[b.length-1].t;
+ $('kccTitle').textContent=(c.c>=c.o?'🟢 ':'🔴 ')+sym+' · '+selCandle.tf+(liveC?' · LIVE':'');
+ let rows='<div class="kcc-row"><span>Time</span><b>'+when+'</b></div>'
+  +'<div class="kcc-row"><span>Open / High</span><b>'+ccPf(c.o)+' / '+ccPf(c.h)+'</b></div>'
+  +'<div class="kcc-row"><span>Low / Close</span><b>'+ccPf(c.l)+' / '+ccPf(c.c)+'</b></div>'
+  +'<div class="kcc-row"><span>Volume (coin)</span><b>'+Number(c.v||0).toLocaleString('en-US',{maximumFractionDigits:4})+'</b></div>';
+ if(m){const tot=m.buy+m.sell,bPct=tot?Math.round(m.buy/tot*100):0,sPct=100-bPct;
+  const out=deltaCache.rows?vdtOutliers(deltaCache.rows,V.doutX):{set:new Set()};
+  rows+='<div class="kcc-row"><span>Total $</span><b>$'+fmtAmt(tot)+'</b></div>'
+   +'<div class="kcc-row"><span style="color:#16c784">Buy $</span><b style="color:#16c784">$'+fmtAmt(m.buy)+' · '+bPct+'%</b></div>'
+   +'<div class="kcc-row"><span style="color:#ea3943">Sell $</span><b style="color:#ea3943">$'+fmtAmt(m.sell)+' · '+sPct+'%</b></div>'
+   +'<div class="kcc-row"><span>Delta Δ</span><b style="color:'+(m.d>=0?'#16c784':'#ea3943')+'">'+fmtD(m.d)+'</b></div>'
+   +'<div class="kcc-row"><span>CumDelta</span><b style="color:'+(m.cum>=0?'#16c784':'#ea3943')+'">'+fmtD(m.cum)+'</b></div>';
+  if(out.set.has(c.t))rows+='<div style="margin-top:4px;font-weight:800;color:#b45309">⚡ Delta outlier candle — aam candle se bohat bara zor</div>';
+  if(c.c<c.o&&m.d>0)rows+='<div style="margin-top:4px">Red candle par Δ+ — andar chhupi buying, upar chance. Ishara hai, SL lazmi.</div>';
+  else if(c.c>=c.o&&m.d<0)rows+='<div style="margin-top:4px">Green candle par Δ− — andar chhupi selling, move kamzor. Ishara hai, SL lazmi.</div>';
+ }else rows+='<div style="margin-top:4px">Buy/Sell · Δ data aa raha hai…</div>';
+ rows+='<div style="margin-top:5px;color:#9aa4b2;font-family:system-ui">Usi candle par dobara click = band. Dusri candle = us ka data.</div>';
+ $('kccBody').innerHTML=rows;
+ el.style.display='block';
+ const w=el.offsetWidth,h=el.offsetHeight;
+ if(innerWidth<640){el.style.left='8px';el.style.top=Math.max(48,innerHeight-h-42)+'px'}
+ else{let x=selCandle.x+16,y=selCandle.y-h/2;
+  if(x+w>innerWidth-8)x=selCandle.x-w-16;
+  el.style.left=Math.max(8,x)+'px';
+  el.style.top=Math.max(48,Math.min(innerHeight-h-40,y))+'px'}}
+window.__kingCandleCard=renderCandleCard;
+setInterval(()=>{if(selCandle){loadDelta();renderCandleCard()}},1000);
+const kccX=$('kccClose');if(kccX)kccX.onclick=hideCandleCard;
+function paintSelCandle(ctx,g){
+ if(!selCandle||selCandle.sym!==sym||selCandle.tf!==deltaTf())return;
+ const{b,lo,hi,xOf,yOf,main}=g;
+ const i=b.findIndex(x=>x.t===selCandle.t);if(i<lo||i>hi)return;
+ const c=b[i],x=xOf(i);
+ const spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):14;
+ ctx.fillStyle='rgba(240,185,11,.13)';
+ ctx.fillRect(x-spacing/2,main.y,spacing,main.h);
+ ctx.strokeStyle='#f0b90b';ctx.lineWidth=1.6;
+ ctx.strokeRect(x-spacing/2+0.5,main.y+0.5,spacing-1,main.h-1);
+ ctx.lineWidth=1}
+(function(){const cv=$('chart');if(!cv)return;
+ let down=null;
+ cv.addEventListener('pointerdown',e=>{if(e.isPrimary===false){down=null;return}
+  down={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,moved:false}});
+ cv.addEventListener('pointermove',e=>{if(down&&e.pointerId===down.id&&
+  Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true});
+ cv.addEventListener('pointerup',e=>{
+  if(!down||e.pointerId!==down.id)return;
+  const info=down;down=null;
+  if(info.moved||Date.now()-info.t>600)return; /* drag/pan tha, click nahi */
+  const toolBtn=document.querySelector('#rail button.on');
+  if(toolBtn&&toolBtn.dataset.t&&toolBtn.dataset.t!=='cursor')return; /* drawing tool chal raha hai */
+  if($('hint')&&$('hint').classList.contains('open'))return; /* replay start pick */
+  if($('floatTools')&&$('floatTools').classList.contains('open'))return; /* drawing select hui */
+  const g=window.__kingGeom;if(!g||!g.b.length)return;
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const{b,lo,hi,xOf,plotW,main}=g;
+  if(x>plotW||y<main.y||y>main.y+main.h){hideCandleCard();return} /* khali jagah / axis click = hide */
+  const spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):14;
+  const idx=hi-Math.round((xOf(hi)-x)/spacing);
+  if(idx<lo||idx>hi||Math.abs(x-xOf(idx))>Math.max(spacing/2,10)){hideCandleCard();return}
+  const c=b[idx],tf=deltaTf();
+  lastCandleToggle=Date.now();
+  if(selCandle&&selCandle.t===c.t&&selCandle.sym===sym&&selCandle.tf===tf)hideCandleCard(); /* dusra click = hide, normal look */
+  else{selCandle={t:c.t,sym,tf,x:e.clientX,y:e.clientY};renderCandleCard();
+   if(window.__kingRedraw)window.__kingRedraw()}});
+ cv.addEventListener('pointercancel',()=>{down=null});
+ /* dusra click candle band kare, chart zoom reset na ho jaye */
+ cv.addEventListener('dblclick',e=>{
+  if(Date.now()-lastCandleToggle<700){e.stopPropagation();e.preventDefault()}},true);})();
+
+let kingPointer={x:innerWidth/2,y:innerHeight/2},kingPointerDown=false;
+document.addEventListener('pointermove',e=>{kingPointer={x:e.clientX,y:e.clientY}},true);
+document.addEventListener('pointerdown',()=>{kingPointerDown=true},true);
+document.addEventListener('pointerup',()=>{kingPointerDown=false},true);
+document.addEventListener('pointercancel',()=>{kingPointerDown=false},true);
+window.__kingRedraw=function(){if(kingPointerDown)return; /* drag ke doran synthetic move chart pan kar deta tha */
+ const cv=document.getElementById('chart');
+ if(cv)cv.dispatchEvent(new PointerEvent('pointermove',{clientX:kingPointer.x,clientY:kingPointer.y}))};
 })();
 </script>
 
