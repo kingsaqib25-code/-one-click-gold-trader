@@ -254,13 +254,17 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
     <span id="ktsAE">Absorption / Exhaustion: data jama ho raha hai…</span>
   </div>
   <div class="kts-row">
+    <div id="ktsBb" title="WMR bar: Bulls hara, Bears laal — sab chart timeframe ke hisab se">
+      <span class="kts-wmrlab">WMR</span>
+      <div class="kts-wmrbar"><div id="ktsBullsFill">Bulls —%</div><div id="ktsBearsFill">Bears —%</div></div>
+      <b id="ktsWmrNum">—</b><span class="kts-tf" id="ktsWmrTf">—</span>
+    </div>
+    <span id="ktsCvd">CVD —: <b>—</b></span>
     <div id="ktsProb" title="Tap: why this %? Past frequency, guarantee nahi.">
       <span id="ktsProbLab">Probability · —</span>
       <div class="kts-track"><div id="ktsProbFill"></div></div>
-      <b id="ktsProbPct">—</b><span id="ktsProbSub">Past — · WMR — · tap why</span>
+      <b id="ktsProbPct">—</b>
     </div>
-    <span id="ktsBb"><b style="color:#16c784">Bulls —%</b> · <b style="color:#ea3943">Bears —%</b> · WMR <b>—</b></span>
-    <span id="ktsCvd">CVD —: <b>—</b></span>
   </div>
   <div id="ktsWhy" style="display:none"></div>
 </div>
@@ -2661,18 +2665,22 @@ html[data-theme="light"] .kts-lab{color:#9a6b00}
 #ktsBuy{background:#16c784}#ktsSell{background:#ea3943}#ktsSpoof{background:#f0b90b;color:#111;min-width:88px}
 #ktsVerdict{font-size:15px;font-weight:800;color:#f0b90b;white-space:nowrap}
 #ktsAE{flex:1 1 240px;min-width:0;font-weight:700;line-height:1.35}
-#ktsProb{display:flex;align-items:center;gap:7px;cursor:pointer;flex-wrap:wrap;min-width:0}
+#ktsProb{display:flex;align-items:center;gap:7px;cursor:pointer;flex-wrap:wrap;min-width:0;margin-left:auto}
 #ktsProbLab{font-weight:800;white-space:nowrap}
 .kts-track{width:130px;height:10px;border-radius:5px;overflow:hidden;background:#232a35;flex:none}
 html[data-theme="light"] .kts-track{background:#eadfc8}
 #ktsProbFill{height:100%;width:0;transition:width .6s}
 #ktsProbPct{font-size:13px}
-#ktsProbSub{color:var(--muted)}
-#ktsBb{font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}
-#ktsBb .kts-tf{background:#f0b90b;color:#111;border-radius:3px;padding:0 4px}
+#ktsBb{display:flex;align-items:center;gap:7px;min-width:0}
+.kts-wmrlab{font-weight:800;white-space:nowrap}
+.kts-wmrbar{display:flex;height:16px;border-radius:4px;overflow:hidden;font-weight:700;font-size:11px;width:min(340px,52vw);flex:none}
+.kts-wmrbar>div{display:flex;align-items:center;justify-content:center;min-width:64px;white-space:nowrap;color:#fff;transition:flex .6s}
+#ktsBullsFill{background:#16c784}#ktsBearsFill{background:#ea3943}
+#ktsWmrNum{font-size:13px}
+#ktsBb .kts-tf{background:#f0b90b;color:#111;border-radius:3px;padding:0 4px;font-weight:800}
 #ktsCvd{font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}
 #ktsWhy{color:var(--muted);margin-top:3px;line-height:1.4}
-@media (max-width:640px){.kts-fpbar{width:100%}#ktsAE{flex-basis:100%}.kts-track{width:90px}}
+@media (max-width:640px){.kts-fpbar{width:100%}#ktsAE{flex-basis:100%}.kts-track{width:90px}.kts-wmrbar{width:min(260px,60vw)}.kts-wmrbar>div{min-width:56px}#ktsProb{margin-left:0}}
 
 
 html[data-theme="light"] .kcard{background:#fffaf0;color:#2b2418;border-color:#c9930a;box-shadow:0 4px 18px #8a6d3b33}
@@ -3099,19 +3107,22 @@ function renderTfStats(tf,cs){
  const hint=pct==null?'no sample yet — wait':pct>=60?'chance zyada — footprint confirm + SL, tab entry':pct>=40?'coin-flip zone — wait, fees kha jayengi':'chance kam — wait, entry nahi';
  const why='Book method: last '+pr.n+' '+tf+' candles me WMR '+(down?V.wmrHi+'+':'≤'+V.wmrLo)+' '+hit+' dafa aya, '+rev+' dafa 15 candle me turn hua. % Bayesian smoothed hai taake chhota sample 100% na dikhaye. Sab number isi '+tf+' timeframe ke hain — TF badlo, sab badal jayega. Past only, guarantee nahi. SL lazmi.';
  /* upar wali patti: probability bar */
- const pl=$('ktsProbLab');if(pl)pl.textContent='Probability · '+zone+' '+tf+(inZone?(down?' HIGH':' LOW'):'');
+ const pl=$('ktsProbLab');if(pl)pl.textContent='Probability · '+zone+' '+tf;
  const pf2=$('ktsProbFill');if(pf2){pf2.style.width=(pct||0)+'%';pf2.style.background=col}
  const pp=$('ktsProbPct');if(pp){pp.textContent=pct==null?'—':pct+'%';pp.style.color=col}
- const ps=$('ktsProbSub');if(ps)ps.innerHTML='Past <span style="color:'+col+'">'+rev+'/'+hit+' turned</span> · WMR '+cur.toFixed(0)+' · '+hint+' · tap why';
  const kw=$('ktsWhy');if(kw)kw.textContent=why;
  /* upar wali patti: Bulls hara, Bears laal, WMR wohi number jo probability me hai */
  const wcol=cur>=V.wmrHi?'#ea3943':cur<=V.wmrLo?'#16c784':'inherit';
- const bbEl=$('ktsBb');if(bbEl)bbEl.innerHTML='<b style="color:#16c784">Bulls '+bp.toFixed(0)+'%</b> · <b style="color:#ea3943">Bears '+(100-bp).toFixed(0)+'%</b> · WMR <b style="color:'+wcol+'">'+cur.toFixed(0)+'</b> <span class="kts-tf">'+tf+'</span>';
+ const bf=$('ktsBullsFill'),brf=$('ktsBearsFill'),wn=$('ktsWmrNum'),wt=$('ktsWmrTf');
+ if(bf){bf.style.flex=Math.max(12,bp);bf.textContent='Bulls '+bp.toFixed(0)+'%'}
+ if(brf){brf.style.flex=Math.max(12,100-bp);brf.textContent='Bears '+(100-bp).toFixed(0)+'%'}
+ if(wn){wn.textContent=cur.toFixed(0);wn.style.color=wcol}
+ if(wt)wt.textContent=tf;
  /* CVD sirf number: pichhli 120 TF candles ka jama delta dollar me */
  const n=Math.min(120,cs.length);
  const cvdTf=cs.slice(-n).reduce((a,c)=>a+(2*c.tq-c.qv),0);
  const f$=v=>{const a=Math.abs(v);return a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'k':a.toFixed(0)};
- const cvEl=$('ktsCvd');if(cvEl)cvEl.innerHTML='CVD '+tf+' ('+n+' candles): <b style="color:'+(cvdTf>=0?'#16c784':'#ea3943')+'">'+(cvdTf>=0?'+':'−')+'$'+f$(cvdTf)+'</b>';
+ const cvEl=$('ktsCvd');if(cvEl)cvEl.innerHTML='CVD '+tf+': <b style="color:'+(cvdTf>=0?'#16c784':'#ea3943')+'">'+(cvdTf>=0?'+':'−')+'$'+f$(cvdTf)+'</b>';
  /* footprint bar: current TF candle ka taker buy/sell % */
  const buyPct=last.qv>0?Math.round(last.tq/last.qv*100):50;
  renderFpStrip(tf,buyPct);
