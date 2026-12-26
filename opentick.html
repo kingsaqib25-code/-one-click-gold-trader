@@ -1896,7 +1896,8 @@ async function loadReplay() { try { S.replay = await S.be.replay(S.symbol); rend
 
 // ---------- chart geometry ----------
 const cv = $('chart'), ctx = cv.getContext('2d');
-const AXIS_W = 74, TIME_H = 24, SUB_H = 96;
+const TIME_H = 24, SUB_H = 96;
+const axisW = () => W < 560 ? 60 : 74;
 let W = 0, H = 0, DPR = 1;
 function resize() {
   const r = $('chartWrap').getBoundingClientRect();
@@ -1914,7 +1915,7 @@ function panes() {
   subs.forEach((k, i) => out.push({ key: k, y: mainH + i * subH, h: subH }));
   return out;
 }
-const plotW = () => W - AXIS_W;
+const plotW = () => W - axisW();
 const RIGHT_PAD = 4;
 const xOf = (i) => plotW() - (bars().length - 1 - i - S.view.offset + RIGHT_PAD) * S.view.barW - S.view.barW / 2;
 const idxOf = (x) => bars().length - 1 - S.view.offset + RIGHT_PAD - (plotW() - x - S.view.barW / 2) / S.view.barW;
@@ -1947,9 +1948,9 @@ function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint()
 function line(x1, y1, x2, y2, color, w = 1, dash = null) {
   ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
 }
-function axisTag(y, text, bg, fg = '#fff', h = 18, fs = 11) {
+function axisTag(y, text, bg, fg = '#fff', h = 18, fs = 11) { if (W < 560) fs = Math.min(fs, 9.5);
   ctx.font = '600 ' + fs + 'px ' + getComputedStyle(document.body).getPropertyValue('--mono');
-  ctx.fillStyle = bg; ctx.fillRect(plotW() + 1, y - h / 2, AXIS_W - 2, h);
+  ctx.fillStyle = bg; ctx.fillRect(plotW() + 1, y - h / 2, axisW() - 2, h);
   ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.fillText(text, plotW() + 6, y);
 }
 function paint() {
@@ -1973,16 +1974,16 @@ function paint() {
   // grid + price axis
   const d = decimals(inst().tick);
   const step = niceStep((yScale.hi - yScale.lo) / Math.max(2, Math.floor(main.h / 60)));
-  ctx.font = '11px ' + mono; ctx.textBaseline = 'middle';
+  ctx.font = (W < 560 ? '9.5px ' : '11px ') + mono; ctx.textBaseline = 'middle';
   for (let p = Math.ceil(yScale.lo / step) * step; p <= yScale.hi; p += step) {
     const y = Math.round(yOf(p)) + 0.5; /* grid nahi — sirf price axis number, saaf TradingView look */
     ctx.fillStyle = __kt() ? '#5c4c33' : '#aeb8c8'; ctx.fillText(fp(p, d), plotW() + 6, y);
   }
   // time axis + vertical grid
-  const tStepBars = Math.max(1, Math.ceil(90 / S.view.barW));
+  const tStepBars = Math.max(1, Math.ceil((W < 560 ? 118 : 90) / S.view.barW));
   ctx.textAlign = 'center';
   for (let i = lo - (lo % tStepBars); i <= hi; i += tStepBars) {
-    if (i < 0) continue; const x = Math.round(xOf(i)) + 0.5; /* vertical grid bhi nahi */
+    if (i < 0) continue; const x = Math.round(xOf(i)) + 0.5; if (W < 560 && (x < 36 || x > plotW() - 36)) continue; /* vertical grid bhi nahi */
     ctx.fillStyle = __kt() ? '#5c4c33' : '#aeb8c8'; ctx.fillText(tFmt(b[i].t, S.tf).slice(S.tf === '1d' || S.tf === '1w' ? 0 : 5), x, H - TIME_H / 2);
   }
   ctx.textAlign = 'left';
@@ -2060,16 +2061,16 @@ function paintLegend(b, d, mono) {
   if (hv && hv.x < plotW()) i = Math.max(0, Math.min(b.length - 1, Math.round(idxOf(hv.x))));
   const c = b[i], prev = b[i - 1] || c, ch = c.c - prev.c, chp = prev.c ? (ch / prev.c) * 100 : 0, col = ch >= 0 ? '#4ade80' : '#f87171';
   const nLeg = ['sma','ema','bb','vwap'].filter((k) => S.ind[k].on).length + (S.replay.state !== 'off' ? 1 : 0);
-  const legX = (window.__kingProfileGeom && plotW() >= 560) ? window.__kingProfileGeom.colsEnd + 12 : 10;
+  const legX = window.__kingProfileGeom ? window.__kingProfileGeom.colsEnd + (plotW() < 560 ? 8 : 12) : 10;
   ctx.fillStyle = __kt() ? 'rgba(255,250,240,0.55)' : 'rgba(5,8,14,0.45)';
   ctx.fillRect(legX - 6, 4, Math.min(plotW() - legX - 2, 600), 24 + nLeg * 15);
   ctx.font = '700 12px system-ui'; ctx.textBaseline = 'top'; let x = legX; const y = 8;
   const put = (t, color, font) => { if (font) ctx.font = font; ctx.fillStyle = color; ctx.fillText(t, x, y); x += ctx.measureText(t).width + 8; };
   const compact = plotW() < 560;
-  put(compact ? `${inst().symbol} · ${S.tf}` : `${inst().symbol} · ${S.tf} · OpenTick`, __kt() ? '#2b2418' : '#ffffff');
-  ctx.font = '11.5px ' + mono;
-  for (const [k, v] of (compact ? [['C', c.c]] : [['O', c.o], ['H', c.h], ['L', c.l], ['C', c.c]])) { put(k, __kt() ? '#5c4c33' : '#c3cbda'); x -= 5; put(fp(v, d), col); }
-  put(`${ch >= 0 ? '+' : ''}${fp(ch, d)} (${chp >= 0 ? '+' : ''}${chp.toFixed(2)}%)`, col);
+  if (compact) { ctx.font = '700 11px system-ui'; put(`${inst().symbol.replace('USDT', '')}·${S.tf}`, __kt() ? '#2b2418' : '#ffffff'); ctx.font = '11px ' + mono; put(fp(c.c, d), col); }
+  else { put(`${inst().symbol} · ${S.tf} · OpenTick`, __kt() ? '#2b2418' : '#ffffff'); ctx.font = '11.5px ' + mono;
+  for (const [k, v] of [['O', c.o], ['H', c.h], ['L', c.l], ['C', c.c]]) { put(k, __kt() ? '#5c4c33' : '#c3cbda'); x -= 5; put(fp(v, d), col); }
+  put(`${ch >= 0 ? '+' : ''}${fp(ch, d)} (${chp >= 0 ? '+' : ''}${chp.toFixed(2)}%)`, col); }
   if (S.ind.vol.on && !compact) { put('Vol', __kt() ? '#5c4c33' : '#c3cbda'); x -= 5; put(fq(+c.v.toFixed(2)), __kt() ? '#2b2418' : '#ffffff'); }
   let ly = y + 18;
   const legend = (label, color, val) => { ctx.fillStyle = color; ctx.font = '700 11.5px ' + mono; ctx.fillText(`${label}  ${val == null ? '—' : fp(val, d)}`, legX, ly); ly += 15; };
@@ -2222,7 +2223,7 @@ function chartPoint(e) {
 }
 const pointers = new Map(); let drag = null, pinch = null;
 cv.addEventListener('pointerdown', (e) => {
-  cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {} pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), barW: S.view.barW, cy: (a.y + b.y) / 2, yOff0: S.view.yOff || 0, h0: Math.max(60, panes()[0].h - 16) }; drag = null; return; }
   const P = chartPoint(e); S.hover = { x: P.x, y: P.y };
   if (P.x > plotW() && P.y <= H - TIME_H) { drag = { kind: 'yscale', y0: e.clientY, zoom0: S.view.yZoom || 1 }; cv.style.cursor = 'ns-resize'; return; }
@@ -2751,6 +2752,125 @@ html[data-theme="light"] #kCandleCard .kcc-row span:first-child{color:#7a6a52}
  .kheat td{min-width:34px;padding:5px 2px}
  .menu{min-width:min(250px,calc(100vw - 16px))}
 }
+
+/* ===== MOBILE RESPONSIVE (King order 26 Dec 2026): desktop look waisa hi,
+   sirf phone/tablet par header, patti, chart, trade sheet theek ===== */
+@media (max-width:900px){
+ /* trade panel = neeche se khulne wali full-width sheet, chart peeche full size */
+ main{grid-template-columns:34px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ body.trade-off main{grid-template-columns:34px minmax(0,1fr)}
+ .side{position:fixed;left:0;right:0;bottom:0;z-index:1500;height:min(80dvh,660px);max-height:80dvh;
+  border-top:2px solid #f0b90b;border-radius:16px 16px 0 0;box-shadow:0 -12px 40px #000c;
+  padding-bottom:env(safe-area-inset-bottom)}
+ .side .tabs{position:sticky;top:0;background:var(--panel);z-index:2;border-radius:16px 16px 0 0}
+ .side .tabs button{min-height:46px;font-size:12px}
+ #sideHide{flex:0 0 52px!important;font-size:17px!important;font-weight:800}
+ .ticket{padding:12px;gap:11px}
+ .bs button{min-height:54px;padding:10px 8px}
+ .seg button,.seg2 button{min-height:42px}
+ .field button{width:46px;height:46px}
+ .field input,.two input{padding:11px 8px;font-size:16px}
+ .presets button{min-height:40px}
+ .checks label{min-height:36px}.checks select{min-height:36px;font-size:14px}
+ .submit{min-height:54px;font-size:15px}
+ .watch .r{padding:13px 12px}
+ footer{overflow:auto}
+ .tbl{min-width:560px}
+ .toasts{left:8px;right:8px;top:8px}
+ .toast{min-width:0;max-width:none}
+ .menu{left:8px;right:8px;min-width:0;width:auto;max-height:62dvh}
+ .ind-menu{min-width:0}
+ .replay-bar{max-width:calc(100vw - 16px);overflow-x:auto;bottom:8px}
+ .float-tools{right:8px;max-width:calc(100vw - 16px);flex-wrap:wrap}
+ .maker{left:8px;right:8px;bottom:8px;flex-wrap:wrap}
+}
+/* phone portrait: header do row, patti compact, rail patla, chart zyada jagah */
+@media (max-width:640px){
+ body,body.foot-off{grid-template-rows:auto auto minmax(0,1fr) 0 auto 38px}
+ header{flex-wrap:wrap;overflow:visible;gap:3px 5px;padding:5px 7px 6px;row-gap:4px}
+ .brand{order:1;font-size:11.5px;gap:5px;margin-right:0}
+ .brand i{width:17px;height:17px;font-size:11px}
+ header>a.hbtn{order:2;max-width:36px;overflow:hidden;white-space:nowrap;padding:5px 7px;font-size:12px}
+ .sym:has(#symBtn){order:3;min-width:0}
+ .sym-btn{gap:4px;padding:5px 5px;font-size:12px;max-width:158px;overflow:hidden}
+ .brand{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}header>a.hbtn{flex:none}#tradeBtn{flex:none}
+ .sym:has(#symBtn){flex:0 1 auto}.sym-btn{width:100%}
+ #symChg{display:none}
+ #tradeBtn{order:4;margin-left:auto;padding:7px 11px;min-height:34px}
+ #feedBadge{order:5;padding:4px 6px;font-size:9px}
+ .tfs{order:6;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;gap:1px}
+ .tfs::-webkit-scrollbar{display:none}
+ .tfs button{flex:none;padding:7px 6px;min-height:34px;font-size:11.5px}
+ .sym:has(#indBtn){order:7}
+ #indBtn{padding:7px 8px;min-height:34px;font-size:0}
+ #indBtn::after{content:'ƒx ▾';font-size:12.5px;font-weight:700}
+ #feedBadge{order:8}
+ #hdrBid,#hdrAsk,#replayBtn,#themeBtn,.clockbox,.follow,.gh,.spacer{display:none!important}
+ main,body.trade-off main{grid-template-columns:30px minmax(0,1fr)}
+ .rail{padding:4px 0}
+ .rail button{width:26px;height:30px}
+ .rail svg{width:16px;height:16px}
+ /* upar wali patti compact: kam height, sab % parhe jayen */
+ #kTopStrip{padding:5px 8px 6px;font-size:11px}
+ .kts-row{gap:4px 7px}
+ .kts-row+.kts-row{margin-top:5px}
+ .kts-lab{order:1}
+ #ktsVerdict{order:2;margin-left:auto;font-size:14px}
+ .kts-fpbar{order:3;flex:1 1 100%;width:auto;height:19px}
+ .kts-fpbar>div{min-width:0;padding:0 2px;font-size:10px;overflow:hidden}
+ #ktsSpoof{font-size:9px;letter-spacing:-.2px}
+ #ktsSpoof{min-width:0}
+ #ktsAE{order:4;flex:1 1 100%;font-size:10.5px;line-height:1.3}
+ #ktsBb{flex:1 1 100%;gap:6px}
+ .kts-wmrbar{flex:1 1 auto;width:auto;height:19px}
+ .kts-wmrbar>div{min-width:0;padding:0 3px;font-size:10.5px}
+ #ktsCvd{font-size:11px}
+ #ktsProb{margin-left:auto;gap:5px;flex-wrap:nowrap}
+ #ktsProbLab{font-size:10px}
+ .kts-track{width:44px}
+ /* neeche wali patti: bare touch button, side scroll, time axis se alag row */
+ .kbar{height:36px;bottom:calc(1px + env(safe-area-inset-bottom));max-width:100vw;padding:0 4px;gap:4px}
+ .kbar button{min-height:32px;padding:5px 10px;font-size:11.5px;white-space:nowrap}
+ .kcard{left:6px!important;right:6px;width:auto!important;max-width:calc(100vw - 12px);max-height:calc(100dvh - 130px)}
+ .khead{padding:9px}.khead button{min-height:34px;min-width:38px}
+ #kCandleCard{width:min(300px,calc(100vw - 16px))}
+ #kCandleCard .kcc-head button{min-width:38px;min-height:34px}
+ .side{height:min(84dvh,680px);max-height:84dvh}
+}
+@media (max-width:380px){
+ .brand{width:24px;max-width:24px;overflow:hidden;white-space:nowrap}
+ .sym-btn{max-width:168px}
+}
+/* phone landscape: height kam hai, header ek row, patti patli, chart zyada */
+@media (max-width:950px) and (max-height:500px){
+ body,body.foot-off{grid-template-rows:38px auto minmax(0,1fr) 0 auto 36px}
+ header{gap:5px;padding:0 7px;overflow-x:auto;flex-wrap:nowrap}
+ .brand{font-size:12px}
+ header>a.hbtn{max-width:36px;overflow:hidden;white-space:nowrap;padding:4px 7px}
+ #hdrBid,#hdrAsk,.follow,.gh,.spacer,#hdrEq{display:none!important}
+ .clockbox{display:none!important}
+ .tfs button,.hbtn{padding:5px 6px;min-height:32px}
+ #tradeBtn{padding:6px 11px}
+ #kTopStrip{padding:3px 8px 4px;font-size:11px}
+ .kts-row{flex-wrap:nowrap;gap:7px}
+ .kts-row+.kts-row{margin-top:3px}
+ .kts-fpbar{width:min(360px,44vw);height:17px}
+ .kts-fpbar>div{min-width:0;padding:0 3px}
+ #ktsSpoof{min-width:0}
+ #ktsVerdict{font-size:13px}
+ #ktsAE{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
+ .kts-wmrbar{width:min(220px,30vw);height:17px}
+ #ktsCvd{font-size:10.5px}
+ #ktsProbLab{font-size:10.5px}
+ .kts-wmrbar>div{min-width:0;padding:0 3px}
+ .kts-track{width:54px}
+ #ktsProb{flex-wrap:nowrap}
+ main,body.trade-off main{grid-template-columns:34px minmax(0,1fr)}
+ .side{height:94dvh;max-height:94dvh}
+ .kbar{height:34px}
+ .kbar button{min-height:30px;padding:4px 9px}
+ .kcard{max-height:calc(100dvh - 70px)}
+}
 </style>
 <div class="kbar" id="kBar"></div>
 
@@ -3017,7 +3137,7 @@ function render(){
  $('kfpMeta').textContent='FP POC (60s) '+poc.toLocaleString()+' · Delta '+(delta>=0?'+':'')+(fpUnit==='usdt'?'$'+fmt(delta*lastPrice):fmt(delta))+' · Price '+lastPrice.toLocaleString()+' · Binance Futures aggTrade live';
  renderAE(tb,ts);
  /* upar wali patti: spoof live depth se, AE line wohi jo footprint card me hai */
- const _so=$('ktsSpoof');if(_so){_so.style.flex=Math.max(16,sp);_so.textContent='SPOOF est '+sp+'%'}
+ const _so=$('ktsSpoof');if(_so){_so.style.flex=Math.max(16,sp);_so.textContent=(innerWidth<950?'SPOOF ':'SPOOF est ')+sp+'%'}
  const _ae=$('kfpAE'),_sae=$('ktsAE');
  if(_ae&&_sae&&_sae.innerHTML!==_ae.innerHTML){_sae.innerHTML=_ae.innerHTML;_sae.style.color=_ae.style.color}
  $('kCvdVal').textContent=(cvd>=0?'+':'')+fmt(cvd);$('kCvdVal').style.color=cvd>=0?'#16c784':'#ea3943';
@@ -3088,7 +3208,7 @@ function renderFpStrip(tf,buyPct){
  const b=$('ktsBuy'),se=$('ktsSell'),so=$('ktsSpoof'),v=$('ktsVerdict');
  if(b){b.style.flex=Math.max(8,buyPct);b.textContent='BUY '+buyPct+'%'}
  if(se){se.style.flex=Math.max(8,sellPct);se.textContent='SELL '+sellPct+'%'}
- if(so){so.style.flex=Math.max(16,sp);so.textContent='SPOOF est '+sp+'%'}
+ if(so){so.style.flex=Math.max(16,sp);so.textContent=(innerWidth<950?'SPOOF ':'SPOOF est ')+sp+'%'}
  if(v){v.textContent=buyPct>=V.verdictPct?'BUYING '+buyPct+'%':buyPct<=100-V.verdictPct?'SELLING '+sellPct+'%':'WAIT';
   v.style.color=buyPct>=V.verdictPct?'#16c784':buyPct<=100-V.verdictPct?'#ea3943':'#f0b90b'}
  window.__kingFpStrip={tf,buyPct,spoof:sp};}
@@ -3461,7 +3581,7 @@ window.__kingPaint=function(ctx,g){
    for(let i=lo;i<=hi;i++){const x=xOf(i),y=yOf(vals[i]);started?ctx.lineTo(x,y):(ctx.moveTo(x,y),started=true)}
    ctx.stroke()});ctx.globalAlpha=1;ctx.lineWidth=1;
   /* EMA legend ek chhoti line me, neeche-left, labelon ki bheer nahi */
-  ctx.font='700 '+(plotW<560?9:10.5)+'px system-ui';let lx=on.prof!==false?(plotW<560?150:238):8;const ly2=main.y+(plotW<560?58:41);
+  ctx.font='700 '+(plotW<560?9:10.5)+'px system-ui';let lx=on.prof!==false?(plotW<560?132:238):8;const ly2=plotW<560?main.y+main.h-40:main.y+41;
   ctx.fillStyle=__kt()?'rgba(255,250,240,.65)':'rgba(5,8,14,.5)';ctx.fillRect(lx-4,ly2-11,plotW<560?122:168,15);
   [[V.ema1,'#fb923c'],[V.ema2,'#3b82f6'],[V.ema3,'#ec4899']].forEach(([p,c])=>{
    ctx.fillStyle=c;ctx.fillText('EMA'+p,lx,ly2);lx+=ctx.measureText('EMA'+p).width+10})}
@@ -3661,8 +3781,8 @@ function paintVdt(ctx,g){
      VOLUME WHERE | DELTA WHO | TPO TIME (letters, bars nahi).
      Data asal coin/timeframe ka hai, reel ke gold number copy nahi. */
   const mobile=plotW<560;
-  const volW=mobile?34:52,deltaW=mobile?40:60;
-  const tpoW=on.tpo===false?0:(mobile?62:104);
+  const volW=mobile?28:52,deltaW=mobile?34:60;
+  const tpoW=on.tpo===false?0:(mobile?56:104);
   const volX=4,deltaX=volX+volW+3,tpoX=deltaX+deltaW+3;
   const colsEnd=tpoX+tpoW;
   const maxV=Math.max(...prof.bins.map(x=>x.vol),1);
@@ -3770,7 +3890,7 @@ function paintVdt(ctx,g){
   prof.sps.slice(0,6).forEach(x=>{const y=yOf(x.p);
    ctx.strokeStyle='rgba(2,132,199,.75)';ctx.lineWidth=1.2;ctx.setLineDash([2,3]);
    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);
-   pill(Math.min(plotW<560?150:238,plotW*0.45),y-8,'SP '+vdtPf(x.p),'#0284c7')})}
+   pill(Math.min(plotW<560?132:238,plotW*0.45),y-8,'SP '+vdtPf(x.p),'#0284c7')})}
  if(on.dout!==false&&map&&window.__kingVdtOutlierPass){
   const out=vdtOutliers(rows,V.doutX);
   for(let i=lo;i<=hi;i++){const c=b[i];if(!out.set.has(c.t))continue;
@@ -3881,7 +4001,7 @@ function renderProfileCard(){
  const el=$('kCandleCard');if(!el||!selProfile)return;
  if(selProfile.sym!==sym||selProfile.tf!==deltaTf()){hideInfoCard();return}
  const pg=window.__kingProfileGeom;
- const bin=pg&&pg.sym===sym&&pg.tf===selProfile.tf?pg.bins.find(x=>x.k===selProfile.k):null;
+ const bin=pg&&pg.sym===sym&&pg.tf===selProfile.tf?(selProfile.p!=null?pg.bins.reduce((a,x)=>!a||Math.abs(x.p-selProfile.p)<Math.abs(a.p-selProfile.p)?x:a,null):pg.bins.find(x=>x.k===selProfile.k)):null;
  if(!bin){el.style.display='none';return}
  const d=bin.buy-bin.sell;
  const jagah=bin.k===pg.pocK?'POC level — sab se zyada volume yahan'
@@ -3931,7 +4051,7 @@ function kingHitTest(x,y,pointerType){
    const h=Math.max(2,(y2-y1)-1),cy=(y1+y2)/2;
    const bw=bn[barKey]||0;
    return bw>0&&y>=cy-h/2-tol&&y<=cy+h/2+tol&&x>=colX-tol&&x<=colX+bw+tol});
-  return bin?{kind,k:bin.k}:null}
+  return bin?{kind,k:bin.k,p:bin.p,binH:Math.abs(bin.hi-bin.lo)}:null}
  /* main chart: asal candle body/wick ya asal volume bar */
  const spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):14;
  const bw=Math.max(1,spacing*(window.__kingNarrowCandle?0.34:0.7));
@@ -3956,7 +4076,7 @@ function kingHitTest(x,y,pointerType){
    const dx=x<r.x1?r.x1-x:(x>r.x2?x-r.x2:0);
    const dy=y<r.y1?r.y1-y:(y>r.y2?y-r.y2:0);
    if(dx<=tol&&dy<=tol){
-    const d=Math.hypot(dx,dy);
+    const d=Math.hypot(dx,dy)-(r.area==='volume'?0.5:0); /* volume bar par tap = volume wala candle, peeche wali body nahi */
     if(d<bestD){bestD=d;best={kind:'candle',t:c.t,idx:i,area:r.area}}}}}
  return best}
 window.__kingHitTest=kingHitTest;
@@ -4001,7 +4121,7 @@ function paintSelCandle(ctx,g){
   down={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,moved:false}});
  cv.addEventListener('pointermove',e=>{
   if(down&&e.pointerId===down.id&&
-   Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true;
+   Math.hypot(e.clientX-down.x,e.clientY-down.y)>(e.pointerType==='touch'?12:6))down.moved=true;
   /* hover highlight + pointer cursor, sirf mouse par */
   if(e.pointerType&&e.pointerType!=='mouse')return;
   const r=cv.getBoundingClientRect();
@@ -4029,9 +4149,10 @@ function paintSelCandle(ctx,g){
    else{selProfile=null;selCandle={t:hit.t,sym,tf,x:e.clientX,y:e.clientY};
     renderCandleCard();if(window.__kingRedraw)window.__kingRedraw()}}
   else{
-   if(selProfile&&selProfile.kind===hit.kind&&selProfile.k===hit.k
-    &&selProfile.sym===sym&&selProfile.tf===tf)hideInfoCard(); /* dusra click = auto hide */
-   else{selCandle=null;selProfile={kind:hit.kind,k:hit.k,sym,tf,x:e.clientX,y:e.clientY};
+   if(selProfile&&selProfile.kind===hit.kind&&selProfile.sym===sym&&selProfile.tf===tf
+    &&(selProfile.k===hit.k||Math.abs(e.clientY-selProfile.y)<=28
+     ||(selProfile.p!=null&&hit.p!=null&&Math.abs(selProfile.p-hit.p)<=(hit.binH||0))))hideInfoCard(); /* dusra click usi jagah = auto hide, pan se bin number badle to bhi */
+   else{selCandle=null;selProfile={kind:hit.kind,k:hit.k,p:hit.p,sym,tf,x:e.clientX,y:e.clientY};
     renderProfileCard();if(window.__kingRedraw)window.__kingRedraw()}}});
  cv.addEventListener('pointercancel',()=>{down=null});
  /* dusra click info band kare, chart zoom reset na ho jaye */
