@@ -2621,6 +2621,11 @@ html[data-theme="light"] #kfpRows>div:nth-child(even){background:#2b241808}
 .kscan-mode{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
 .kscan-mode button{padding:5px 10px;border-radius:6px;font-weight:800}
 .kscan-mode button.on{background:#f0b90b;color:#111;border-color:#f0b90b}
+.kvdt-sec{border-top:1px solid #f0b90b44;padding:6px 0 2px;margin-top:6px;line-height:1.5}
+.kvdt-sec b.t{color:#f0b90b}
+.kvdt-check{font-family:ui-monospace,monospace;font-size:11.5px;line-height:1.65}
+.kvdt-banner{margin-top:6px;padding:7px 8px;border-radius:6px;border:1.5px solid #f0b90b;background:rgba(240,185,11,.12);font-weight:800;line-height:1.45}
+html[data-theme="light"] .kvdt-sec b.t{color:#9a6b00}
 .kwmr{display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center;line-height:1.5}
 .kwmr span{white-space:nowrap}
 @media (max-width:640px){
@@ -2666,7 +2671,7 @@ html[data-theme="light"] #kfpRows>div:nth-child(even){background:#2b241808}
 </div></div>
 
 <div class="kcard" id="kCvd" style="right:330px;bottom:44px;width:280px">
-<div class="khead"><b>📈 CVD — Buy − Sell</b><button data-hide="kCvd">—</button></div>
+<div class="khead"><b>⚡ DELTA kis ka zor · CVD</b><button data-hide="kCvd">—</button></div>
 <div class="kbody"><div id="kCvdVal" style="font-size:16px;font-weight:800">—</div>
 <canvas id="kCvdChart" width="250" height="70" style="width:100%"></canvas>
 <div id="kCvdMeta" style="color:#9aa4b2"></div></div></div>
@@ -2676,8 +2681,12 @@ html[data-theme="light"] #kfpRows>div:nth-child(even){background:#2b241808}
 <div class="kbody"><div id="kProb" class="kprob" title="Tap: why this %? Past frequency, not a guarantee."><div class="lab"><span>Probability</span><b>—</b></div><div class="track"><div class="fill" style="width:0;background:#f0b90b"></div></div><div class="sub">Past episodes loading…</div></div><div id="kBbBody">loading…</div></div></div>
 
 <div class="kcard" id="kVp" style="right:8px;top:52px;width:260px">
-<div class="khead"><b>📊 VPVR / Order Block</b><button data-hide="kVp">—</button></div>
+<div class="khead"><b>📦 VOLUME kahan · VPVR/OB</b><button data-hide="kVp">—</button></div>
 <div class="kbody"><div id="kVpBody">chart par OB + VPVR draw ho raha hai…</div></div></div>
+
+<div class="kcard" id="kVdt" style="left:384px;top:52px;width:300px;max-height:62vh">
+<div class="khead"><b>📍 Volume · Delta · TPO</b><button data-hide="kVdt">—</button></div>
+<div class="kbody"><div id="kVdtBody">Volume / Delta / TPO data aa raha hai…</div></div></div>
 
 <div class="kcard" id="kScan" style="left:52px;top:52px;width:min(480px,calc(100vw - 16px));display:none">
 <div class="khead"><b>⚖️ Oversold / Overbought Coins</b><button data-hide="kScan">—</button></div>
@@ -2698,7 +2707,7 @@ window.__kingToggleTheme=function(){const light=!__kt();
 kingThemeLabel();
 const _tb=$('themeBtn');if(_tb)_tb.onclick=window.__kingToggleTheme;
 const PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','LTCUSDT','NEARUSDT','UNIUSDT','ATOMUSDT','FILUSDT','INJUSDT','PAXGUSDT','TRXUSDT','DOTUSDT','BCHUSDT','XLMUSDT'];
-const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',cdelta:'Har candle side B/S · top Total · bottom Δ CumΔ',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card'};
+const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',cdelta:'Har candle side B/S · top Total · bottom Δ CumΔ',tpo:'TPO est · kitni der',dout:'Delta outlier ⚡',sp:'Single print SP',conf:'Reaction check 4/4',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card',vdt:'Vol·Δ·TPO card'};
 let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
 Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=true});
 const VALDEF={ema1:['EMA 1 period',21,1,500,1],ema2:['EMA 2 period',50,1,500,1],ema3:['EMA 3 period',200,1,1000,1],
@@ -2706,15 +2715,16 @@ wmrP:['WMR period',200,10,1000,1],wmrHi:['WMR high %',80,51,99,1],wmrLo:['WMR lo
 bbP:['Bulls/Bears EMA',13,1,200,1],vpBins:['VPVR bins',24,4,80,1],vaPct:['Value area %',70,10,99,1],lvnPct:['LVN % of neighbour',35,1,99,1],
 obDisp:['OB displacement x',1.8,0.5,5,0.1],obCount:['OB count',4,1,10,1],fvgBody:['FVG body ratio',0.5,0.1,0.95,0.05],fvgCount:['FVG count',3,1,10,1],
 bosCount:['BOS/CHoCH count',6,1,20,1],srCount:['S/R levels',3,1,10,1],shadowImb:['Shadow imbalance %',25,1,90,1],
-spoofMult:['Spoof wall x median',5,1.5,20,0.5],verdictPct:['Verdict %',60,51,95,1],fpRows:['Footprint rows',30,5,60,1]};
+spoofMult:['Spoof wall x median',5,1.5,20,0.5],verdictPct:['Verdict %',60,51,95,1],fpRows:['Footprint rows',30,5,60,1],
+tpoBins:['TPO bins',24,8,60,1],tpoCandles:['TPO/Vol candles',120,30,500,10],doutX:['Delta outlier x median',2.5,1.2,8,0.1],confNear:['Confluence qareeb bins',2,0,6,1]};
 let V={};try{V=JSON.parse(localStorage.getItem('king.toolVals')||'{}')}catch(e){}
 Object.entries(VALDEF).forEach(([k,d])=>{if(!(V[k]>0))V[k]=d[1]});
 $('kValGrid').innerHTML=Object.entries(VALDEF).map(([k,d])=>'<label>'+d[0]+'</label><input type="number" data-val="'+k+'" value="'+V[k]+'" min="'+d[2]+'" max="'+d[3]+'" step="'+d[4]+'">').join('');
 $('kValGrid').onchange=e=>{const k=e.target.dataset.val;if(!k)return;const v=parseFloat(e.target.value);
- if(isFinite(v)&&v>0){V[k]=v;localStorage.setItem('king.toolVals',JSON.stringify(V));render();loadBbWmr();if(window.__kingRedraw)window.__kingRedraw()}};
+ if(isFinite(v)&&v>0){V[k]=v;localStorage.setItem('king.toolVals',JSON.stringify(V));render();loadBbWmr();if(window.__kingVdtCard)window.__kingVdtCard();if(window.__kingRedraw)window.__kingRedraw()}};
 $('kToolGrid').innerHTML=Object.entries(TOOLS).map(([k,v])=>'<label><input type="checkbox" data-tool="'+k+'" '+(on[k]?'checked':'')+'> '+v+'</label>').join('');
-const CARDMAP={fp:'kingFp',cvd:'kCvd',bb:'kBb',vp:'kVp'};
-function applyTools(){localStorage.setItem('king.tools',JSON.stringify(on));
+const CARDMAP={fp:'kingFp',cvd:'kCvd',bb:'kBb',vp:'kVp',vdt:'kVdt'};
+function applyTools(){localStorage.setItem('king.tools',JSON.stringify(on));if(window.__kingVdtCard)window.__kingVdtCard();
  Object.entries(CARDMAP).forEach(([k,id])=>{const el=$(id);if(el&&!el.dataset.userHidden)el.style.display=on[k]?'':'none'});
  const ae=$('kfpAE');if(ae)ae.style.display=on.ae===false?'none':'';
  if(window.__kingRedraw)window.__kingRedraw();}
@@ -2744,7 +2754,7 @@ function clampCard(el){if(!el||el.style.display==='none')return;const r=el.getBo
 window.__kingClampCards=()=>document.querySelectorAll('.kcard').forEach(clampCard);
 
 /* movable / resizable / hide-show cards, position saved */
-const CARDS=[['kTools','Tools'],['kingFp','Footprint'],['kCvd','CVD'],['kBb','Bulls/WMR'],['kVp','VPVR/OB']];
+const CARDS=[['kTools','Tools'],['kingFp','Footprint'],['kCvd','CVD'],['kBb','Bulls/WMR'],['kVp','VPVR/OB'],['kVdt','Vol·Δ·TPO']];
 let saved={};try{saved=JSON.parse(localStorage.getItem('king.cards')||'{}')}catch(e){}
 function saveCards(){CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const r=el.getBoundingClientRect();
  saved[id]={l:r.left,t:r.top,w:r.width,h:el.style.height||'',hidden:el.style.display==='none'}});
@@ -2792,6 +2802,7 @@ applyTools();renderBar();requestAnimationFrame(()=>{window.__kingClampCards();se
 /* ---------- live footprint / CVD / spoof ---------- */
 let sym='BTCUSDT',ws=null,dws=null,buy={},sell={},cvd=0,cvdSeries=[],start=Date.now(),depth={b:[],a:[]},lastPrice=0,secBuy=0,secSell=0;
 let fpWin={hi:0,lo:Infinity,last:0,trades:0,hiAt:0,loAt:0},fpSecs=[],fpAeAt=0;
+let lastAbs=null,lastExh=null; /* confluence check ke liye taza absorption/exhaustion */
 let fpUnit='qty';try{fpUnit=localStorage.getItem('king.fpUnit')==='usdt'?'usdt':'qty'}catch(e){}
 function fpUnitBtns(){document.querySelectorAll('#kfpUnit button').forEach(b=>b.classList.toggle('on',b.dataset.unit===fpUnit));const h=$('kfpHead');if(h)h.children[0].textContent='BUY '+(fpUnit==='usdt'?'$':'qty'),h.children[2].textContent='SELL '+(fpUnit==='usdt'?'$':'qty')}
 document.querySelectorAll('#kfpUnit button').forEach(b=>b.onclick=()=>{fpUnit=b.dataset.unit;try{localStorage.setItem('king.fpUnit',fpUnit)}catch(e){}fpUnitBtns();render()});fpUnitBtns();
@@ -2848,6 +2859,7 @@ function renderAE(tb,ts){
   const i=5-Math.floor(d/10);if(!blocks[i])blocks[i]={b:0,s:0,hi:-Infinity,lo:Infinity,c:x.c,n:0};
   const B=blocks[i];B.b+=x.b;B.s+=x.s;B.n+=x.n;B.hi=Math.max(B.hi,x.hi);B.lo=Math.min(B.lo,x.lo);B.c=x.c});
  const exh=exhaustionOfBlocks(blocks,bucketSize(lastPrice)*0.5);
+ lastAbs=abs?Object.assign({},abs,{at:now}):null;lastExh=exh?Object.assign({},exh,{at:now}):null;
  const lines=[];let col='#f0b90b',bg='rgba(240,185,11,.12)';
  if(abs&&abs.side==='low'){col='#0a8a5f';bg='rgba(22,199,132,.16)';
   lines.push('🟢 ABSORPTION neeche — Sell '+abs.zonePct.toFixed(0)+'% phir bhi price ruka, buyers le rahe hain · bounce chance, SL lazmi')}
@@ -3080,11 +3092,15 @@ async function loadDelta(){
   const cs=tf==='1w'?await klines('1d',1000):await klines(tf,500);
   const rows=new Map();
   cs.forEach(c=>{const t=tf==='1w'?Math.floor(c.t/604800)*604800:c.t;
-   const r=rows.get(t)||{buy:0,sell:0};r.buy+=c.tq;r.sell+=Math.max(0,c.qv-c.tq);rows.set(t,r)});
-  const map=new Map();let cum=0;
+   const r=rows.get(t)||{t,buy:0,sell:0,o:c.o,h:c.h,l:c.l,c:c.c,qv:0};
+   r.buy+=c.tq;r.sell+=Math.max(0,c.qv-c.tq);r.qv+=c.qv;
+   r.h=Math.max(r.h,c.h);r.l=Math.min(r.l,c.l);r.c=c.c;rows.set(t,r)});
+  const map=new Map();let cum=0;const list=[];
   [...rows.entries()].sort((a,b)=>a[0]-b[0]).forEach(([t,r])=>{
-   const d=r.buy-r.sell;cum+=d;map.set(t,{d,cum,buy:r.buy,sell:r.sell})});
-  deltaCache={key,map,at:Date.now(),busy:false};
+   const d=r.buy-r.sell;cum+=d;const row=Object.assign({},r,{d,cum});
+   map.set(t,{d,cum,buy:r.buy,sell:r.sell});list.push(row)});
+  deltaCache={key,map,rows:list,at:Date.now(),busy:false};
+  if(window.__kingVdtCard)window.__kingVdtCard();
   if(window.__kingRedraw)window.__kingRedraw();
  }catch(e){deltaCache.busy=false;deltaCache.at=Date.now()}}
 const fmtD=v=>{const a=Math.abs(v),sg=v>=0?'+':'−';
@@ -3235,7 +3251,7 @@ window.__kingPaint=function(ctx,g){
    const bw=(x.buy+x.sell)/maxV*vpW,buyW=x.buy+x.sell?bw*x.buy/(x.buy+x.sell):0;
    ctx.fillStyle=k===vp.poc?'#f0b90b99':'#16c78433';ctx.fillRect(plotW-bw,y-h/2,buyW,h);
    ctx.fillStyle=k===vp.poc?'#f0b90b66':'#ea394333';ctx.fillRect(plotW-bw+buyW,y-h/2,bw-buyW,h)});
-  label(plotW-4,main.y+12,'VPVR','#f0b90b',true)}
+  label(plotW-4,main.y+12,'VOLUME · VPVR kahan','#f0b90b',true)}
  /* ek hi rang ke takrate zone: sirf naya wala rakho, purana duplicate hatao */
  const dedupe=zs=>{const kept=[];[...zs].sort((a,c)=>c.i-a.i).forEach(z=>{
    const dup=kept.some(k=>k.dir===z.dir&&Math.min(k.top,z.top)-Math.max(k.bot,z.bot)>0.7*Math.min(k.top-k.bot,z.top-z.bot));
@@ -3287,6 +3303,162 @@ window.__kingPaint=function(ctx,g){
   +'<br><span style="color:#9aa4b2">Zone parhna: label me neeche–upar ki hadd hai, left khari patti zone ki shuruaat, upar/neeche wali line hadd. Tools card se on/off.</span>';
  if(txt!==lastVpText){lastVpText=txt;$('kVpBody').innerHTML=txt}
 };
+
+/* ---------- Volume kahan · Delta kis ka zor · TPO kitni der ----------
+   Reel wala design: teen sawal alag alag saaf parhe jayen.
+   VOLUME = trade kis price par hua (VPVR/POC/VAH/VAL/LVN, right side).
+   DELTA  = kis ka zor (har candle Δ + CumΔ, outlier candle par ⚡ nishan).
+   TPO    = price kis jagah kitni der ruka (left profile, single prints).
+   Data Binance USD-M Futures klines ka asal hai: total dollar volume aur
+   taker-buy dollar asal hain. Lekin candle ke andar price kis rasta gaya
+   ye kline nahi batati, is liye volume ko price bins me baantna aur TPO
+   count candle-range se banta hai — screen par "est" saaf likha hai.
+   WMR card/jagah/formula/probability ko haath nahi lagaya gaya. */
+/*VDT-PURE-START*/
+function vdtProfile(rows,N,vaPct,lvnRatio){
+ rows=(rows||[]).filter(r=>r&&isFinite(r.h)&&isFinite(r.l)&&r.h>=r.l);
+ if(!rows.length)return null;
+ let loP=Infinity,hiP=-Infinity;rows.forEach(r=>{loP=Math.min(loP,r.l);hiP=Math.max(hiP,r.h)});
+ if(!(hiP>loP))hiP=loP+1;
+ N=Math.max(4,Math.round(N||24));const step=(hiP-loP)/N;
+ const bins=Array.from({length:N},(_,k)=>({k,p:loP+step*(k+.5),lo:loP+step*k,hi:loP+step*(k+1),vol:0,tpo:0}));
+ rows.forEach(r=>{const rng=r.h-r.l,qv=r.qv||((r.buy||0)+(r.sell||0));
+  bins.forEach(bn=>{const ov=Math.min(r.h,bn.hi)-Math.max(r.l,bn.lo);
+   if(ov>0){bn.tpo++;bn.vol+=rng>0?qv*ov/rng:qv}
+   else if(rng===0&&r.c>=bn.lo&&r.c<bn.hi){bn.tpo++;bn.vol+=qv}})});
+ let poc=0,tpoPoc=0;bins.forEach((x,k)=>{if(x.vol>bins[poc].vol)poc=k;if(x.tpo>bins[tpoPoc].tpo)tpoPoc=k});
+ const total=bins.reduce((a,x)=>a+x.vol,0);let acc=bins[poc].vol,top=poc,bot=poc;
+ while(acc<total*((vaPct||70)/100)&&(top<N-1||bot>0)){
+  const up=top<N-1?bins[top+1].vol:-1,dn=bot>0?bins[bot-1].vol:-1;
+  if(up>=dn){top++;acc+=up}else{bot--;acc+=dn}}
+ /* LVN: do bhaari volume ilaqon ke beech ki patli waadi. Sirf kinare ki kam
+    volume LVN nahi hai. Waadi ke dono taraf bhaari bin hona lazmi hai. */
+ const lvns=[];const lvnThr=bins[poc].vol*(lvnRatio||0.35);let grp=null;
+ const flushGrp=()=>{if(!grp)return;const gMax=Math.max(...grp.map(x=>x.vol));
+  const leftHeavy=bins.slice(0,grp[0].k).some(x=>x.vol>gMax*3);
+  const rightHeavy=bins.slice(grp[grp.length-1].k+1).some(x=>x.vol>gMax*3);
+  if(leftHeavy&&rightHeavy)lvns.push(grp[Math.floor(grp.length/2)]);grp=null};
+ bins.forEach(x=>{if(x.vol>0&&x.vol<lvnThr){(grp=grp||[]).push(x)}else flushGrp()});flushGrp();
+ const sps=[];let run=null;
+ bins.forEach(x=>{if(x.tpo===1){if(run&&x.k===run.kEnd+1){run.hi=x.hi;run.kEnd=x.k;run.p=(run.lo+run.hi)/2}
+   else{run={lo:x.lo,hi:x.hi,p:x.p,kStart:x.k,kEnd:x.k};sps.push(run)}}else run=null});
+ return{bins,step,loP,hiP,poc:bins[poc],tpoPoc:bins[tpoPoc],vah:bins[top].p,val:bins[bot].p,lvns,sps,total}}
+function vdtOutliers(rows,mult){
+ const ds=(rows||[]).map(r=>Math.abs(r.d||0)).filter(x=>x>0).sort((a,b)=>a-b);
+ if(ds.length<8)return{set:new Set(),median:0,threshold:Infinity};
+ const median=ds[Math.floor(ds.length/2)];
+ /* outlier sirf 2.5x aam nahi, sab se bare 10% me bhi ho — warna nishan bheer ban jata hai */
+ const p90=ds[Math.min(ds.length-1,Math.floor(ds.length*0.9))];
+ const threshold=Math.max(median*(mult||2.5),p90);
+ const set=new Set();(rows||[]).forEach(r=>{if(Math.abs(r.d||0)>=threshold&&threshold>0)set.add(r.t)});
+ return{set,median,threshold}}
+function vdtConfluence(c){const items=[
+  ['Delta outlier qareeb',!!c.outlier],['LVN qareeb',!!c.lvn],
+  ['Single print qareeb',!!c.sp],['Absorption taza',!!c.absorption]];
+ return{items,score:items.filter(x=>x[1]).length,total:4}}
+/*VDT-PURE-END*/
+function vdtRows(){const tf=deltaTf(),key=sym+'|'+tf;
+ return deltaCache.key===key&&deltaCache.rows?deltaCache.rows:null}
+function vdtAnalyze(){
+ const all=vdtRows();if(!all||all.length<20)return null;
+ const rows=all.slice(-Math.max(30,Math.round(V.tpoCandles)));
+ const prof=vdtProfile(rows,V.tpoBins,V.vaPct,V.lvnPct/100);
+ const out=vdtOutliers(rows,V.doutX);
+ const last=rows[rows.length-1],price=lastPrice||last.c;
+ const near=(p)=>Math.abs(p-price)<=prof.step*Math.max(0,V.confNear);
+ const recentOut=[...rows].reverse().slice(0,12).find(r=>out.set.has(r.t));
+ const outlierNear=!!recentOut&&(recentOut.l-prof.step*V.confNear<=price&&price<=recentOut.h+prof.step*V.confNear);
+ const lvnNear=prof.lvns.some(x=>near(x.p));
+ const spNear=prof.sps.some(x=>price>=x.lo-prof.step*V.confNear&&price<=x.hi+prof.step*V.confNear);
+ const absFresh=!!lastAbs&&(Date.now()-lastAbs.at<90000);
+ const conf=vdtConfluence({outlier:outlierNear,lvn:lvnNear,sp:spNear,absorption:absFresh});
+ return{rows,prof,out,last,price,recentOut,conf,absFresh,
+  nearLvn:[...prof.lvns].sort((a,b)=>Math.abs(a.p-price)-Math.abs(b.p-price))[0]||null,
+  nearSp:[...prof.sps].sort((a,b)=>Math.abs(a.p-price)-Math.abs(b.p-price))[0]||null}}
+const vdtPf=v=>Math.abs(v)>=100?Math.round(v).toLocaleString():Math.abs(v)>=1?v.toFixed(2):v.toFixed(4);
+let lastVdtText='';
+function updateVdtCard(){
+ const el=$('kVdtBody');if(!el)return;
+ if(on.vdt===false)return;
+ const a=vdtAnalyze();
+ if(!a){const t='Volume / Delta / TPO data aa raha hai… ('+deltaTf()+')';
+  if(t!==lastVdtText){lastVdtText=t;el.textContent=t}return}
+ const{prof,last,conf}=a;
+ const outTxt=a.recentOut
+  ?'⚡ Outlier candle Δ'+fmtD(a.recentOut.d)+' @ '+vdtPf(a.recentOut.c)+' ('+(a.rows.length-a.rows.indexOf(a.recentOut))+' candle pehle)'
+  :'Outlier nahi (hadd Δ'+fmtD(a.out.threshold)+' = '+V.doutX+'x aam candle)';
+ const dir=a.absFresh?(lastAbs.side==='low'?'🟢 neeche absorption — bounce/reaction chance':'🔴 upar absorption — girne/reaction chance'):'absorption abhi taza nahi';
+ const banner=conf.score===4
+  ?'🎯 REACTION ISHARA 4/4 — delta outlier + LVN + single print + absorption ek jagah mile. '+dir+'. Ishara hai, guarantee nahi — SL lazmi.'
+  :'Reaction check '+conf.score+'/4 — abhi poora ishara nahi, wait. '+dir+'. Ishara hai, guarantee nahi — SL lazmi.';
+ const html=
+  '<div><b>'+sym+' · '+deltaTf()+'</b> · price '+vdtPf(a.price)+' · last '+a.rows.length+' candles</div>'
+  +'<div class="kvdt-sec"><b class="t">📦 VOLUME — kahan trade hua</b><br>'
+  +'POC '+vdtPf(prof.poc.p)+' · VAH '+vdtPf(prof.vah)+' · VAL '+vdtPf(prof.val)
+  +'<br>Qareeb LVN '+(a.nearLvn?vdtPf(a.nearLvn.p):'nahi')+' <span style="color:#9aa4b2">(kam volume wali jagah, price tez guzarta hai)</span></div>'
+  +'<div class="kvdt-sec"><b class="t">⚡ DELTA — kis ka zor</b><br>'
+  +'Last candle Δ'+fmtD(last.d)+' · CumΔ'+fmtD(last.cum)+' · Buy $'+fmtAmt(last.buy)+' / Sell $'+fmtAmt(last.sell)
+  +'<br>'+outTxt+'</div>'
+  +'<div class="kvdt-sec"><b class="t">🕐 TPO — kitni der ruka <span style="color:#e07b00">est</span></b><br>'
+  +'Sab se zyada time @ '+vdtPf(prof.tpoPoc.p)+' ('+prof.tpoPoc.tpo+'/'+a.rows.length+' candles)'
+  +'<br>Single print '+(prof.sps.length?prof.sps.slice(0,4).map(x=>vdtPf(x.p)).join(' · '):'nahi')
+  +' <span style="color:#9aa4b2">(sirf 1 candle wahan gaya)</span></div>'
+  +(on.conf===false?'':'<div class="kvdt-sec"><b class="t">🎯 REACTION CHECK</b><div class="kvdt-check">'
+   +conf.items.map(x=>(x[1]?'✅ ':'⬜ ')+x[0]).join('<br>')+'</div>'
+   +'<div class="kvdt-banner" style="'+(conf.score===4?'border-color:#16c784;background:rgba(22,199,132,.16)':'')+'">'+banner+'</div></div>')
+  +'<div style="color:#9aa4b2;margin-top:6px">Data asal Binance Futures kline: total $ aur taker-buy $ asal. Bins me baantna + TPO count candle-range se hai, is liye <b>est</b>. WMR apni jagah waisa hi hai.</div>';
+ if(html!==lastVdtText){lastVdtText=html;el.innerHTML=html}}
+window.__kingVdtCard=updateVdtCard;
+function paintVdtOutlierOnly(ctx,g){window.__kingVdtOutlierPass=true;
+ /* sirf outlier badge dobara, taake delta top block ke upar saaf dikhe */
+ const{b,lo,hi,xOf,yOf,plotW,main}=g;
+ const map=(deltaCache.key===sym+'|'+deltaTf())?deltaCache.map:null;
+ if(on.dout!==false&&map){const rows=[];
+  for(let i=lo;i<=hi;i++){const c=b[i],m=map.get(c.t);rows.push({t:c.t,d:m?m.d:0})}
+  const out=vdtOutliers(rows,V.doutX);
+  for(let i=lo;i<=hi;i++){const c=b[i];if(!out.set.has(c.t))continue;
+   const x=xOf(i),y=Math.max(main.y+12,yOf(c.h)-68);
+   ctx.strokeStyle='#f0b90b';ctx.lineWidth=2.4;
+   ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.stroke();
+   ctx.font='900 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillStyle='#b45309';ctx.fillText('⚡',x,y)}}
+ window.__kingVdtOutlierPass=false;ctx.textAlign='left'}
+setInterval(updateVdtCard,2000);
+function paintVdt(ctx,g){
+ const{b,lo,hi,xOf,yOf,plotW,main}=g;const light=__kt();
+ const map=(deltaCache.key===sym+'|'+deltaTf())?deltaCache.map:null;
+ const rows=[];for(let i=lo;i<=hi;i++){const c=b[i],m=map?map.get(c.t):null;
+  rows.push({t:c.t,o:c.o,h:c.h,l:c.l,c:c.c,qv:m?m.buy+m.sell:(c.v||0)*c.c,d:m?m.d:0})}
+ if(rows.length<10)return;
+ const prof=vdtProfile(rows,V.tpoBins,V.vaPct,V.lvnPct/100);if(!prof)return;
+ const pill=(x,y,t,col)=>{ctx.font='800 10px system-ui';const w=ctx.measureText(t).width+10;
+  x=Math.max(2,Math.min(x,plotW-w-2));y=Math.max(main.y+2,Math.min(y,main.y+main.h-16));
+  ctx.fillStyle=light?'rgba(255,250,240,.94)':'rgba(4,6,12,.88)';ctx.fillRect(x,y,w,15);
+  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,14);
+  ctx.fillStyle=col;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,x+5,y+8)};
+ if(on.tpo!==false){
+  const maxT=Math.max(...prof.bins.map(x=>x.tpo),1),wMax=Math.min(72,plotW*0.11);
+  prof.bins.forEach(x=>{if(!x.tpo)return;const y=yOf(x.p);
+   const h=Math.max(2,Math.abs(yOf(x.hi)-yOf(x.lo))-1),w=x.tpo/maxT*wMax;
+   ctx.fillStyle=x===prof.tpoPoc?'rgba(56,189,248,.55)':'rgba(56,189,248,.22)';
+   ctx.fillRect(0,y-h/2,w,h)});
+  pill(4,main.y+4,'🕐 TPO est · kitni der','#0284c7')}
+ if(on.sp!==false){
+  prof.sps.slice(0,6).forEach(x=>{const y=yOf(x.p);
+   ctx.strokeStyle='rgba(2,132,199,.75)';ctx.lineWidth=1.2;ctx.setLineDash([2,3]);
+   ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);
+   pill(Math.min(84,plotW*0.14),y-8,'SP '+vdtPf(x.p),'#0284c7')})}
+ if(on.dout!==false&&map&&window.__kingVdtOutlierPass){
+  const out=vdtOutliers(rows,V.doutX);
+  for(let i=lo;i<=hi;i++){const c=b[i];if(!out.set.has(c.t))continue;
+   const x=xOf(i),y=yOf(c.h)-66;
+   ctx.strokeStyle='#f0b90b';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(x,Math.max(main.y+10,y),9,0,7);ctx.stroke();
+   ctx.font='900 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillStyle='#b45309';ctx.fillText('⚡',x,Math.max(main.y+10,y));
+   pill(x-34,Math.max(main.y+22,y+12),'Δ outlier','#b45309')}}
+ ctx.textAlign='left'}
+
 /* PD VAH/VAL */
 let pd=null;
 async function loadPd(){try{const cs=await klines('15m',200);const day=new Date();day.setUTCHours(0,0,0,0);
@@ -3294,7 +3466,7 @@ async function loadPd(){try{const cs=await klines('15m',200);const day=new Date(
  if(prev.length>10){const vp=vpvr(prev,0,prev.length-1);pd={vah:vp.vah,val:vp.val}}}catch(e){}}
 loadPd();setInterval(loadPd,300000);
 const basePaint=window.__kingPaint;
-window.__kingPaint=function(ctx,g){basePaint(ctx,g);try{paintDelta(ctx,g)}catch(e){}
+window.__kingPaint=function(ctx,g){basePaint(ctx,g);try{paintVdt(ctx,g)}catch(e){}try{paintDelta(ctx,g)}catch(e){}try{paintVdtOutlierOnly(ctx,g)}catch(e){}
  if(on.pd&&pd){[['PD VAH',pd.vah],['PD VAL',pd.val]].forEach(([t,p])=>{const y=g.yOf(p);
   ctx.strokeStyle='#e879f9';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(g.plotW,y);ctx.stroke();ctx.setLineDash([]);
   ctx.font='800 11px system-ui';const tt=t+' '+(Math.abs(p)>=100?Math.round(p).toLocaleString():p.toFixed(2)),tw=ctx.measureText(tt).width+10,lx=Math.min(150,g.plotW-tw-4);
