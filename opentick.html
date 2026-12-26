@@ -2262,7 +2262,7 @@ cv.addEventListener('pointermove', (e) => {
         if (drag.sl0) { dw.sl = { t: drag.sl0.t + dt, p: drag.sl0.p + dp }; dw.tp = { t: drag.tp0.t + dt, p: drag.tp0.p + dp }; } }
       drag.moved = true;
     }
-  } else if (S.tool === 'cursor') cv.style.cursor = P.x > plotW() ? 'ns-resize' : hitTest(P) ? 'pointer' : 'grab';
+  } else if (S.tool === 'cursor') cv.style.cursor = P.x > plotW() ? 'ns-resize' : (hitTest(P)||(window.__kingHitTest&&window.__kingHitTest(P.x,P.y))) ? 'pointer' : 'grab';
   else cv.style.cursor = 'crosshair';
   draw();
 });
@@ -2713,9 +2713,9 @@ html[data-theme="light"] .kvdt-sec b.t{color:#9a6b00}
 #kBbHead{flex-wrap:nowrap;white-space:nowrap}
 #kBbHead button{padding:1px 6px}
 /* candle click data card: sirf select ki hui candle ka saaf data */
-#kCandleCard{position:fixed;z-index:1001;width:min(300px,calc(100vw - 16px));background:#12161c;border:1.5px solid #f0b90b;border-radius:9px;color:#e6e6e6;font:12px system-ui;box-shadow:0 8px 26px #000a;display:none}
+#kCandleCard{position:fixed;z-index:1001;pointer-events:none;width:min(300px,calc(100vw - 16px));background:#12161c;border:1.5px solid #f0b90b;border-radius:9px;color:#e6e6e6;font:12px system-ui;box-shadow:0 8px 26px #000a;display:none}
 #kCandleCard .kcc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#1a1f28;border-radius:9px 9px 0 0;font-weight:800}
-#kCandleCard .kcc-head button{background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;cursor:pointer;padding:2px 8px}
+#kCandleCard .kcc-head button{pointer-events:auto;background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;cursor:pointer;padding:2px 8px}
 #kCandleCard .kcc-body{padding:8px 10px;line-height:1.55;font-family:ui-monospace,monospace;font-size:11.5px}
 #kCandleCard .kcc-row{display:flex;justify-content:space-between;gap:10px}
 #kCandleCard .kcc-row span:first-child{color:#9aa4b2;font-family:system-ui}
@@ -3596,7 +3596,8 @@ function paintVdt(ctx,g){
     Sab chart timeframe ki visible candles se banta hai. Bins me baantna
     candle-range se hai is liye chhota "est" likha hai. */
  const{b,lo,hi,xOf,yOf,plotW,main}=g;const light=__kt();
- if(on.prof===false&&on.sp===false&&on.dout===false)return;
+ if(on.prof===false){window.__kingProfileGeom=null;
+  if(on.sp===false&&on.dout===false)return}
  const tf=deltaTf(),key=sym+'|'+tf;
  if(deltaCache.key!==key||Date.now()-deltaCache.at>3000)loadDelta();
  const map=deltaCache.key===key?deltaCache.map:null;
@@ -3613,18 +3614,33 @@ function paintVdt(ctx,g){
  if(on.prof!==false){
   const greyW=Math.min(64,Math.max(34,plotW*0.055));
   const deltaW=Math.min(88,Math.max(44,plotW*0.072));
-  const bracketX=greyW+6,deltaX=greyW+18;
+  const greyX=4,bracketX=greyX+greyW+6,deltaX=greyX+greyW+18;
+  /* click ke liye profile ki jagah yaad rakho: delta/TPO row par click = us level ka info */
+  window.__kingProfileGeom={sym,tf,greyX,greyW,deltaX,deltaW,mainY:main.y,mainH:main.h,
+   pocK:prof.poc.k,vah:prof.vah,val:prof.val,
+   bins:prof.bins.map(x=>({k:x.k,lo:x.lo,hi:x.hi,p:x.p,vol:x.vol,buy:x.buy,sell:x.sell,tpo:x.tpo,
+    y1:yOf(x.hi),y2:yOf(x.lo)}))};
   const maxT=Math.max(...prof.bins.map(x=>x.tpo),1);
   const maxD=Math.max(...prof.bins.map(x=>Math.abs(x.buy-x.sell)),1);
+  /* TPO ke peeche halki patti taake profile toolbar/kinare se kata na lage
+     aur cream/dark dono me saaf nazar aaye (King sawal 26 Dec 2026) */
+  ctx.fillStyle=light?'rgba(71,85,105,.10)':'rgba(148,163,184,.12)';
+  ctx.fillRect(greyX-2,main.y,greyW+4,main.h);
+  ctx.strokeStyle=light?'rgba(71,85,105,.45)':'rgba(148,163,184,.5)';
+  ctx.lineWidth=1;ctx.strokeRect(greyX-1.5,main.y+0.5,greyW+3,main.h-1);
   prof.bins.forEach(x=>{
    const y=yOf(x.p),h=Math.max(2,Math.abs(yOf(x.hi)-yOf(x.lo))-1);
    if(y<main.y-h||y>main.y+main.h+h)return;
-   /* grey TPO profile: kitni der price yahan ruka */
+   /* grey TPO profile: kitni der price yahan ruka — wazeh slate rang */
    if(on.tpo!==false&&x.tpo){
+    const bw=Math.max(3,x.tpo/maxT*greyW);
     ctx.fillStyle=x===prof.tpoPoc
-     ?(light?'rgba(90,80,65,.75)':'rgba(235,240,248,.85)')
-     :(light?'rgba(130,118,98,.42)':'rgba(195,202,214,.45)');
-    ctx.fillRect(0,y-h/2,x.tpo/maxT*greyW,h)}
+     ?(light?'rgba(51,65,85,.96)':'rgba(241,245,249,.96)')
+     :(light?'rgba(71,85,105,.78)':'rgba(203,213,225,.82)');
+    ctx.fillRect(greyX,y-h/2,bw,h);
+    ctx.strokeStyle=light?'rgba(30,41,59,.55)':'rgba(241,245,249,.45)';
+    ctx.lineWidth=0.7;ctx.strokeRect(greyX+0.5,y-h/2+0.5,Math.max(1,bw-1),Math.max(1,h-1));
+    ctx.lineWidth=1}
    /* green/red delta profile: kis ka zor, buy zor hara sell zor laal */
    const d=x.buy-x.sell;
    if(d!==0){ctx.fillStyle=d>0?'rgba(22,199,132,.78)':'rgba(234,57,67,.78)';
@@ -3638,9 +3654,9 @@ function paintVdt(ctx,g){
   const vaTxt=Math.round(V.vaPct)+'%';
   ctx.font='800 10px system-ui';const vw=ctx.measureText(vaTxt).width+8;
   const vy=Math.max(main.y+2,Math.min((yVah+yVal)/2-8,main.y+main.h-18));
-  ctx.fillStyle='#0d9488';ctx.fillRect(2,vy,vw,16);
+  ctx.fillStyle='#0d9488';ctx.fillRect(greyX,vy,vw,16);
   ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.fillText(vaTxt,6,vy+8);
+  ctx.fillText(vaTxt,greyX+4,vy+8);
   /* VAH / POC / VAL lines + right labels price ke saath */
   [['VAH',prof.vah,true],['POC',prof.poc.p,false],['VAL',prof.val,true]].forEach(([t,price,dashed])=>{
    const y=yOf(price);if(y<main.y-8||y>main.y+main.h+8)return;
@@ -3654,7 +3670,9 @@ function paintVdt(ctx,g){
    ctx.fillStyle=t==='POC'?'#ea3943':'#f3f4f6';ctx.fillRect(plotW-w,ly,w,16);
    ctx.fillStyle=t==='POC'?'#fff':'#111827';ctx.textAlign='left';ctx.textBaseline='middle';
    ctx.fillText(txt,plotW-w+4.5,ly+8)});
-  pill(4,main.y+main.h-19,'Vol·Δ·TPO est · '+tf,light?'#7a6a52':'#9aa4b2')}
+  pill(4,main.y+main.h-19,'Vol·Δ·TPO est · '+tf,light?'#7a6a52':'#9aa4b2');
+  if(on.tpo!==false)pill(greyX,main.y+21,'TPO',light?'#334155':'#e2e8f0');
+  pill(deltaX,main.y+21,'Δ Delta',light?'#b45309':'#f0b90b')}
  if(on.sp!==false){
   prof.sps.slice(0,6).forEach(x=>{const y=yOf(x.p);
    ctx.strokeStyle='rgba(2,132,199,.75)';ctx.lineWidth=1.2;ctx.setLineDash([2,3]);
@@ -3715,15 +3733,26 @@ window.__kingTradePanel=function(show){
   if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>6)return; /* drag tha, click nahi */
   setOpen(card.classList.contains('collapsed'))});})();
 
-/* Candle click data */
-let selCandle=null,lastCandleToggle=0;
+/* Candle / Volume / Delta / TPO click data
+   King order 26 Dec 2026: candle ke upar mouse rakh kar candle par kahin bhi
+   click ho to overall info aaye, sirf patli line par nahi. Volume bar click =
+   usi candle ka info. Delta/TPO profile row click = us price level ka info.
+   Usi cheez par dusra click = auto hide, normal clean look. */
+let selCandle=null,selProfile=null,hoverHit=null,lastCandleToggle=0;
 const ccDec=p=>Math.abs(p)>=100?2:Math.abs(p)>=1?4:6;
 const ccPf=p=>Number(p).toLocaleString('en-US',{minimumFractionDigits:ccDec(p),maximumFractionDigits:ccDec(p)});
-function hideCandleCard(){selCandle=null;const el=$('kCandleCard');if(el)el.style.display='none';
+function hideInfoCard(){selCandle=null;selProfile=null;
+ const el=$('kCandleCard');if(el)el.style.display='none';
  if(window.__kingRedraw)window.__kingRedraw()}
+function hideCandleCard(){hideInfoCard()}
+function positionInfoCard(el,x,y){const w=el.offsetWidth,h=el.offsetHeight;
+ if(innerWidth<640){el.style.left='8px';el.style.top=Math.max(48,innerHeight-h-42)+'px'}
+ else{let lx=x+16;if(lx+w>innerWidth-8)lx=x-w-16;
+  el.style.left=Math.max(8,lx)+'px';
+  el.style.top=Math.max(48,Math.min(innerHeight-h-40,y-h/2))+'px'}}
 function renderCandleCard(){
  const el=$('kCandleCard');if(!el||!selCandle)return;
- if(selCandle.sym!==sym||selCandle.tf!==deltaTf()){hideCandleCard();return}
+ if(selCandle.sym!==sym||selCandle.tf!==deltaTf()){hideInfoCard();return}
  const g=window.__kingGeom,b=g?g.b:[];
  const c=b.find(x=>x.t===selCandle.t);
  if(!c){el.style.display='none';return}
@@ -3750,35 +3779,104 @@ function renderCandleCard(){
   if(c.c<c.o&&m.d>0)rows+='<div style="margin-top:4px">Red candle par Δ+ — andar chhupi buying, upar chance. Ishara hai, SL lazmi.</div>';
   else if(c.c>=c.o&&m.d<0)rows+='<div style="margin-top:4px">Green candle par Δ− — andar chhupi selling, move kamzor. Ishara hai, SL lazmi.</div>';
  }else rows+='<div style="margin-top:4px">Buy/Sell · Δ data aa raha hai…</div>';
- rows+='<div style="margin-top:5px;color:#9aa4b2;font-family:system-ui">Usi candle par dobara click = band. Dusri candle = us ka data.</div>';
+ rows+='<div style="margin-top:5px;color:#9aa4b2;font-family:system-ui">Usi candle / volume bar par dobara click = band. Dusri candle = us ka data.</div>';
  $('kccBody').innerHTML=rows;
- el.style.display='block';
- const w=el.offsetWidth,h=el.offsetHeight;
- if(innerWidth<640){el.style.left='8px';el.style.top=Math.max(48,innerHeight-h-42)+'px'}
- else{let x=selCandle.x+16,y=selCandle.y-h/2;
-  if(x+w>innerWidth-8)x=selCandle.x-w-16;
-  el.style.left=Math.max(8,x)+'px';
-  el.style.top=Math.max(48,Math.min(innerHeight-h-40,y))+'px'}}
+ el.style.display='block';positionInfoCard(el,selCandle.x,selCandle.y)}
 window.__kingCandleCard=renderCandleCard;
-setInterval(()=>{if(selCandle){loadDelta();renderCandleCard()}},1000);
-const kccX=$('kccClose');if(kccX)kccX.onclick=hideCandleCard;
-function paintSelCandle(ctx,g){
- if(!selCandle||selCandle.sym!==sym||selCandle.tf!==deltaTf())return;
- const{b,lo,hi,xOf,yOf,main}=g;
- const i=b.findIndex(x=>x.t===selCandle.t);if(i<lo||i>hi)return;
- const c=b[i],x=xOf(i);
+function renderProfileCard(){
+ const el=$('kCandleCard');if(!el||!selProfile)return;
+ if(selProfile.sym!==sym||selProfile.tf!==deltaTf()){hideInfoCard();return}
+ const pg=window.__kingProfileGeom;
+ const bin=pg&&pg.sym===sym&&pg.tf===selProfile.tf?pg.bins.find(x=>x.k===selProfile.k):null;
+ if(!bin){el.style.display='none';return}
+ const d=bin.buy-bin.sell;
+ const jagah=bin.k===pg.pocK?'POC level — sab se zyada volume yahan'
+  :(bin.lo<=pg.vah&&bin.hi>=pg.vah)?'VAH ke paas — value area ki upar wali hadd'
+  :(bin.lo<=pg.val&&bin.hi>=pg.val)?'VAL ke paas — value area ki neeche wali hadd'
+  :(bin.p>=pg.val&&bin.p<=pg.vah)?'Value Area (70%) ke andar':'Value Area (70%) se bahar';
+ $('kccTitle').textContent=(selProfile.kind==='delta'?'⚡ Delta level':'🕐 TPO level')+' · '+selProfile.tf+' · est';
+ $('kccBody').innerHTML=
+  '<div class="kcc-row"><span>Price range</span><b>'+ccPf(bin.lo)+' – '+ccPf(bin.hi)+'</b></div>'
+  +'<div class="kcc-row"><span>Delta Δ est</span><b style="color:'+(d>=0?'#16c784':'#ea3943')+'">'+fmtD(d)+'</b></div>'
+  +'<div class="kcc-row"><span style="color:#16c784">Buy $ est</span><b style="color:#16c784">$'+fmtAmt(bin.buy)+'</b></div>'
+  +'<div class="kcc-row"><span style="color:#ea3943">Sell $ est</span><b style="color:#ea3943">$'+fmtAmt(bin.sell)+'</b></div>'
+  +'<div class="kcc-row"><span>Volume $ est</span><b>$'+fmtAmt(bin.vol)+'</b></div>'
+  +'<div class="kcc-row"><span>TPO est</span><b>'+bin.tpo+' candles yahan ruke</b></div>'
+  +'<div style="margin-top:4px;font-weight:700">'+jagah+'</div>'
+  +'<div style="margin-top:4px;color:#9aa4b2">Level ka hisaab candle-range se baanta hai, is liye est. '
+  +(d>0?'Is level par buy zor zyada tha.':'Is level par sell zor zyada tha.')+' Ishara hai, SL lazmi.</div>'
+  +'<div style="margin-top:5px;color:#9aa4b2;font-family:system-ui">Usi row par dobara click = band. Dusri row = us ka data.</div>';
+ el.style.display='block';positionInfoCard(el,selProfile.x,selProfile.y)}
+window.__kingProfileCard=renderProfileCard;
+setInterval(()=>{if(selCandle){loadDelta();renderCandleCard()}
+ else if(selProfile)renderProfileCard()},1000);
+const kccX=$('kccClose');if(kccX)kccX.onclick=hideInfoCard;
+/* click kahan laga: pehle left profile rows, phir candle/volume column.
+   Candle column poora hai — body, wick, khali hissa, volume bar, sab chalega. */
+function kingHitTest(x,y){
+ const g=window.__kingGeom;if(!g||!g.b.length)return null;
+ const{b,lo,hi,xOf,plotW,main}=g;
+ if(x<0||x>plotW||y<main.y||y>main.y+main.h)return null;
+ const pg=window.__kingProfileGeom;
+ if(pg&&pg.sym===sym&&pg.tf===deltaTf()&&x<pg.deltaX+pg.deltaW+4){
+  const bin=pg.bins.find(bn=>{const mid=(bn.y1+bn.y2)/2,half=Math.max(4,Math.abs(bn.y2-bn.y1)/2);
+   return y>=mid-half&&y<=mid+half});
+  if(bin)return{kind:x<pg.deltaX-4?'tpo':'delta',k:bin.k}}
  const spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):14;
- ctx.fillStyle='rgba(240,185,11,.13)';
- ctx.fillRect(x-spacing/2,main.y,spacing,main.h);
- ctx.strokeStyle='#f0b90b';ctx.lineWidth=1.6;
- ctx.strokeRect(x-spacing/2+0.5,main.y+0.5,spacing-1,main.h-1);
- ctx.lineWidth=1}
+ const idx=hi-Math.round((xOf(hi)-x)/Math.max(spacing,1));
+ if(idx<lo||idx>hi)return null;
+ return{kind:'candle',t:b[idx].t,idx,
+  area:y>main.y+main.h*0.82?'volume':'candle'}}
+window.__kingHitTest=kingHitTest;
+function paintHitHighlight(ctx,g,hit,strong){
+ if(!hit)return;
+ const{b,lo,hi,xOf,main}=g;
+ if(hit.kind==='candle'){
+  const i=b.findIndex(x=>x.t===hit.t);if(i<lo||i>hi)return;
+  const x=xOf(i),spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):14;
+  ctx.fillStyle=strong?'rgba(240,185,11,.13)':'rgba(240,185,11,.07)';
+  ctx.fillRect(x-spacing/2,main.y,spacing,main.h);
+  if(strong){ctx.strokeStyle='#f0b90b';ctx.lineWidth=1.6;
+   ctx.strokeRect(x-spacing/2+0.5,main.y+0.5,spacing-1,main.h-1);ctx.lineWidth=1}
+  /* volume bar bhi highlight, taake pata chale wahi candle select hai */
+  let vmax=0;for(let j=lo;j<=hi;j++)vmax=Math.max(vmax,b[j].v||0);
+  const vh=main.h*0.18,bh=vmax?(b[i].v||0)/vmax*vh:0,bw=Math.max(2,spacing*0.7);
+  ctx.strokeStyle=strong?'#f0b90b':'rgba(240,185,11,.55)';ctx.lineWidth=strong?1.8:1.2;
+  ctx.strokeRect(x-bw/2,main.y+main.h-Math.max(bh,3),bw,Math.max(bh,3));
+  ctx.lineWidth=1;return}
+ const pg=window.__kingProfileGeom;if(!pg)return;
+ const bin=pg.bins.find(x=>x.k===hit.k);if(!bin)return;
+ const y1=Math.min(bin.y1,bin.y2),h=Math.max(4,Math.abs(bin.y2-bin.y1));
+ const rx=hit.kind==='tpo'?(pg.greyX||0):pg.deltaX,rw=hit.kind==='tpo'?pg.greyW+8:pg.deltaW;
+ ctx.fillStyle=strong?'rgba(240,185,11,.20)':'rgba(240,185,11,.10)';
+ ctx.fillRect(rx,y1,rw,h);
+ ctx.strokeStyle=strong?'#f0b90b':'rgba(240,185,11,.6)';
+ ctx.lineWidth=strong?1.8:1.2;ctx.strokeRect(rx+0.5,y1+0.5,rw-1,h-1);ctx.lineWidth=1}
+function paintSelCandle(ctx,g){
+ if(hoverHit&&!(selCandle&&hoverHit.kind==='candle'&&hoverHit.t===selCandle.t)
+  &&!(selProfile&&hoverHit.kind===selProfile.kind&&hoverHit.k===selProfile.k))
+  paintHitHighlight(ctx,g,hoverHit,false);
+ if(selCandle&&selCandle.sym===sym&&selCandle.tf===deltaTf())
+  paintHitHighlight(ctx,g,{kind:'candle',t:selCandle.t},true);
+ else if(selProfile&&selProfile.sym===sym&&selProfile.tf===deltaTf())
+  paintHitHighlight(ctx,g,{kind:selProfile.kind,k:selProfile.k},true)}
 (function(){const cv=$('chart');if(!cv)return;
  let down=null;
  cv.addEventListener('pointerdown',e=>{if(e.isPrimary===false){down=null;return}
   down={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,moved:false}});
- cv.addEventListener('pointermove',e=>{if(down&&e.pointerId===down.id&&
-  Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true});
+ cv.addEventListener('pointermove',e=>{
+  if(down&&e.pointerId===down.id&&
+   Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true;
+  /* hover highlight + pointer cursor, sirf mouse par */
+  if(e.pointerType&&e.pointerType!=='mouse')return;
+  const r=cv.getBoundingClientRect();
+  const hit=kingHitTest(e.clientX-r.left,e.clientY-r.top);
+  const key=hit?hit.kind+':'+(hit.t||hit.k):'';
+  const old=hoverHit?hoverHit.kind+':'+(hoverHit.t||hoverHit.k):'';
+  if(key!==old){hoverHit=hit;cv.style.cursor=hit?'pointer':'';
+   if(window.__kingRedraw&&!down)window.__kingRedraw()}});
+ cv.addEventListener('pointerleave',()=>{if(hoverHit){hoverHit=null;cv.style.cursor='';
+  if(window.__kingRedraw)window.__kingRedraw()}});
  cv.addEventListener('pointerup',e=>{
   if(!down||e.pointerId!==down.id)return;
   const info=down;down=null;
@@ -3787,20 +3885,21 @@ function paintSelCandle(ctx,g){
   if(toolBtn&&toolBtn.dataset.t&&toolBtn.dataset.t!=='cursor')return; /* drawing tool chal raha hai */
   if($('hint')&&$('hint').classList.contains('open'))return; /* replay start pick */
   if($('floatTools')&&$('floatTools').classList.contains('open'))return; /* drawing select hui */
-  const g=window.__kingGeom;if(!g||!g.b.length)return;
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  const{b,lo,hi,xOf,plotW,main}=g;
-  if(x>plotW||y<main.y||y>main.y+main.h){hideCandleCard();return} /* khali jagah / axis click = hide */
-  const spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):14;
-  const idx=hi-Math.round((xOf(hi)-x)/spacing);
-  if(idx<lo||idx>hi||Math.abs(x-xOf(idx))>Math.max(spacing/2,10)){hideCandleCard();return}
-  const c=b[idx],tf=deltaTf();
+  const hit=kingHitTest(x,y),tf=deltaTf();
   lastCandleToggle=Date.now();
-  if(selCandle&&selCandle.t===c.t&&selCandle.sym===sym&&selCandle.tf===tf)hideCandleCard(); /* dusra click = hide, normal look */
-  else{selCandle={t:c.t,sym,tf,x:e.clientX,y:e.clientY};renderCandleCard();
-   if(window.__kingRedraw)window.__kingRedraw()}});
+  if(!hit){hideInfoCard();return} /* khali jagah / axis click = hide */
+  if(hit.kind==='candle'){
+   if(selCandle&&selCandle.t===hit.t&&selCandle.sym===sym&&selCandle.tf===tf)hideInfoCard(); /* dusra click = auto hide */
+   else{selProfile=null;selCandle={t:hit.t,sym,tf,x:e.clientX,y:e.clientY};
+    renderCandleCard();if(window.__kingRedraw)window.__kingRedraw()}}
+  else{
+   if(selProfile&&selProfile.kind===hit.kind&&selProfile.k===hit.k
+    &&selProfile.sym===sym&&selProfile.tf===tf)hideInfoCard(); /* dusra click = auto hide */
+   else{selCandle=null;selProfile={kind:hit.kind,k:hit.k,sym,tf,x:e.clientX,y:e.clientY};
+    renderProfileCard();if(window.__kingRedraw)window.__kingRedraw()}}});
  cv.addEventListener('pointercancel',()=>{down=null});
- /* dusra click candle band kare, chart zoom reset na ho jaye */
+ /* dusra click info band kare, chart zoom reset na ho jaye */
  cv.addEventListener('dblclick',e=>{
   if(Date.now()-lastCandleToggle<700){e.stopPropagation();e.preventDefault()}},true);})();
 
