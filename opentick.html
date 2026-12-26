@@ -3654,15 +3654,21 @@ function paintVdt(ctx,g){
   const tpoW=on.tpo===false?0:(mobile?62:104);
   const volX=4,deltaX=volX+volW+3,tpoX=deltaX+deltaW+3;
   const colsEnd=tpoX+tpoW;
-  window.__kingProfileGeom={sym,tf,volX,volW,deltaX,deltaW,tpoX,tpoW,colsEnd,
-   greyX:volX,greyW:volW,mainY:main.y,mainH:main.h,
-   pocK:prof.poc.k,vah:prof.vah,val:prof.val,
-   periodLabel:tpoPeriodLabel(tf),lettersTotal:prof.periods.length,
-   bins:prof.bins.map(x=>({k:x.k,lo:x.lo,hi:x.hi,p:x.p,vol:x.vol,buy:x.buy,sell:x.sell,tpo:x.tpo,
-    letters:x.letters.slice(),y1:yOf(x.hi),y2:yOf(x.lo)}))};
   const maxV=Math.max(...prof.bins.map(x=>x.vol),1);
   const maxD=Math.max(...prof.bins.map(x=>Math.abs(x.buy-x.sell)),1);
   const maxL=Math.max(...prof.bins.map(x=>x.letters.length),1);
+  window.__kingProfileGeom={sym,tf,volX,volW,deltaX,deltaW,tpoX,tpoW,colsEnd,
+   greyX:volX,greyW:volW,mainY:main.y,mainH:main.h,
+   headY:main.y+(mobile?30:4),headH:28,
+   pocK:prof.poc.k,vah:prof.vah,val:prof.val,
+   periodLabel:tpoPeriodLabel(tf),lettersTotal:prof.periods.length,
+   bins:prof.bins.map(x=>{const hh=Math.max(2,Math.abs(yOf(x.hi)-yOf(x.lo))-1);
+    const fs=Math.max(4.8,Math.min(10.5,(tpoW-6)/(maxL*0.60),hh+3));
+    return{k:x.k,lo:x.lo,hi:x.hi,p:x.p,vol:x.vol,buy:x.buy,sell:x.sell,tpo:x.tpo,
+    letters:x.letters.slice(),y1:yOf(x.hi),y2:yOf(x.lo),
+    volBarW:x.vol>0?Math.max(2,x.vol/maxV*(volW-3)):0,
+    deltaBarW:(x.buy-x.sell)!==0?Math.max(2,Math.abs(x.buy-x.sell)/maxD*(deltaW-3)):0,
+    tpoTextW:x.letters.length?x.letters.length*fs*0.60:0}})};
   const headY=main.y+(mobile?30:4),headH=28;
   /* column panels + separator lines */
   const panel=(x,w)=>{if(w<=0)return;
@@ -3721,16 +3727,29 @@ function paintVdt(ctx,g){
   colLabel(volX,volW,'VOLUME','WHERE');
   colLabel(deltaX,deltaW,'DELTA','WHO');
   colLabel(tpoX,tpoW,'TPO','TIME');
-  /* VAH / POC / VAL lines + right labels price ke saath, data ke hisab se */
-  [['VAH',prof.vah,true],['POC',prof.poc.p,false],['VAL',prof.val,true]].forEach(([t,price,dashed])=>{
-   const y=yOf(price);if(y<main.y-8||y>main.y+main.h+8)return;
+  /* VAH / POC / VAL lines + right labels price ke saath, data ke hisab se.
+     Labels takrayen nahi: qareeb hon to alag line par shift, leader line ke saath. */
+  const lvlItems=[['VAH',prof.vah,true],['POC',prof.poc.p,false],['VAL',prof.val,true]]
+   .map(([t,price,dashed])=>({t,price,dashed,y:yOf(price)}))
+   .filter(o=>o.y>=main.y-8&&o.y<=main.y+main.h+8)
+   .sort((a,b)=>a.y-b.y);
+  lvlItems.forEach(o=>{o.ly=Math.max(main.y+1,Math.min(o.y-8,main.y+main.h-17))});
+  for(let i=1;i<lvlItems.length;i++)
+   if(lvlItems[i].ly<lvlItems[i-1].ly+17)lvlItems[i].ly=lvlItems[i-1].ly+17;
+  for(let i=lvlItems.length-1;i>=0;i--){
+   const maxLy=main.y+main.h-17-(lvlItems.length-1-i)*17;
+   if(lvlItems[i].ly>maxLy)lvlItems[i].ly=Math.max(main.y+1,maxLy);
+   if(i>0&&lvlItems[i-1].ly>lvlItems[i].ly-17)lvlItems[i-1].ly=lvlItems[i].ly-17}
+  lvlItems.forEach(({t,price,dashed,y,ly})=>{
    ctx.strokeStyle=t==='POC'?'rgba(234,57,67,.9)':(light?'rgba(90,80,65,.65)':'rgba(229,231,235,.75)');
    ctx.lineWidth=t==='POC'?1.6:1;ctx.setLineDash(dashed?[6,4]:[]);
    ctx.beginPath();ctx.moveTo(colsEnd+2,y);ctx.lineTo(plotW,y);ctx.stroke();
    ctx.setLineDash([]);ctx.lineWidth=1;
    const txt=t+' '+vdtPf(price);
    ctx.font='800 10px system-ui';const w=ctx.measureText(txt).width+9;
-   const ly=Math.max(main.y+1,Math.min(y-8,main.y+main.h-17));
+   if(Math.abs(ly+8-y)>3){ /* label shift hua hai, leader line se asal level dikhao */
+    ctx.strokeStyle=t==='POC'?'rgba(234,57,67,.9)':(light?'rgba(90,80,65,.8)':'rgba(229,231,235,.9)');
+    ctx.beginPath();ctx.moveTo(plotW-w-7,y);ctx.lineTo(plotW-w,ly+8);ctx.stroke()}
    ctx.fillStyle=t==='POC'?'#ea3943':'#f3f4f6';ctx.fillRect(plotW-w,ly,w,16);
    ctx.fillStyle=t==='POC'?'#fff':'#111827';ctx.textAlign='left';ctx.textBaseline='middle';
    ctx.fillText(txt,plotW-w+4.5,ly+8)});
@@ -3797,10 +3816,11 @@ window.__kingTradePanel=function(show){
   setOpen(card.classList.contains('collapsed'))});})();
 
 /* Candle / Volume / Delta / TPO click data
-   King order 26 Dec 2026: candle ke upar mouse rakh kar candle par kahin bhi
-   click ho to overall info aaye, sirf patli line par nahi. Volume bar click =
-   usi candle ka info. Delta/TPO profile row click = us price level ka info.
-   Usi cheez par dusra click = auto hide, normal clean look. */
+   King correction 26 Dec 2026: candle data SIRF asal candle body/wick par
+   click se aaye, kahin bhi click karne se nahi. Khali jagah click sirf
+   khula popup band kare. Volume bar asal bar par click = usi candle ka info.
+   Volume/Delta/TPO column ki asal row/bar par click = us level ka info,
+   column ki khali jagah par nahi. Dusra click = auto hide. */
 let selCandle=null,selProfile=null,hoverHit=null,lastCandleToggle=0;
 const ccDec=p=>Math.abs(p)>=100?2:Math.abs(p)>=1?4:6;
 const ccPf=p=>Number(p).toLocaleString('en-US',{minimumFractionDigits:ccDec(p),maximumFractionDigits:ccDec(p)});
@@ -3877,48 +3897,85 @@ window.__kingProfileCard=renderProfileCard;
 setInterval(()=>{if(selCandle){loadDelta();renderCandleCard()}
  else if(selProfile)renderProfileCard()},1000);
 const kccX=$('kccClose');if(kccX)kccX.onclick=hideInfoCard;
-/* click kahan laga: pehle left profile rows, phir candle/volume column.
-   Candle column poora hai — body, wick, khali hissa, volume bar, sab chalega. */
-function kingHitTest(x,y){
+/* click kahan laga: SIRF asal candle body/wick, asal volume bar, ya
+   profile column ki asal bar/row par. Khali jagah = null (popup band).
+   Tolerance chand pixel: mouse 3px, touch 7px. */
+function kingHitTest(x,y,pointerType){
  const g=window.__kingGeom;if(!g||!g.b.length)return null;
- const{b,lo,hi,xOf,plotW,main}=g;
+ const{b,lo,hi,xOf,yOf,plotW,main}=g;
  if(x<0||x>plotW||y<main.y||y>main.y+main.h)return null;
+ const tol=pointerType==='touch'?7:3;
  const pg=window.__kingProfileGeom;
- if(pg&&pg.sym===sym&&pg.tf===deltaTf()&&x<(pg.colsEnd||pg.deltaX+pg.deltaW)+4){
-  const bin=pg.bins.find(bn=>{const mid=(bn.y1+bn.y2)/2,half=Math.max(4,Math.abs(bn.y2-bn.y1)/2);
-   return y>=mid-half&&y<=mid+half});
-  if(bin)return{kind:x<pg.deltaX?'volume':(pg.tpoW>0&&x>=pg.tpoX?'tpo':'delta'),k:bin.k}}
+ const profOn=pg&&pg.sym===sym&&pg.tf===deltaTf();
+ /* left profile columns: asal bar/row par hi click lage */
+ if(profOn&&x<pg.colsEnd){
+  if(y<(pg.headY||main.y)+(pg.headH||0))return null; /* labels wali jagah */
+  let kind=null,colX=0,barKey=null;
+  if(x>=pg.volX&&x<pg.volX+pg.volW){kind='volume';colX=pg.volX+1;barKey='volBarW'}
+  else if(x>=pg.deltaX&&x<pg.deltaX+pg.deltaW){kind='delta';colX=pg.deltaX+1;barKey='deltaBarW'}
+  else if(pg.tpoW>0&&x>=pg.tpoX&&x<pg.tpoX+pg.tpoW){kind='tpo';colX=pg.tpoX+3;barKey='tpoTextW'}
+  else return null; /* column ke beech khali jagah */
+  const bin=pg.bins.find(bn=>{
+   const y1=Math.min(bn.y1,bn.y2),y2=Math.max(bn.y1,bn.y2);
+   const h=Math.max(2,(y2-y1)-1),cy=(y1+y2)/2;
+   const bw=bn[barKey]||0;
+   return bw>0&&y>=cy-h/2-tol&&y<=cy+h/2+tol&&x>=colX-tol&&x<=colX+bw+tol});
+  return bin?{kind,k:bin.k}:null}
+ /* main chart: asal candle body/wick ya asal volume bar */
  const spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):14;
- const idx=hi-Math.round((xOf(hi)-x)/Math.max(spacing,1));
- if(idx<lo||idx>hi)return null;
- return{kind:'candle',t:b[idx].t,idx,
-  area:y>main.y+main.h*0.82?'volume':'candle'}}
+ const bw=Math.max(1,spacing*(window.__kingNarrowCandle?0.34:0.7));
+ let vmax=0;for(let j=lo;j<=hi;j++)vmax=Math.max(vmax,b[j].v||0);
+ const vh=main.h*0.18;
+ let best=null,bestD=1e9;
+ for(let i=lo;i<=hi;i++){
+  const c=b[i],cx=Math.round(xOf(i));
+  if(cx< -spacing||cx>plotW+spacing)continue;
+  if(profOn&&cx+bw/2<pg.colsEnd)continue; /* column ke peeche chhupi candle nahi */
+  /* volume bar rect */
+  const volH=vmax?(c.v||0)/vmax*vh:0;
+  const rects=[];
+  if(volH>0&&(typeof S==='undefined'||!S.ind||!S.ind.vol||S.ind.vol.on!==false))
+   rects.push({area:'volume',x1:cx-bw/2,x2:cx+bw/2,y1:main.y+main.h-volH,y2:main.y+main.h});
+  /* candle body rect */
+  const top=yOf(Math.max(c.o,c.c)),bot=yOf(Math.min(c.o,c.c));
+  rects.push({area:'candle',x1:cx-bw/2,x2:cx+bw/2,y1:top,y2:Math.max(bot,top+1)});
+  /* wick rect (1px line) */
+  rects.push({area:'candle',x1:cx-0.5,x2:cx+0.5,y1:yOf(c.h),y2:yOf(c.l)});
+  for(const r of rects){
+   const dx=x<r.x1?r.x1-x:(x>r.x2?x-r.x2:0);
+   const dy=y<r.y1?r.y1-y:(y>r.y2?y-r.y2:0);
+   if(dx<=tol&&dy<=tol){
+    const d=Math.hypot(dx,dy);
+    if(d<bestD){bestD=d;best={kind:'candle',t:c.t,idx:i,area:r.area}}}}}
+ return best}
 window.__kingHitTest=kingHitTest;
 function paintHitHighlight(ctx,g,hit,strong){
  if(!hit)return;
- const{b,lo,hi,xOf,main}=g;
+ const{b,lo,hi,xOf,yOf,main}=g;
  if(hit.kind==='candle'){
   const i=b.findIndex(x=>x.t===hit.t);if(i<lo||i>hi)return;
-  const x=xOf(i),spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):14;
-  ctx.fillStyle=strong?'rgba(240,185,11,.13)':'rgba(240,185,11,.07)';
-  ctx.fillRect(x-spacing/2,main.y,spacing,main.h);
-  if(strong){ctx.strokeStyle='#f0b90b';ctx.lineWidth=1.6;
-   ctx.strokeRect(x-spacing/2+0.5,main.y+0.5,spacing-1,main.h-1);ctx.lineWidth=1}
-  /* volume bar bhi highlight, taake pata chale wahi candle select hai */
+  const c=b[i],x=Math.round(xOf(i)),spacing=hi>lo?Math.abs(xOf(hi)-xOf(hi-1)):14;
+  const bw=Math.max(1,spacing*(window.__kingNarrowCandle?0.34:0.7));
+  const top=yOf(Math.max(c.o,c.c)),bot=Math.max(yOf(Math.min(c.o,c.c)),top+1);
+  ctx.strokeStyle=strong?'#f0b90b':'rgba(240,185,11,.75)';
+  ctx.lineWidth=strong?2:1.4;
+  ctx.strokeRect(x-bw/2-1.5,top-1.5,bw+3,(bot-top)+3); /* sirf body ke gird */
+  ctx.beginPath();ctx.moveTo(x+2.5,yOf(c.h));ctx.lineTo(x+2.5,yOf(c.l));ctx.stroke(); /* wick ke saath nishan */
   let vmax=0;for(let j=lo;j<=hi;j++)vmax=Math.max(vmax,b[j].v||0);
-  const vh=main.h*0.18,bh=vmax?(b[i].v||0)/vmax*vh:0,bw=Math.max(2,spacing*0.7);
-  ctx.strokeStyle=strong?'#f0b90b':'rgba(240,185,11,.55)';ctx.lineWidth=strong?1.8:1.2;
-  ctx.strokeRect(x-bw/2,main.y+main.h-Math.max(bh,3),bw,Math.max(bh,3));
+  const vh=main.h*0.18,bh=vmax?(c.v||0)/vmax*vh:0;
+  if(bh>0)ctx.strokeRect(x-bw/2-1,main.y+main.h-bh-1,bw+2,bh+1);
   ctx.lineWidth=1;return}
  const pg=window.__kingProfileGeom;if(!pg)return;
  const bin=pg.bins.find(x=>x.k===hit.k);if(!bin)return;
- const y1=Math.min(bin.y1,bin.y2),h=Math.max(4,Math.abs(bin.y2-bin.y1));
- const rx=hit.kind==='volume'?(pg.volX||0):hit.kind==='tpo'?(pg.tpoX||0):pg.deltaX;
- const rw=hit.kind==='volume'?pg.volW:hit.kind==='tpo'?pg.tpoW:pg.deltaW;
+ const y1=Math.min(bin.y1,bin.y2),y2=Math.max(bin.y1,bin.y2);
+ const h=Math.max(2,(y2-y1)-1),cy=(y1+y2)/2;
+ const rx=hit.kind==='volume'?pg.volX+1:hit.kind==='tpo'?pg.tpoX+3:pg.deltaX+1;
+ const rw=Math.max(3,hit.kind==='volume'?(bin.volBarW||0)
+  :hit.kind==='tpo'?(bin.tpoTextW||0):(bin.deltaBarW||0));
  ctx.fillStyle=strong?'rgba(240,185,11,.20)':'rgba(240,185,11,.10)';
- ctx.fillRect(rx,y1,rw,h);
+ ctx.fillRect(rx,cy-h/2,rw,h);
  ctx.strokeStyle=strong?'#f0b90b':'rgba(240,185,11,.6)';
- ctx.lineWidth=strong?1.8:1.2;ctx.strokeRect(rx+0.5,y1+0.5,rw-1,h-1);ctx.lineWidth=1}
+ ctx.lineWidth=strong?1.8:1.2;ctx.strokeRect(rx+0.5,cy-h/2+0.5,rw-1,h-1);ctx.lineWidth=1}
 function paintSelCandle(ctx,g){
  if(hoverHit&&!(selCandle&&hoverHit.kind==='candle'&&hoverHit.t===selCandle.t)
   &&!(selProfile&&hoverHit.kind===selProfile.kind&&hoverHit.k===selProfile.k))
@@ -3937,7 +3994,7 @@ function paintSelCandle(ctx,g){
   /* hover highlight + pointer cursor, sirf mouse par */
   if(e.pointerType&&e.pointerType!=='mouse')return;
   const r=cv.getBoundingClientRect();
-  const hit=kingHitTest(e.clientX-r.left,e.clientY-r.top);
+  const hit=kingHitTest(e.clientX-r.left,e.clientY-r.top,e.pointerType);
   const key=hit?hit.kind+':'+(hit.t||hit.k):'';
   const old=hoverHit?hoverHit.kind+':'+(hoverHit.t||hoverHit.k):'';
   if(key!==old){hoverHit=hit;cv.style.cursor=hit?'pointer':'';
@@ -3953,7 +4010,7 @@ function paintSelCandle(ctx,g){
   if($('hint')&&$('hint').classList.contains('open'))return; /* replay start pick */
   if($('floatTools')&&$('floatTools').classList.contains('open'))return; /* drawing select hui */
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  const hit=kingHitTest(x,y),tf=deltaTf();
+  const hit=kingHitTest(x,y,e.pointerType),tf=deltaTf();
   lastCandleToggle=Date.now();
   if(!hit){hideInfoCard();return} /* khali jagah / axis click = hide */
   if(hit.kind==='candle'){
