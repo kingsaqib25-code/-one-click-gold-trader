@@ -14,7 +14,7 @@ try{if(localStorage.getItem('king.theme')==='light')document.documentElement.dat
 :root{--sideW:300px;--footH:clamp(120px,28vh,230px);--bg:#0c0e13;--panel:#12151c;--panel2:#171b24;--border:#222836;--text:#d7dce5;--muted:#7d8698;--dim:#4b5366;--up:#16c784;--down:#ea3943;--accent:#16c784;--blue:#3b82f6;--orange:#f59e0b;--purple:#a78bfa;--grid:#161a22;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font:12px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:grid;grid-template-rows:42px minmax(0,1fr) 7px var(--footH) 32px;height:100dvh;width:100vw;max-width:100vw}
+body{background:var(--bg);color:var(--text);font:12px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:grid;grid-template-rows:42px auto minmax(0,1fr) 7px var(--footH) 32px;height:100dvh;width:100vw;max-width:100vw}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 .mono{font-family:var(--mono)}
@@ -193,7 +193,7 @@ footer{background:var(--panel);display:flex;flex-direction:column;min-height:0;m
 .gh svg{width:17px;height:17px;fill:currentColor}
 @media (max-width:1150px){:root{--sideW:262px}.acct{gap:8px}}
 @media (max-width:900px){
-  body{grid-template-rows:42px minmax(0,1fr) 0 auto 32px}
+  body{grid-template-rows:42px auto minmax(0,1fr) 0 auto 32px}
   body.trade-off main{grid-template-columns:40px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
   main{grid-template-columns:40px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .split{display:none}
@@ -246,6 +246,24 @@ html[data-theme="light"] .bs button.sell.on,html[data-theme="light"] .submit.sel
   <span class="eq" id="hdrEq">Equity —</span>
   <a class="gh" href="https://github.com/kingsaqib25-code/king-open-trade" target="_blank" rel="noopener" title="Source on GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
 </header>
+<div id="kTopStrip" title="Sab number chart timeframe ke hisab se hain — TF badlo, sab badal jayega">
+  <div class="kts-row">
+    <span class="kts-lab" id="ktsFpLab">Footprint —</span>
+    <div class="kts-fpbar"><div id="ktsBuy">BUY —</div><div id="ktsSpoof">SPOOF est —</div><div id="ktsSell">SELL —</div></div>
+    <b id="ktsVerdict">WAIT</b>
+    <span id="ktsAE">Absorption / Exhaustion: data jama ho raha hai…</span>
+  </div>
+  <div class="kts-row">
+    <div id="ktsProb" title="Tap: why this %? Past frequency, guarantee nahi.">
+      <span id="ktsProbLab">Probability · —</span>
+      <div class="kts-track"><div id="ktsProbFill"></div></div>
+      <b id="ktsProbPct">—</b><span id="ktsProbSub">Past — · WMR — · tap why</span>
+    </div>
+    <span id="ktsBb"><b style="color:#16c784">Bulls —%</b> · <b style="color:#ea3943">Bears —%</b> · WMR <b>—</b></span>
+    <span id="ktsCvd">CVD —: <b>—</b></span>
+  </div>
+  <div id="ktsWhy" style="display:none"></div>
+</div>
 <main>
   <nav class="rail" id="rail"></nav>
   <section class="chart-wrap" id="chartWrap">
@@ -1691,6 +1709,21 @@ if (!localStorage.getItem('king.cleanV1')) {
   } catch (_) {}
 }
 
+// Vol·Delta·TPO profile + upar wali patti migration (26 Dec 2026, King order):
+// chart andar left profiles default ON, WMR/CVD/footprint floating card default band
+// (sab upar wali patti me hai). Baad me jo setting banao ge wahi save rahegi.
+if (!localStorage.getItem('king.cleanV2')) {
+  try {
+    const t = JSON.parse(localStorage.getItem('king.tools') || '{}');
+    Object.assign(t, { ema: true, bb: true, conf: true, ae: true, vdt: true, tpo: true, prof: true });
+    localStorage.setItem('king.tools', JSON.stringify(t));
+    const cards = JSON.parse(localStorage.getItem('king.cards') || '{}');
+    ['kBb', 'kCvd', 'kingFp'].forEach((id) => { cards[id] = Object.assign({}, cards[id], { hidden: true }); });
+    localStorage.setItem('king.cards', JSON.stringify(cards));
+    localStorage.setItem('king.cleanV2', '1');
+  } catch (_) {}
+}
+
 // ---------- formatting ----------
 const inst = () => S.instruments.find((i) => i.id === S.symbol) || { symbol: '—', tick: 0.01 };
 const decimals = (tick) => Math.max(2, Math.min(6, Math.round(-Math.log10(tick || 0.01))));
@@ -2592,7 +2625,7 @@ await Promise.all([loadCandles(), loadAccount(), loadAlerts(), loadReplay(), loa
 .khead button,.kbar button{background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;cursor:pointer;padding:2px 7px}
 .kbody{padding:8px}
 .kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:3px;height:28px;align-items:center;z-index:1000;background:transparent;border:0;border-radius:0;padding:0;display:flex;gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;max-width:calc(100vw - 8px);font:10.5px system-ui;opacity:.92}.kbar>*{flex:none}.kbar button{padding:1px 6px;border-radius:10px;background:#12161c99}.kbar:hover{opacity:1}
-body.foot-off{grid-template-rows:42px minmax(0,1fr) 0 0 32px}body.foot-off footer,body.foot-off #splitY{display:none}
+body.foot-off{grid-template-rows:42px auto minmax(0,1fr) 0 0 32px}body.foot-off footer,body.foot-off #splitY{display:none}
 .kscan-row{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:4px;cursor:pointer;font-family:monospace}.kscan-row:hover{background:#f0b90b22}
 .kscan-tf button{margin-right:3px}.kscan-tf button.on{background:#f0b90b;color:#111;font-weight:700}
 .kheat-wrap{overflow:auto;max-height:52dvh;border:1px solid #f0b90b55;border-radius:6px}
@@ -2616,6 +2649,30 @@ body.foot-off{grid-template-rows:42px minmax(0,1fr) 0 0 32px}body.foot-off foote
 .kprob .fill{height:100%;transition:width .6s}
 .kprob .sub{font-size:10px;color:#9aa4b2;margin-top:3px;line-height:1.3}
 .kvals input{width:60px;background:#1c232d;color:#fff;border:1px solid #333c4a;border-radius:4px;padding:2px 4px}
+/* upar wali patti: footprint bar + WMR probability + Bulls/Bears + CVD number, sab chart TF ke hisab se */
+#kTopStrip{background:var(--panel);border-bottom:1px solid var(--border);padding:4px 10px 5px;font:11.5px system-ui;color:var(--text);min-width:0}
+.kts-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.kts-row+.kts-row{margin-top:3px}
+.kts-lab{font-weight:800;color:#f0b90b;white-space:nowrap}
+html[data-theme="light"] .kts-lab{color:#9a6b00}
+.kts-fpbar{display:flex;height:16px;border-radius:4px;overflow:hidden;font-weight:700;font-size:11px;width:min(430px,58vw);flex:none}
+.kts-fpbar>div{display:flex;align-items:center;justify-content:center;min-width:66px;white-space:nowrap;color:#fff}
+#ktsBuy{background:#16c784}#ktsSell{background:#ea3943}#ktsSpoof{background:#f0b90b;color:#111;min-width:88px}
+#ktsVerdict{font-size:15px;font-weight:800;color:#f0b90b;white-space:nowrap}
+#ktsAE{flex:1 1 240px;min-width:0;font-weight:700;line-height:1.35}
+#ktsProb{display:flex;align-items:center;gap:7px;cursor:pointer;flex-wrap:wrap;min-width:0}
+#ktsProbLab{font-weight:800;white-space:nowrap}
+.kts-track{width:130px;height:10px;border-radius:5px;overflow:hidden;background:#232a35;flex:none}
+html[data-theme="light"] .kts-track{background:#eadfc8}
+#ktsProbFill{height:100%;width:0;transition:width .6s}
+#ktsProbPct{font-size:13px}
+#ktsProbSub{color:var(--muted)}
+#ktsBb{font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}
+#ktsBb .kts-tf{background:#f0b90b;color:#111;border-radius:3px;padding:0 4px}
+#ktsCvd{font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}
+#ktsWhy{color:var(--muted);margin-top:3px;line-height:1.4}
+@media (max-width:640px){.kts-fpbar{width:100%}#ktsAE{flex-basis:100%}.kts-track{width:90px}}
+
 
 html[data-theme="light"] .kcard{background:#fffaf0;color:#2b2418;border-color:#c9930a;box-shadow:0 4px 18px #8a6d3b33}
 html[data-theme="light"] .khead{background:#f3ead8}
@@ -2748,12 +2805,14 @@ window.__kingToggleTheme=function(){const light=!__kt();
 kingThemeLabel();
 const _tb=$('themeBtn');if(_tb)_tb.onclick=window.__kingToggleTheme;
 const PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT','LINKUSDT','LTCUSDT','NEARUSDT','UNIUSDT','ATOMUSDT','FILUSDT','INJUSDT','PAXGUSDT','TRXUSDT','DOTUSDT','BCHUSDT','XLMUSDT'];
-const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',cdelta:'Har candle side B/S · top Total · bottom Δ CumΔ',tpo:'TPO est · kitni der',dout:'Delta outlier ⚡',sp:'Single print SP',conf:'Reaction check 4/4',fp:'Footprint card',cvd:'CVD card',bb:'Bulls/Bears card',vp:'VPVR card',vdt:'Vol·Δ·TPO card'};
+const TOOLS={ob:'Order Block',fvg:'FVG',bos:'BOS / CHoCH',sr:'Support/Resistance',vpvr:'VPVR on chart',poc:'POC·VAH·VAL·LVN',pd:'PD VAH/VAL',ema:'EMA lines',wmr:'WMR line',shadow:'Spoof shadow',ae:'Absorption/Exhaustion',cdelta:'Har candle side B/S · top Total · bottom Δ CumΔ',prof:'Vol·Δ·TPO profile + VAH/POC/VAL (chart andar)',tpo:'TPO profile (grey, left)',dout:'Delta outlier ⚡',sp:'Single print SP',conf:'Reaction check 4/4',fp:'Footprint card (bar upar patti)',cvd:'CVD card (number upar patti)',bb:'Bulls/Bears card (upar patti hamesha)',vp:'VPVR card',vdt:'Vol·Δ·TPO card'};
 let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
-/* Clean default (26 Dec 2026): chart par sirf halki EMA lines. Har candle block,
-   OB/FVG/BOS/SR label, VPVR/TPO/SP/outlier sab default BAND — KING TOOLS se on karo.
-   WMR card (bb) aur Reaction check (conf) ka data chalta rahega, card button se khulega. */
-const TOOL_DEF_ON={ema:true,bb:true,conf:true,ae:true};
+/* Clean default (26 Dec 2026): saaf candles + halki EMA + chart andar left
+   Vol·Delta·TPO profile (King ne same as it is manga). Har candle block,
+   OB/FVG/BOS/SR label, SP/outlier default BAND — KING TOOLS se on karo.
+   WMR/probability/Bulls-Bears/CVD/footprint bar upar wali patti me hain,
+   floating card button se khulenge. */
+const TOOL_DEF_ON={ema:true,bb:true,conf:true,ae:true,vdt:true,tpo:true,prof:true};
 Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=!!TOOL_DEF_ON[k]});
 const VALDEF={ema1:['EMA 1 period',21,1,500,1],ema2:['EMA 2 period',50,1,500,1],ema3:['EMA 3 period',200,1,1000,1],
 wmrP:['WMR period',200,10,1000,1],wmrHi:['WMR high %',80,51,99,1],wmrLo:['WMR low %',20,1,49,1],
@@ -2766,7 +2825,7 @@ let V={};try{V=JSON.parse(localStorage.getItem('king.toolVals')||'{}')}catch(e){
 Object.entries(VALDEF).forEach(([k,d])=>{if(!(V[k]>0))V[k]=d[1]});
 $('kValGrid').innerHTML=Object.entries(VALDEF).map(([k,d])=>'<label>'+d[0]+'</label><input type="number" data-val="'+k+'" value="'+V[k]+'" min="'+d[2]+'" max="'+d[3]+'" step="'+d[4]+'">').join('');
 $('kValGrid').onchange=e=>{const k=e.target.dataset.val;if(!k)return;const v=parseFloat(e.target.value);
- if(isFinite(v)&&v>0){V[k]=v;localStorage.setItem('king.toolVals',JSON.stringify(V));render();loadBbWmr();if(window.__kingVdtCard)window.__kingVdtCard();if(window.__kingRedraw)window.__kingRedraw()}};
+ if(isFinite(v)&&v>0){V[k]=v;localStorage.setItem('king.toolVals',JSON.stringify(V));render();loadTfStats(true);if(window.__kingVdtCard)window.__kingVdtCard();if(window.__kingRedraw)window.__kingRedraw()}};
 $('kToolGrid').innerHTML=Object.entries(TOOLS).map(([k,v])=>'<label><input type="checkbox" data-tool="'+k+'" '+(on[k]?'checked':'')+'> '+v+'</label>').join('');
 const CARDMAP={fp:'kingFp',cvd:'kCvd',bb:'kBb',vp:'kVp',vdt:'kVdt'};
 function applyTools(){localStorage.setItem('king.tools',JSON.stringify(on));if(window.__kingVdtCard)window.__kingVdtCard();
@@ -2817,13 +2876,13 @@ function renderBar(){$('kBar').innerHTML='<b style="color:#f0b90b;padding:2px">�
  $('kBar').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.show);
   el.style.display=el.style.display==='none'?'':'none';el.dataset.userHidden=el.style.display==='none'?'1':'';saveCards()});
  const thb=$('kBar').querySelector('[data-theme-toggle]');if(thb)thb.onclick=window.__kingToggleTheme;
- const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{if(!confirm('⚠️ Reset layout?\n\nSaare cards aur panel size wapas default jagah par chale jayenge.\nPaper $100 balance, positions aur orders par koi asar nahi hoga.'))return;localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');localStorage.removeItem('king.tools');localStorage.setItem('king.footOff','1');localStorage.setItem('king.tradePanel','0');localStorage.setItem('king.wmrOpen','0');location.reload()};
+ const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{if(!confirm('⚠️ Reset layout?\n\nSaare cards aur panel size wapas default jagah par chale jayenge.\nPaper $100 balance, positions aur orders par koi asar nahi hoga.'))return;localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');localStorage.removeItem('king.tools');localStorage.setItem('king.footOff','1');localStorage.setItem('king.tradePanel','0');localStorage.setItem('king.wmrOpen','0');localStorage.removeItem('king.cleanV2');location.reload()};
  const sb=$('kBar').querySelector('[data-scan]');if(sb)sb.onclick=()=>toggleScan();
  const trb=$('kBar').querySelector('[data-trade]');if(trb)trb.onclick=()=>window.__kingTradePanel(document.body.classList.contains('trade-off'));
  const fb=$('kBar').querySelector('[data-foot]');if(fb)fb.onclick=()=>{const off=document.body.classList.toggle('foot-off');
   try{localStorage.setItem('king.footOff',off?'1':'')}catch(e){}renderBar();window.dispatchEvent(new Event('resize'))};}
 CARDS.forEach(([id])=>{const el=$(id);if(!el)return;const sv=saved[id];
- if(!sv&&id!=='kBb'){el.style.display='none';el.dataset.userHidden='1'} /* clean default: sirf WMR ek line, baaki button se */
+ if(!sv){el.style.display='none';el.dataset.userHidden='1'} /* clean default: sab card band, WMR/CVD/footprint upar patti me, card button se */
  if(sv){el.style.left=(+sv.l||52)+'px';el.style.top=(+sv.t||52)+'px';
   el.style.right='auto';el.style.bottom='auto';if(sv.w)el.style.width=sv.w+'px';if(sv.h)el.style.height=sv.h;
   if(sv.hidden){el.style.display='none';el.dataset.userHidden='1'}}
@@ -2948,6 +3007,10 @@ function render(){
  const delta=tb-ts;
  $('kfpMeta').textContent='FP POC (60s) '+poc.toLocaleString()+' · Delta '+(delta>=0?'+':'')+(fpUnit==='usdt'?'$'+fmt(delta*lastPrice):fmt(delta))+' · Price '+lastPrice.toLocaleString()+' · Binance Futures aggTrade live';
  renderAE(tb,ts);
+ /* upar wali patti: spoof live depth se, AE line wohi jo footprint card me hai */
+ const _so=$('ktsSpoof');if(_so){_so.style.flex=Math.max(16,sp);_so.textContent='SPOOF est '+sp+'%'}
+ const _ae=$('kfpAE'),_sae=$('ktsAE');
+ if(_ae&&_sae&&_sae.innerHTML!==_ae.innerHTML){_sae.innerHTML=_ae.innerHTML;_sae.style.color=_ae.style.color}
  $('kCvdVal').textContent=(cvd>=0?'+':'')+fmt(cvd);$('kCvdVal').style.color=cvd>=0?'#16c784':'#ea3943';
  $('kCvdMeta').textContent=sym+' · '+(cvd>=0?'buyers strong':'sellers strong')+' · reset coin change par';
  const cv=$('kCvdChart'),cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);
@@ -2973,11 +3036,11 @@ function connect(){if(ws)ws.close();if(dws)dws.close();buy={};sell={};cvd=0;cvdS
   render()};
  dws=new WebSocket('wss://fstream.binance.com/public/ws/'+s+'@depth20@100ms');
  dws.onmessage=e=>{depth=JSON.parse(e.data)};}
-$('kfpSym').onchange=e=>{sym=e.target.value;connect();loadBbWmr()};
+$('kfpSym').onchange=e=>{sym=e.target.value;connect();loadTfStats(true)};
 /* chart symbol follow karo */
 const symEl=document.getElementById('symName');
 if(symEl)new MutationObserver(()=>{const t=symEl.textContent.trim();
- if(PAIRS.includes(t)&&t!==sym){sym=t;$('kfpSym').value=t;connect();loadBbWmr()}}).observe(symEl,{childList:true,characterData:true,subtree:true});
+ if(PAIRS.includes(t)&&t!==sym){sym=t;$('kfpSym').value=t;connect();loadTfStats(true)}}).observe(symEl,{childList:true,characterData:true,subtree:true});
 connect();
 
 /* ---------- Bulls/Bears + WMR200 + inflow ---------- */
@@ -2989,7 +3052,6 @@ function wmr(cs){const w=cs.slice(-V.wmrP);if(w.length<20)return null;
  return hi===lo?50:(w[w.length-1].c-lo)/(hi-lo)*100}
 
 /* ---------- Probability bar (book method) WMR panel top ---------- */
-let probCache={sym:null,at:0,rows:null};
 function chartTf(){const b=document.querySelector('#tfs button.on');let t=b?b.dataset.tf:'1m';return t==='1w'?'1d':t}
 function wmrSeriesP(cs){const P=Math.round(V.wmrP),out=new Array(cs.length).fill(null);
  for(let i=P-1;i<cs.length;i++){let hi=-Infinity,lo=Infinity;
@@ -3005,44 +3067,88 @@ function probRow(tf,cs){const w=wmrSeriesP(cs);let cur=null;
   for(let k=i+1;k<=i+15;k++)if(w[k]!=null&&(dir==='down'?w[k]<70:w[k]>30)){rev=1;break}
   if(dir==='down'){hiHit++;hiRev+=rev}else{loHit++;loRev+=rev}}
  return{tf,cur,hiHit,hiRev,loHit,loRev,n:cs.length}}
-function renderProb(){const el=$('kProb');if(!el)return;
- const rows=probCache.rows;if(!rows||probCache.sym!==sym)return;
- const tf=chartTf(),r=rows[tf]||rows['1m'];if(!r||r.cur==null)return;
- const down=r.cur>=50,rev=down?r.hiRev:r.loRev,hit=down?r.hiHit:r.loHit;
- const pct=hit?Math.round((rev+2)/(hit+4)*100):null; /* Bayesian smoothing, 2/2=100% nahi */
- const col=down?'#ea3943':'#16c784',zone=down?'turn-down':'turn-up';
- const inZone=down?r.cur>=V.wmrHi:r.cur<=V.wmrLo;
- const hint=pct==null?'no sample yet — wait':pct>=60?'chance zyada — footprint confirm + SL, tab entry':pct>=40?'coin-flip zone — wait, fees kha jayengi':'chance kam — wait, entry nahi';
- el.innerHTML='<div class="lab"><span>Probability · '+zone+' '+tf+(inZone?(down?' HIGH':' LOW'):'')+'</span><b style="color:'+col+'">'+(pct==null?'—':pct+'%')+'</b></div>'
-  +'<div class="track"><div class="fill" style="width:'+(pct||0)+'%;background:'+col+'"></div></div>'
-  +'<div class="sub">Past <span style="color:'+col+'">'+rev+'/'+hit+' turned</span> · WMR '+r.cur.toFixed(0)+' · '+hint+' · tap why</div>'
-  +'<div class="sub" id="kProbWhy" style="display:none">Book method: last '+r.n+' '+tf+' candles me WMR '+(down?V.wmrHi+'+':'≤'+V.wmrLo)+' '+hit+' dafa aya, '+rev+' dafa 15 candle me turn hua. % Bayesian smoothed hai taake chhota sample 100% na dikhaye. Har timeframe ki apni probability hai — chart TF badlo, bar badal jayegi. Past only, guarantee nahi. SL lazmi.</div>';
- el.onclick=()=>{const w=$('kProbWhy');if(w)w.style.display=w.style.display==='none'?'':'none'}}
-async function loadProb(force){if(!force&&probCache.sym===sym&&probCache.rows&&Date.now()-probCache.at<300000){renderProb();return}
- try{const tfs=['1m','5m','15m','30m','1h','4h','12h','1d'];
-  const all=await Promise.all(tfs.map(tf=>klines(tf,1000)));
-  const rows={};tfs.forEach((tf,i)=>rows[tf]=probRow(tf,all[i]));
-  probCache={sym,at:Date.now(),rows};renderProb()}catch(e){}}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tfs button'))setTimeout(renderProb,50)});
-
-async function loadBbWmr(){loadProb();try{
- const [m1,m5,m15,h1,h4,d1]=await Promise.all(['1m','5m','15m','1h','4h','1d'].map(tf=>klines(tf,220)));
- const e13=ema(m1.map(c=>c.c),V.bbP),last=m1[m1.length-1];
+/* EK HI HISAAB, EK HI TIMEFRAME (26 Dec 2026 bug fix):
+   pehle WMR line hamesha 1m ka number dikhati thi aur probability bar chart TF
+   ka — 30m par WMR 37 vs 79 mismatch tha. Ab WMR, probability, Bulls/Bears,
+   CVD number aur footprint bar sab chart timeframe ki EK hi candle series se
+   bante hain, har jagah TF label saaf hai, TF badalte hi foran naya hisaab. */
+let tfStats={key:'',at:0,busy:false};
+function renderFpStrip(tf,buyPct){
+ const sp=spoofPct(),sellPct=100-buyPct;
+ const lab=$('ktsFpLab');if(lab)lab.textContent='Footprint '+tf;
+ const b=$('ktsBuy'),se=$('ktsSell'),so=$('ktsSpoof'),v=$('ktsVerdict');
+ if(b){b.style.flex=Math.max(8,buyPct);b.textContent='BUY '+buyPct+'%'}
+ if(se){se.style.flex=Math.max(8,sellPct);se.textContent='SELL '+sellPct+'%'}
+ if(so){so.style.flex=Math.max(16,sp);so.textContent='SPOOF est '+sp+'%'}
+ if(v){v.textContent=buyPct>=V.verdictPct?'BUYING '+buyPct+'%':buyPct<=100-V.verdictPct?'SELLING '+sellPct+'%':'WAIT';
+  v.style.color=buyPct>=V.verdictPct?'#16c784':buyPct<=100-V.verdictPct?'#ea3943':'#f0b90b'}
+ window.__kingFpStrip={tf,buyPct,spoof:sp};}
+function renderTfStats(tf,cs){
+ if(!cs||cs.length<20)return;
+ const last=cs[cs.length-1];
+ const e13=ema(cs.map(c=>c.c),V.bbP);
  const bulls=last.h-e13,bears=last.l-e13;
  const bp=Math.abs(bulls)/(Math.abs(bulls)+Math.abs(bears)||1)*100;
- const flow=(cs,n)=>cs.slice(-n).reduce((a,c)=>a+(2*c.tq-c.qv),0);
- const f1=flow(m1,1),f5=flow(m1,5);
- const wm=[['1m',wmr(m1)],['5m',wmr(m5)],['15m',wmr(m15)],['1h',wmr(h1)],['4h',wmr(h4)],['1d',wmr(d1)]];
- $('kBbBody').innerHTML=
+ const pr=probRow(tf,cs),cur=pr.cur;
+ if(cur==null)return;
+ const down=cur>=50,rev=down?pr.hiRev:pr.loRev,hit=down?pr.hiHit:pr.loHit;
+ const pct=hit?Math.round((rev+2)/(hit+4)*100):null; /* Bayesian smoothing, 2/2=100% nahi */
+ const col=down?'#ea3943':'#16c784',zone=down?'turn-down':'turn-up';
+ const inZone=down?cur>=V.wmrHi:cur<=V.wmrLo;
+ const hint=pct==null?'no sample yet — wait':pct>=60?'chance zyada — footprint confirm + SL, tab entry':pct>=40?'coin-flip zone — wait, fees kha jayengi':'chance kam — wait, entry nahi';
+ const why='Book method: last '+pr.n+' '+tf+' candles me WMR '+(down?V.wmrHi+'+':'≤'+V.wmrLo)+' '+hit+' dafa aya, '+rev+' dafa 15 candle me turn hua. % Bayesian smoothed hai taake chhota sample 100% na dikhaye. Sab number isi '+tf+' timeframe ke hain — TF badlo, sab badal jayega. Past only, guarantee nahi. SL lazmi.';
+ /* upar wali patti: probability bar */
+ const pl=$('ktsProbLab');if(pl)pl.textContent='Probability · '+zone+' '+tf+(inZone?(down?' HIGH':' LOW'):'');
+ const pf2=$('ktsProbFill');if(pf2){pf2.style.width=(pct||0)+'%';pf2.style.background=col}
+ const pp=$('ktsProbPct');if(pp){pp.textContent=pct==null?'—':pct+'%';pp.style.color=col}
+ const ps=$('ktsProbSub');if(ps)ps.innerHTML='Past <span style="color:'+col+'">'+rev+'/'+hit+' turned</span> · WMR '+cur.toFixed(0)+' · '+hint+' · tap why';
+ const kw=$('ktsWhy');if(kw)kw.textContent=why;
+ /* upar wali patti: Bulls hara, Bears laal, WMR wohi number jo probability me hai */
+ const wcol=cur>=V.wmrHi?'#ea3943':cur<=V.wmrLo?'#16c784':'inherit';
+ const bbEl=$('ktsBb');if(bbEl)bbEl.innerHTML='<b style="color:#16c784">Bulls '+bp.toFixed(0)+'%</b> · <b style="color:#ea3943">Bears '+(100-bp).toFixed(0)+'%</b> · WMR <b style="color:'+wcol+'">'+cur.toFixed(0)+'</b> <span class="kts-tf">'+tf+'</span>';
+ /* CVD sirf number: pichhli 120 TF candles ka jama delta dollar me */
+ const n=Math.min(120,cs.length);
+ const cvdTf=cs.slice(-n).reduce((a,c)=>a+(2*c.tq-c.qv),0);
+ const f$=v=>{const a=Math.abs(v);return a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'k':a.toFixed(0)};
+ const cvEl=$('ktsCvd');if(cvEl)cvEl.innerHTML='CVD '+tf+' ('+n+' candles): <b style="color:'+(cvdTf>=0?'#16c784':'#ea3943')+'">'+(cvdTf>=0?'+':'−')+'$'+f$(cvdTf)+'</b>';
+ /* footprint bar: current TF candle ka taker buy/sell % */
+ const buyPct=last.qv>0?Math.round(last.tq/last.qv*100):50;
+ renderFpStrip(tf,buyPct);
+ /* floating WMR card (button se khule to) bhi wohi TF hisaab dikhaye */
+ const el=$('kProb');
+ if(el){el.innerHTML='<div class="lab"><span>Probability · '+zone+' '+tf+(inZone?(down?' HIGH':' LOW'):'')+'</span><b style="color:'+col+'">'+(pct==null?'—':pct+'%')+'</b></div>'
+  +'<div class="track"><div class="fill" style="width:'+(pct||0)+'%;background:'+col+'"></div></div>'
+  +'<div class="sub">Past <span style="color:'+col+'">'+rev+'/'+hit+' turned</span> · WMR '+cur.toFixed(0)+' · '+hint+' · tap why</div>'
+  +'<div class="sub" id="kProbWhy" style="display:none">'+why+'</div>';
+  el.onclick=()=>{const w=$('kProbWhy');if(w)w.style.display=w.style.display==='none'?'':'none'}}
+ const flow5=cs.slice(-5).reduce((a,c)=>a+(2*c.tq-c.qv),0);
+ const dec=Math.abs(bulls)<0.01?5:Math.abs(bulls)<1?4:2;
+ const body=$('kBbBody');
+ if(body)body.innerHTML=
   '<div style="display:flex;height:16px;border-radius:4px;overflow:hidden;font-weight:700;font-size:11px">'
   +'<div style="background:#16c784;flex:'+bp+';display:flex;align-items:center;justify-content:center">Bulls '+bp.toFixed(0)+'%</div>'
   +'<div style="background:#ea3943;flex:'+(100-bp)+';display:flex;align-items:center;justify-content:center">Bears '+(100-bp).toFixed(0)+'%</div></div>'
-  +'<div style="margin-top:5px">Bulls '+bulls.toFixed(Math.abs(bulls)<0.01?5:Math.abs(bulls)<1?4:2)+' · Bears '+bears.toFixed(Math.abs(bears)<0.01?5:Math.abs(bears)<1?4:2)+' <span style="color:#9aa4b2">(sign bhool jao, bara number jeet-ta hai)</span></div>'
-  +'<div class="kwmr" style="margin-top:5px"><b>WMR'+V.wmrP+':</b> '+wm.map(([tf,v])=>'<span>'+tf+' <b style="color:'+(v==null?'var(--muted)':v>=V.wmrHi?'var(--down)':v<=V.wmrLo?'var(--up)':'var(--text)')+'">'+(v==null?'—':v.toFixed(0))+'</b></span>').join('')+'</div>'
-  +'<div style="margin-top:5px"><b>Taker flow (Binance):</b> 1m <b style="color:'+(f1>=0?'#16c784':'#ea3943')+'">$'+fmt(f1)+'</b> · 5m <b style="color:'+(f5>=0?'#16c784':'#ea3943')+'">$'+fmt(f5)+'</b></div>';
- const mini=$('kBbMini');if(mini){const w1=wm[0][1];
-  mini.innerHTML='Bulls '+bp.toFixed(0)+'% · Bears '+(100-bp).toFixed(0)+'% · WMR '+(w1==null?'—':'<b style="color:'+(w1>=V.wmrHi?'#ea3943':w1<=V.wmrLo?'#16c784':'inherit')+'">'+w1.toFixed(0)+'</b>')}
-}catch(e){$('kBbBody').textContent='data load nahi hua, dobara try hoga'}}
+  +'<div style="margin-top:5px"><b style="color:#16c784">Bulls '+bulls.toFixed(dec)+'</b> · <b style="color:#ea3943">Bears '+bears.toFixed(dec)+'</b> <span style="color:#9aa4b2">('+tf+' · sign bhool jao, bara number jeet-ta hai)</span></div>'
+  +'<div class="kwmr" style="margin-top:5px"><b>WMR'+V.wmrP+' '+tf+':</b> <b style="color:'+wcol+'">'+cur.toFixed(0)+'</b></div>'
+  +'<div style="margin-top:5px"><b>Taker flow '+tf+' (Binance):</b> current candle <b style="color:'+(2*last.tq-last.qv>=0?'#16c784':'#ea3943')+'">$'+fmt(2*last.tq-last.qv)+'</b> · last 5 candles <b style="color:'+(flow5>=0?'#16c784':'#ea3943')+'">$'+fmt(flow5)+'</b></div>'
+  +'<div style="margin-top:5px"><b>CVD '+tf+':</b> <b style="color:'+(cvdTf>=0?'#16c784':'#ea3943')+'">'+(cvdTf>=0?'+':'−')+'$'+f$(cvdTf)+'</b> <span style="color:#9aa4b2">(pichhli '+n+' candles ka jama delta)</span></div>';
+ const mini=$('kBbMini');
+ if(mini)mini.innerHTML='<b style="color:#16c784">Bulls '+bp.toFixed(0)+'%</b> · <b style="color:#ea3943">Bears '+(100-bp).toFixed(0)+'%</b> · WMR <b style="color:'+wcol+'">'+cur.toFixed(0)+'</b> '+tf;
+ window.__kingTfStats={tf,wmr:cur,bullsPct:bp,cvd:cvdTf,buyPct,prob:pct,at:Date.now()};}
+async function loadTfStats(force){
+ const tf=deltaTf(),key=sym+'|'+tf;
+ if(tfStats.busy)return;
+ if(!force&&tfStats.key===key&&Date.now()-tfStats.at<4000)return;
+ tfStats.busy=true;
+ try{const cs=await klines(tf,1000);
+  if(key!==sym+'|'+deltaTf()){tfStats.busy=false;loadTfStats(true);return} /* TF badal gaya, purana result mat lagao */
+  renderTfStats(tf,cs);
+  tfStats={key,at:Date.now(),busy:false};
+ }catch(e){tfStats.busy=false;tfStats.at=Date.now()}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tfs button'))
+ setTimeout(()=>{loadTfStats(true);loadDelta();if(window.__kingVdtCard)window.__kingVdtCard()},60)});
+(function(){const p=$('ktsProb');if(p)p.onclick=()=>{const w=$('ktsWhy');
+ if(w)w.style.display=w.style.display==='none'?'':'none'}})();
 
 /* ---------- Oversold / Overbought HEATMAP (WMR200, RSI-heatmap style table) ---------- */
 let scanTf=null,scanTimer=null,scanBusy=false,scanMode='all';
@@ -3120,7 +3226,7 @@ window.__kingToggleScan=toggleScan;
  b.onclick=()=>{const f=window.__kingFeed,age=f?Math.round((Date.now()-f.at)/1000):null;
   alert('Data source: Binance USD-M Futures live WebSocket (aggTrade + markPrice + bookTicker).\nLast update: '+(age==null?'abhi nahi aya':age+' sec pehle')+'\n5 sec se zyada purana ho to badge DELAYED, 15 sec par FEED RUKA dikhata hai aur trade band ho jata hai.')};
  upd();setInterval(upd,1000)})();
-loadBbWmr();setInterval(loadBbWmr,10000);
+loadTfStats(true);setInterval(()=>loadTfStats(),5000);
 
 /* ---------- Har candle ka apna Delta + CumDelta (old footprint block style) ----------
    Delta (Δ) = sirf USI candle ka buy - sell. CumΔ = pichhli candles se jama hota hua delta.
@@ -3340,8 +3446,8 @@ window.__kingPaint=function(ctx,g){
    for(let i=lo;i<=hi;i++){const x=xOf(i),y=yOf(vals[i]);started?ctx.lineTo(x,y):(ctx.moveTo(x,y),started=true)}
    ctx.stroke()});ctx.globalAlpha=1;ctx.lineWidth=1;
   /* EMA legend ek chhoti line me, neeche-left, labelon ki bheer nahi */
-  ctx.font='700 10.5px system-ui';let lx=8;const ly2=main.y+41;
-  ctx.fillStyle=__kt()?'rgba(255,250,240,.65)':'rgba(5,8,14,.5)';ctx.fillRect(4,main.y+30,168,15);
+  ctx.font='700 10.5px system-ui';let lx=on.prof!==false?Math.min(64,Math.max(34,plotW*0.055))+Math.min(88,Math.max(44,plotW*0.072))+28:8;const ly2=main.y+(plotW<560?58:41);
+  ctx.fillStyle=__kt()?'rgba(255,250,240,.65)':'rgba(5,8,14,.5)';ctx.fillRect(lx-4,ly2-11,168,15);
   [[V.ema1,'#fb923c'],[V.ema2,'#3b82f6'],[V.ema3,'#ec4899']].forEach(([p,c])=>{
    ctx.fillStyle=c;ctx.fillText('EMA'+p,lx,ly2);lx+=ctx.measureText('EMA'+p).width+10})}
  if(on.wmr){const w=wmr(b.slice(0,hi+1));
@@ -3379,11 +3485,12 @@ function vdtProfile(rows,N,vaPct,lvnRatio){
  let loP=Infinity,hiP=-Infinity;rows.forEach(r=>{loP=Math.min(loP,r.l);hiP=Math.max(hiP,r.h)});
  if(!(hiP>loP))hiP=loP+1;
  N=Math.max(4,Math.round(N||24));const step=(hiP-loP)/N;
- const bins=Array.from({length:N},(_,k)=>({k,p:loP+step*(k+.5),lo:loP+step*k,hi:loP+step*(k+1),vol:0,tpo:0}));
+ const bins=Array.from({length:N},(_,k)=>({k,p:loP+step*(k+.5),lo:loP+step*k,hi:loP+step*(k+1),vol:0,tpo:0,buy:0,sell:0}));
  rows.forEach(r=>{const rng=r.h-r.l,qv=r.qv||((r.buy||0)+(r.sell||0));
+  const buy=r.buy||0,sell=r.sell||Math.max(0,qv-buy);
   bins.forEach(bn=>{const ov=Math.min(r.h,bn.hi)-Math.max(r.l,bn.lo);
-   if(ov>0){bn.tpo++;bn.vol+=rng>0?qv*ov/rng:qv}
-   else if(rng===0&&r.c>=bn.lo&&r.c<bn.hi){bn.tpo++;bn.vol+=qv}})});
+   const f=ov>0?(rng>0?ov/rng:1):(rng===0&&r.c>=bn.lo&&r.c<bn.hi?1:0);
+   if(f>0){bn.tpo++;bn.vol+=qv*f;bn.buy+=buy*f;bn.sell+=sell*f}})});
  let poc=0,tpoPoc=0;bins.forEach((x,k)=>{if(x.vol>bins[poc].vol)poc=k;if(x.tpo>bins[tpoPoc].tpo)tpoPoc=k});
  const total=bins.reduce((a,x)=>a+x.vol,0);let acc=bins[poc].vol,top=poc,bot=poc;
  while(acc<total*((vaPct||70)/100)&&(top<N-1||bot>0)){
@@ -3464,7 +3571,7 @@ function updateVdtCard(){
   +(on.conf===false?'':'<div class="kvdt-sec"><b class="t">🎯 REACTION CHECK</b><div class="kvdt-check">'
    +conf.items.map(x=>(x[1]?'✅ ':'⬜ ')+x[0]).join('<br>')+'</div>'
    +'<div class="kvdt-banner" style="'+(conf.score===4?'border-color:#16c784;background:rgba(22,199,132,.16)':'')+'">'+banner+'</div></div>')
-  +'<div style="color:#9aa4b2;margin-top:6px">Data asal Binance Futures kline: total $ aur taker-buy $ asal. Bins me baantna + TPO count candle-range se hai, is liye <b>est</b>. WMR apni jagah waisa hi hai.</div>';
+  +'<div style="color:#9aa4b2;margin-top:6px">Data asal Binance Futures kline: total $ aur taker-buy $ asal. Bins me baantna + TPO count candle-range se hai, is liye <b>est</b>. WMR/probability/CVD upar wali patti me isi timeframe ke hain.</div>';
  if(html!==lastVdtText){lastVdtText=html;el.innerHTML=html}}
 window.__kingVdtCard=updateVdtCard;
 function paintVdtOutlierOnly(ctx,g){window.__kingVdtOutlierPass=true;
@@ -3483,10 +3590,19 @@ function paintVdtOutlierOnly(ctx,g){window.__kingVdtOutlierPass=true;
  window.__kingVdtOutlierPass=false;ctx.textAlign='left'}
 setInterval(updateVdtCard,2000);
 function paintVdt(ctx,g){
+ /* Reference design (King screenshot 26 Dec 2026): chart ke andar left side
+    grey TPO profile, uske saath green/red delta profile, 70% value area
+    bracket, VAH/POC/VAL lines right chhote labels ke saath. Candles saaf.
+    Sab chart timeframe ki visible candles se banta hai. Bins me baantna
+    candle-range se hai is liye chhota "est" likha hai. */
  const{b,lo,hi,xOf,yOf,plotW,main}=g;const light=__kt();
- const map=(deltaCache.key===sym+'|'+deltaTf())?deltaCache.map:null;
+ if(on.prof===false&&on.sp===false&&on.dout===false)return;
+ const tf=deltaTf(),key=sym+'|'+tf;
+ if(deltaCache.key!==key||Date.now()-deltaCache.at>3000)loadDelta();
+ const map=deltaCache.key===key?deltaCache.map:null;
  const rows=[];for(let i=lo;i<=hi;i++){const c=b[i],m=map?map.get(c.t):null;
-  rows.push({t:c.t,o:c.o,h:c.h,l:c.l,c:c.c,qv:m?m.buy+m.sell:(c.v||0)*c.c,d:m?m.d:0})}
+  rows.push({t:c.t,o:c.o,h:c.h,l:c.l,c:c.c,
+   qv:m?m.buy+m.sell:(c.v||0)*c.c,buy:m?m.buy:0,sell:m?m.sell:0,d:m?m.d:0})}
  if(rows.length<10)return;
  const prof=vdtProfile(rows,V.tpoBins,V.vaPct,V.lvnPct/100);if(!prof)return;
  const pill=(x,y,t,col)=>{ctx.font='800 10px system-ui';const w=ctx.measureText(t).width+10;
@@ -3494,18 +3610,56 @@ function paintVdt(ctx,g){
   ctx.fillStyle=light?'rgba(255,250,240,.94)':'rgba(4,6,12,.88)';ctx.fillRect(x,y,w,15);
   ctx.strokeStyle=col;ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,14);
   ctx.fillStyle=col;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,x+5,y+8)};
- if(on.tpo!==false){
-  const maxT=Math.max(...prof.bins.map(x=>x.tpo),1),wMax=Math.min(72,plotW*0.11);
-  prof.bins.forEach(x=>{if(!x.tpo)return;const y=yOf(x.p);
-   const h=Math.max(2,Math.abs(yOf(x.hi)-yOf(x.lo))-1),w=x.tpo/maxT*wMax;
-   ctx.fillStyle=x===prof.tpoPoc?'rgba(56,189,248,.55)':'rgba(56,189,248,.22)';
-   ctx.fillRect(0,y-h/2,w,h)});
-  pill(4,main.y+4,'🕐 TPO est · kitni der','#0284c7')}
+ if(on.prof!==false){
+  const greyW=Math.min(64,Math.max(34,plotW*0.055));
+  const deltaW=Math.min(88,Math.max(44,plotW*0.072));
+  const bracketX=greyW+6,deltaX=greyW+18;
+  const maxT=Math.max(...prof.bins.map(x=>x.tpo),1);
+  const maxD=Math.max(...prof.bins.map(x=>Math.abs(x.buy-x.sell)),1);
+  prof.bins.forEach(x=>{
+   const y=yOf(x.p),h=Math.max(2,Math.abs(yOf(x.hi)-yOf(x.lo))-1);
+   if(y<main.y-h||y>main.y+main.h+h)return;
+   /* grey TPO profile: kitni der price yahan ruka */
+   if(on.tpo!==false&&x.tpo){
+    ctx.fillStyle=x===prof.tpoPoc
+     ?(light?'rgba(90,80,65,.75)':'rgba(235,240,248,.85)')
+     :(light?'rgba(130,118,98,.42)':'rgba(195,202,214,.45)');
+    ctx.fillRect(0,y-h/2,x.tpo/maxT*greyW,h)}
+   /* green/red delta profile: kis ka zor, buy zor hara sell zor laal */
+   const d=x.buy-x.sell;
+   if(d!==0){ctx.fillStyle=d>0?'rgba(22,199,132,.78)':'rgba(234,57,67,.78)';
+    ctx.fillRect(deltaX,y-h/2,Math.abs(d)/maxD*deltaW,h)}});
+  /* 70% value area bracket VAL se VAH tak */
+  const yVah=yOf(prof.vah),yVal=yOf(prof.val);
+  ctx.strokeStyle='#14b8a6';ctx.lineWidth=2;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(bracketX,yVah);ctx.lineTo(bracketX,yVal);
+  ctx.moveTo(bracketX-4,yVah);ctx.lineTo(bracketX+4,yVah);
+  ctx.moveTo(bracketX-4,yVal);ctx.lineTo(bracketX+4,yVal);ctx.stroke();ctx.lineWidth=1;
+  const vaTxt=Math.round(V.vaPct)+'%';
+  ctx.font='800 10px system-ui';const vw=ctx.measureText(vaTxt).width+8;
+  const vy=Math.max(main.y+2,Math.min((yVah+yVal)/2-8,main.y+main.h-18));
+  ctx.fillStyle='#0d9488';ctx.fillRect(2,vy,vw,16);
+  ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText(vaTxt,6,vy+8);
+  /* VAH / POC / VAL lines + right labels price ke saath */
+  [['VAH',prof.vah,true],['POC',prof.poc.p,false],['VAL',prof.val,true]].forEach(([t,price,dashed])=>{
+   const y=yOf(price);if(y<main.y-8||y>main.y+main.h+8)return;
+   ctx.strokeStyle=t==='POC'?'rgba(234,57,67,.9)':(light?'rgba(90,80,65,.65)':'rgba(229,231,235,.75)');
+   ctx.lineWidth=t==='POC'?1.6:1;ctx.setLineDash(dashed?[6,4]:[]);
+   ctx.beginPath();ctx.moveTo(deltaX,y);ctx.lineTo(plotW,y);ctx.stroke();
+   ctx.setLineDash([]);ctx.lineWidth=1;
+   const txt=t+' '+vdtPf(price);
+   ctx.font='800 10px system-ui';const w=ctx.measureText(txt).width+9;
+   const ly=Math.max(main.y+1,Math.min(y-8,main.y+main.h-17));
+   ctx.fillStyle=t==='POC'?'#ea3943':'#f3f4f6';ctx.fillRect(plotW-w,ly,w,16);
+   ctx.fillStyle=t==='POC'?'#fff':'#111827';ctx.textAlign='left';ctx.textBaseline='middle';
+   ctx.fillText(txt,plotW-w+4.5,ly+8)});
+  pill(4,main.y+main.h-19,'Vol·Δ·TPO est · '+tf,light?'#7a6a52':'#9aa4b2')}
  if(on.sp!==false){
   prof.sps.slice(0,6).forEach(x=>{const y=yOf(x.p);
    ctx.strokeStyle='rgba(2,132,199,.75)';ctx.lineWidth=1.2;ctx.setLineDash([2,3]);
    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(plotW,y);ctx.stroke();ctx.setLineDash([]);
-   pill(Math.min(84,plotW*0.14),y-8,'SP '+vdtPf(x.p),'#0284c7')})}
+   pill(Math.min(176,plotW*0.2),y-8,'SP '+vdtPf(x.p),'#0284c7')})}
  if(on.dout!==false&&map&&window.__kingVdtOutlierPass){
   const out=vdtOutliers(rows,V.doutX);
   for(let i=lo;i<=hi;i++){const c=b[i];if(!out.set.has(c.t))continue;
