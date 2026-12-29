@@ -1991,7 +1991,7 @@ function paint() {
   // volume
   ctx.save(); ctx.beginPath(); ctx.rect(0, main.y, plotW(), main.h); ctx.clip();
   const bw = Math.max(1, S.view.barW * (window.__kingNarrowCandle ? 0.34 : 0.7)); /* footprint side blocks ke liye candle beech me, rang original */
-  if (S.ind.vol.on) {
+  if (S.ind.vol.on && !document.body.classList.contains('kmode-clean')) {
     let vmax = 0; for (let i = lo; i <= hi; i++) vmax = Math.max(vmax, b[i].v);
     const vh = main.h * 0.18;
     for (let i = lo; i <= hi; i++) { const x = xOf(i), h = vmax ? (b[i].v / vmax) * vh : 0;
@@ -2010,16 +2010,16 @@ function paint() {
     for (let i = lo; i <= hi; i++) { const v = m.get(b[i].t); if (v == null) { started = false; continue; } const x = xOf(i), y = yOf(v); if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y); }
     ctx.stroke(); ctx.setLineDash([]);
   };
-  if (S.ind.bb.on) {
+  if (S.ind.bb.on && !document.body.classList.contains('kmode-clean')) {
     ctx.fillStyle = '#3b82f60f'; ctx.beginPath(); let st = false;
     for (let i = lo; i <= hi; i++) { const v = S.maps.bbUpper.get(b[i].t); if (v == null) continue; const x = xOf(i); st ? ctx.lineTo(x, yOf(v)) : (ctx.moveTo(x, yOf(v)), st = true); }
     for (let i = hi; i >= lo; i--) { const v = S.maps.bbLower.get(b[i].t); if (v == null) continue; ctx.lineTo(xOf(i), yOf(v)); }
     ctx.fill();
     series('bbUpper', S.ind.bb.color, 1); series('bbLower', S.ind.bb.color, 1); series('bbMiddle', S.ind.bb.color, 1, [4, 3]);
   }
-  if (S.ind.sma.on) series('sma', S.ind.sma.color);
+  if (!document.body.classList.contains('kmode-clean')) { if (S.ind.sma.on) series('sma', S.ind.sma.color);
   if (S.ind.ema.on) series('ema', S.ind.ema.color);
-  if (S.ind.vwap.on) series('vwap', S.ind.vwap.color);
+  if (S.ind.vwap.on) series('vwap', S.ind.vwap.color); }
   paintTradeLines(d);
   paintDrawings();
   if(window.__kingPaint)try{window.__kingPaint(ctx,{b:b,lo:lo,hi:hi,xOf:xOf,yOf:yOf,plotW:plotW(),main:main})}catch(e){}
@@ -2041,7 +2041,7 @@ function paint() {
     axisTag(ty, live ? '⏳' + fmtRemain(rem) : '⏳REPLAY', live && rem <= 10 ? '#ea3943' : (__kt() ? '#2b2418' : '#2a3040'), '#fff', 15, 10);
   }
   // sub panes
-  for (const p of P.slice(1)) paintSub(p, lo, hi, mono);
+  if (!document.body.classList.contains('kmode-clean')) for (const p of P.slice(1)) paintSub(p, lo, hi, mono);
   // crosshair
   const hv = S.hover;
   if (hv && hv.x < plotW() && hv.y < H - TIME_H) {
@@ -2053,7 +2053,7 @@ function paint() {
     ctx.fillStyle = __kt() ? '#e9dcc0' : '#2a3040'; ctx.fillRect(hv.x - tw / 2, H - TIME_H + 2, tw, TIME_H - 4); ctx.fillStyle = __kt() ? '#2b2418' : '#fff'; ctx.textAlign = 'center'; ctx.fillText(tt, hv.x, H - TIME_H / 2); ctx.textAlign = 'left';
   }
   if (S.pickReplay && hv) { line(Math.round(hv.x) + 0.5, 0, Math.round(hv.x) + 0.5, H - TIME_H, '#3b82f6', 2); }
-  paintLegend(b, d, mono);
+  if (!document.body.classList.contains('kmode-clean')) paintLegend(b, d, mono);
 }
 function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * p; }
 function paintLegend(b, d, mono) {
@@ -3535,7 +3535,7 @@ window.__kingPaint=function(ctx,g){
    ctx.fillStyle='rgba(4,6,12,0.88)';ctx.fillRect(L.x,L.y-11,L.w,15);
    ctx.strokeStyle=L.col;ctx.lineWidth=1;ctx.strokeRect(L.x+0.5,L.y-10.5,L.w-1,14);
    ctx.font='800 11px system-ui';ctx.fillStyle=BRIGHT[L.col]||L.col;ctx.fillText(L.t,L.x+5,L.y)})};
- const st=structure(b,lo,hi),fv=fvgs(b,lo,hi),ob=orderBlocks(b,lo,hi,st.ev,fv);
+ const zlo=Math.max(0,lo-300),st=structure(b,zlo,hi),fv=fvgs(b,zlo,hi),ob=orderBlocks(b,zlo,hi,st.ev,fv);
  const vp=vpvr(b,lo,hi);
  const vpW=on.vpvr?Math.min(110,plotW*0.16):0;
  const zoneRight=plotW-vpW-6;
@@ -4037,7 +4037,7 @@ function kingHitTest(x,y,pointerType){
  if(x<0||x>plotW||y<main.y||y>main.y+main.h)return null;
  const tol=pointerType==='touch'?7:3;
  const pg=window.__kingProfileGeom;
- const profOn=pg&&pg.sym===sym&&pg.tf===deltaTf();
+ const profOn=pg&&pg.sym===sym&&pg.tf===deltaTf()&&!document.body.classList.contains('kmode-clean');
  /* left profile columns: asal bar/row par hi click lage */
  if(profOn&&x<pg.colsEnd){
   if(y<(pg.headY||main.y)+(pg.headH||0))return null; /* labels wali jagah */
@@ -4158,6 +4158,173 @@ function paintSelCandle(ctx,g){
  /* dusra click info band kare, chart zoom reset na ho jaye */
  cv.addEventListener('dblclick',e=>{
   if(Date.now()-lastCandleToggle<700){e.stopPropagation();e.preventDefault()}},true);})();
+
+
+/* ---------- Clean Signal Mode (King order 30 Dec 2026, SCharts reference) ----------
+   Apna Detail wala design optional barqarar hai, ye uske saath dusra mode hai.
+   Clean me sirf candles, ek zone box, SL patti, bara % badge, ek line wajah,
+   upar chhoti bias line. Data asal hai: % current TF candle ka taker BUY/SELL,
+   executed $ usi candle ka total, absorption asal 60s aggTrade rule se,
+   bias WMR + Bulls/Bears se, zone existing order-block hisaab se.
+   Modeled SL est hai, screen par saaf likha hai. Zone na mile to jhoota
+   box nahi banta, badge/wajah phir bhi dikhte hain. */
+const kCleanStyle=document.createElement('style');
+kCleanStyle.textContent=`
+.kmode-toggle{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex:none}
+.kmode-toggle button{background:transparent;color:var(--muted);border:0;padding:6px 11px;font-weight:800;cursor:pointer;font-size:12px}
+.kmode-toggle button.on{background:#f0b90b;color:#111}
+body.kmode-clean{grid-template-rows:42px 0 minmax(0,1fr) 0 0 0!important}
+body.kmode-clean #kTopStrip,body.kmode-clean #kBar,body.kmode-clean .kcard,
+body.kmode-clean footer,body.kmode-clean #splitY,body.kmode-clean .rail,
+body.kmode-clean #floatTools,body.kmode-clean .hint,body.kmode-clean .maker,
+body.kmode-clean #indBtn,body.kmode-clean #replayBtn,body.kmode-clean .follow,
+body.kmode-clean .gh,body.kmode-clean #hdrEq,body.kmode-clean .clockbox,
+body.kmode-clean header>a.hbtn{display:none!important}
+body.kmode-clean main{grid-template-columns:0 minmax(0,1fr) 7px var(--sideW)}
+body.kmode-clean header{grid-row:1}
+body.kmode-clean main{grid-row:3}
+body.kmode-clean .chart-wrap{grid-column:2}
+body.kmode-clean #splitX{grid-column:3}
+body.kmode-clean .side{grid-column:4}
+body.kmode-clean.trade-off main{grid-template-columns:0 minmax(0,1fr) 0 0}
+#kClean{position:absolute;inset:0;pointer-events:none;z-index:6;display:none;font-family:system-ui}
+body.kmode-clean #kClean{display:block}
+#kCleanBias{position:absolute;top:8px;left:12px;right:12px;font-size:12px;font-weight:700;
+ color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kCleanBias b{color:var(--text)}
+#kCleanBadge{position:absolute;top:44px;right:74px;width:150px;height:150px;border-radius:50%;
+ background:#0a1230;border:4px solid #f0b90b;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;color:#fff;box-shadow:0 10px 30px #000a}
+html[data-theme="light"] #kCleanBadge{background:#fffaf0;color:#2b2418}
+#kCleanPct{font-size:46px;font-weight:900;line-height:1;color:#ffe600}
+html[data-theme="light"] #kCleanPct{color:#b45309}
+#kCleanSide{font-size:25px;font-weight:900;letter-spacing:1px}
+#kCleanWhy{position:absolute;top:78px;right:238px;max-width:330px;background:rgba(4,6,12,.88);
+ border:1px solid #3a4356;border-radius:8px;padding:9px 12px;color:#e5e7eb;font-size:13px;line-height:1.5}
+html[data-theme="light"] #kCleanWhy{background:rgba(255,250,240,.95);color:#2b2418;border-color:#e3d5bd}
+#kCleanWhy .hl{color:#ffe600;font-weight:900}
+html[data-theme="light"] #kCleanWhy .hl{color:#b45309}
+@media (max-width:900px){
+ body.kmode-clean{grid-template-rows:auto 0 minmax(0,1fr) 0 0 0!important}
+ body.kmode-clean main,body.kmode-clean.trade-off main{grid-template-columns:0 minmax(0,1fr)}
+ #kCleanBadge{width:104px;height:104px;top:40px;right:58px;border-width:3px}
+ #kCleanPct{font-size:32px}#kCleanSide{font-size:18px}
+ #kCleanWhy{top:150px;right:58px;max-width:min(250px,62vw);font-size:11.5px;padding:7px 9px}
+ #kCleanBias{font-size:11px;left:8px;right:8px}
+ .kmode-toggle{order:4}.kmode-toggle button{padding:7px 9px;min-height:34px}
+}`;
+document.head.appendChild(kCleanStyle);
+const kModeToggle=document.createElement('div');
+kModeToggle.className='kmode-toggle';kModeToggle.id='kModeToggle';
+kModeToggle.title='Clean = SCharts jaisa saaf signal · Detail = apna poora wala design';
+kModeToggle.innerHTML='<button data-kmode="clean">Clean</button><button data-kmode="detail">Detail</button>';
+const _tb2=$('tradeBtn');if(_tb2)_tb2.after(kModeToggle);
+const kCleanEl=document.createElement('div');kCleanEl.id='kClean';
+kCleanEl.innerHTML='<div id="kCleanBias">bias aa raha hai…</div>'
+ +'<div id="kCleanWhy">data aa raha hai…</div>'
+ +'<div id="kCleanBadge"><div id="kCleanPct">—</div><div id="kCleanSide">WAIT</div></div>';
+const _cw=$('chartWrap');if(_cw)_cw.appendChild(kCleanEl);
+let kMode='detail';try{kMode=localStorage.getItem('king.mode')==='clean'?'clean':'detail'}catch(e){}
+function kCleanOn(){return kMode==='clean'}
+function setKMode(m){
+ kMode=m==='clean'?'clean':'detail';
+ document.body.classList.toggle('kmode-clean',kMode==='clean');
+ kModeToggle.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.kmode===kMode));
+ try{localStorage.setItem('king.mode',kMode)}catch(e){}
+ if(kMode==='clean'){loadTfStats(true);loadDelta();updateCleanOverlay()}
+ window.dispatchEvent(new Event('resize'));
+ if(window.__kingRedraw)setTimeout(()=>window.__kingRedraw(),30)}
+kModeToggle.addEventListener('click',e=>{const b=e.target.closest('[data-kmode]');
+ if(b)setKMode(b.dataset.kmode)});
+window.__kingSetMode=setKMode;window.__kingMode=()=>kMode;
+const kFmt$=v=>{const a=Math.abs(v||0);
+ return a>=1e6?'$'+(a/1e6).toFixed(2)+'M':a>=1e3?'$'+(a/1e3).toFixed(1)+'k':'$'+a.toFixed(0)};
+function cleanSignal(){
+ const tf=deltaTf(),st=window.__kingTfStats;
+ const key=sym+'|'+tf;
+ const rows=deltaCache.key===key?deltaCache.rows:null;
+ const last=rows&&rows.length?rows[rows.length-1]:null;
+ const buyPct=st&&st.tf===tf?st.buyPct:(last&&last.buy+last.sell>0?Math.round(last.buy/(last.buy+last.sell)*100):null);
+ const executed=last?last.buy+last.sell:null;
+ const side=buyPct==null?null:(buyPct>=50?'BUYS':'SELLS');
+ const pct=buyPct==null?null:(side==='BUYS'?buyPct:100-buyPct);
+ const now=Date.now();
+ const abs=lastAbs&&now-lastAbs.at<90000?lastAbs:null;
+ const exh=lastExh&&now-lastExh.at<90000?lastExh:null;
+ let why;
+ if(abs&&abs.side==='high')why='Ask absorption — buy zor '+abs.zonePct.toFixed(0)+'% phir bhi price ruka, sellers le rahe hain';
+ else if(abs&&abs.side==='low')why='Bid absorption — sell zor '+abs.zonePct.toFixed(0)+'% phir bhi price ruka, buyers le rahe hain';
+ else if(exh&&exh.side==='up')why='Exhaustion upar — buyers thak rahe, buy zor '+exh.earlyPct.toFixed(0)+'% → '+exh.latePct.toFixed(0)+'%';
+ else if(exh&&exh.side==='down')why='Exhaustion neeche — sellers thak rahe, sell zor '+exh.earlyPct.toFixed(0)+'% → '+exh.latePct.toFixed(0)+'%';
+ else why='Clear absorption nahi — wait, sirf zor dekho';
+ const wmrV=st&&st.tf===tf?st.wmr:null,bullsPct=st&&st.tf===tf?st.bullsPct:null;
+ const mood=(wmrV!=null&&bullsPct!=null)
+  ?Math.max(-100,Math.min(100,Math.round((bullsPct-50)*1.6+(wmrV-50)*0.4))):null;
+ return{tf,buyPct,pct,side,executed,why,wmr:wmrV,bullsPct,mood,
+  zone:window.__kingCleanZone&&window.__kingCleanZone.sym===sym&&window.__kingCleanZone.tf===tf
+   ?window.__kingCleanZone.zone:null}}
+function updateCleanOverlay(){
+ if(!kCleanOn())return;
+ const sig=cleanSignal();
+ const pctEl=$('kCleanPct'),sideEl=$('kCleanSide'),whyEl=$('kCleanWhy'),biasEl=$('kCleanBias');
+ if(pctEl)pctEl.textContent=sig.pct==null?'—':sig.pct+'%';
+ if(sideEl){sideEl.textContent=sig.side||'WAIT';
+  sideEl.style.color=sig.side==='BUYS'?'#4ade80':sig.side==='SELLS'?'#f87171':'inherit'}
+ if(whyEl)whyEl.innerHTML=sig.why
+  +(sig.executed!=null?'<br>≈ <b>'+kFmt$(sig.executed)+' executed</b> · <span class="hl">'
+   +sig.pct+'% '+String(sig.side||'').toLowerCase()+'</span> ('+sig.tf+' candle)':'')
+  +(sig.zone?'':'<br>Zone nahi mila — wait karo')
+  +'<br><span style="opacity:.75">Ishara hai, guarantee nahi — SL lazmi</span>';
+ let bidAsk='';
+ try{const q=S.quotes[S.symbol]||{};
+  if(q.bid&&q.ask)bidAsk=' · Bid '+q.bid.toLocaleString()+' · Ask '+q.ask.toLocaleString()}catch(e){}
+ const moodTxt=sig.mood==null?'Mood —'
+  :'Mood '+(sig.mood>10?'bullish':sig.mood<-10?'bearish':'neutral')+' '+(sig.mood>0?'+':'')+sig.mood;
+ if(biasEl)biasEl.innerHTML='<b>'+sym+' · '+sig.tf+'</b> · '+moodTxt
+  +(sig.wmr!=null?' · WMR '+sig.wmr.toFixed(0):'')
+  +(sig.bullsPct!=null?' · Bulls '+sig.bullsPct.toFixed(0)+'%':'')
+  +bidAsk
+  +(sig.zone?' · Modeled SL est '+sig.zone.sl.toLocaleString(undefined,{maximumFractionDigits:2}):'');
+ window.__kingClean=sig}
+setInterval(()=>{if(kCleanOn()){loadTfStats();loadDelta();updateCleanOverlay()}},1000);
+/* zone box + SL patti canvas par, badge/wajah overlay me */
+const kPaintBeforeClean=window.__kingPaint;
+window.__kingPaint=function(ctx,g){
+ window.__kingGeom=g;
+ if(!kCleanOn()){kPaintBeforeClean(ctx,g);return}
+ const{b,lo,hi,xOf,yOf,plotW,main}=g;
+ if(b.length){
+  const st=structure(b,lo,hi),fv=fvgs(b,lo,hi),ob=orderBlocks(b,lo,hi,st.ev,fv);
+  const price=b[hi].c;
+  let zone=null,bestD=Infinity;
+  ob.forEach(z=>{const d=price>z.top?price-z.top:(price<z.bot?z.bot-price:0);
+   const score=d-Math.max(0,z.i-lo)*0; /* sab se qareeb zone */
+   if(score<bestD||(score===bestD&&zone&&z.i>zone.i)){bestD=score;zone=z}});
+  if(zone){
+   const hgt=Math.max(zone.top-zone.bot,price*0.0005);
+   const buf=hgt*0.18;
+   const sl=zone.dir>0?zone.bot-buf:zone.top+buf;
+   window.__kingCleanZone={sym,tf:deltaTf(),zone:{dir:zone.dir,top:zone.top,bot:zone.bot,sl,i:zone.i}};
+   const x=Math.max(0,xOf(zone.i)),x2=plotW-4;
+   const yt=yOf(zone.top),yb=yOf(zone.bot);
+   const col=zone.dir>0?'#16c784':'#ea3943';
+   ctx.fillStyle=col+'47';ctx.fillRect(x,Math.min(yt,yb),x2-x,Math.max(3,Math.abs(yb-yt)));
+   ctx.strokeStyle=col;ctx.lineWidth=1.4;
+   ctx.strokeRect(x+0.5,Math.min(yt,yb)+0.5,x2-x-1,Math.max(3,Math.abs(yb-yt))-1);
+   /* SL patti zone ke bahir kinare par */
+   const slH=15,slY=zone.dir>0?Math.max(yt,yb):Math.min(yt,yb)-slH;
+   ctx.fillStyle='rgba(153,27,27,.85)';ctx.fillRect(x,slY,x2-x,slH);
+   ctx.font='800 10px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+   ctx.fillStyle='#fecaca';
+   ctx.fillText('SL est '+sl.toLocaleString(undefined,{maximumFractionDigits:2}),x+6,slY+slH/2);
+   ctx.font='900 11px system-ui';ctx.fillStyle=col;
+   ctx.fillText(zone.dir>0?'BUY ZONE':'SELL ZONE',x+6,Math.min(yt,yb)+11);
+   ctx.lineWidth=1;
+  }else window.__kingCleanZone={sym,tf:deltaTf(),zone:null};
+ }
+ try{paintSelCandle(ctx,g)}catch(e){}
+ updateCleanOverlay()};
+setKMode(kMode);
 
 let kingPointer={x:innerWidth/2,y:innerHeight/2},kingPointerDown=false;
 document.addEventListener('pointermove',e=>{kingPointer={x:e.clientX,y:e.clientY}},true);
