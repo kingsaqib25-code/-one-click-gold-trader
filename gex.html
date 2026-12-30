@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>King BTC GEX Live Test — est</title>
+<title>King BTC/ETH GEX Live Test — est</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0e14;color:#e8e6df;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:14px}
@@ -25,16 +25,18 @@ a{color:#f5c542}
 </head>
 <body>
 <div class="wrap">
-<h1>👑 BTC GEX — Live Test <span class="gold">(est)</span></h1>
+<h1>👑 <span id="coinName">BTC</span> GEX — Live Test <span class="gold">(est)</span></h1>
 <div class="sub">Deribit public options data · koi account/key nahi · har 60 second refresh · dealer position ka <b>andaza</b> hai, asal record nahi</div>
 <div class="row">
+<button id="btnBTC" class="on">BTC</button>
+<button id="btnETH">ETH</button>
 <button id="btnAll" class="on">Sab expiry</button>
 <button id="btnNear">Sirf qareebi expiry</button>
 <span id="updated">data aa raha hai…</span>
 </div>
 <div id="regime" class="regime">…</div>
 <div class="cards">
-<div class="card"><div class="lab">BTC price (Deribit index)</div><div class="val" id="price">—</div></div>
+<div class="card"><div class="lab"><span id="coinLab">BTC</span> price (Deribit index)</div><div class="val" id="price">—</div></div>
 <div class="card"><div class="lab">Net GEX est ($ / 1% move)</div><div class="val" id="net">—</div></div>
 <div class="card"><div class="lab">Call Wall est (upar rukawat zone)</div><div class="val pos" id="callWall">—</div></div>
 <div class="card"><div class="lab">Put Wall est (neeche sahara zone)</div><div class="val neg" id="putWall">—</div></div>
@@ -43,7 +45,7 @@ a{color:#f5c542}
 <canvas id="chart" height="420"></canvas>
 <div class="note">
 <b>Kaise parho:</b> Green bar = call GEX (upar jaane par bechne ka dabao), red bar = put GEX (neeche jaane par bechne ka dabao).
-Sunehri line = abhi ki BTC price. Bara green bar price ke upar ho to wahan rukawat ban sakti hai, bara red bar neeche ho to wahan sahara ban sakta hai — pakka nahi, zone samjho.<br>
+Sunehri line = abhi ki price. Bara green bar price ke upar ho to wahan rukawat ban sakti hai, bara red bar neeche ho to wahan sahara ban sakta hai — pakka nahi, zone samjho.<br>
 <b>Sach wali baat:</b> Open interest aur price asal Deribit data hai. Gamma hisab se banta hai aur call positive / put negative dealer ka andaza hai, is liye Net GEX, walls aur flip sab <b>est</b> hain.
 Ye sirf tasdeeq hai, entry WMR/Delta se hi hogi. Paper test hai, paisa lagane ka signal nahi.<br>
 <a href="opentick.html">King Open Trade ↗</a> · <a href="index.html">Old Footprint ↗</a>
@@ -51,7 +53,7 @@ Ye sirf tasdeeq hai, entry WMR/Delta se hi hogi. Paper test hai, paisa lagane ka
 </div>
 <script>
 "use strict";
-var mode="all", cache=null;
+var mode="all", cache=null, coin="BTC";
 function pdf(x){return Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);}
 function gamma(S,K,T,iv){
   if(T<=0||iv<=0||S<=0||K<=0)return 0;
@@ -117,7 +119,7 @@ function draw(byStrike,S){
   });
   ctx.strokeStyle="#f5c542";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(S),padT-6);ctx.lineTo(X(S),H-padB+6);ctx.stroke();ctx.lineWidth=1;
   ctx.fillStyle="#f5c542";ctx.font="bold 12px system-ui";ctx.textAlign="center";
-  ctx.fillText("BTC "+fmtP(S),Math.min(Math.max(X(S),44),W-44),16);
+  ctx.fillText(coin+" "+fmtP(S),Math.min(Math.max(X(S),44),W-44),16);
   ctx.fillStyle="#9aa3b2";ctx.font="11px system-ui";
   strikes.forEach(function(k,i){
     if(i%Math.ceil(strikes.length/8)!==0)return;
@@ -146,8 +148,8 @@ function render(){
 }
 function load(){
   Promise.all([
-    fetch("https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd").then(function(r){return r.json();}),
-    fetch("https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option").then(function(r){return r.json();})
+    fetch("https://www.deribit.com/api/v2/public/get_index_price?index_name="+coin.toLowerCase()+"_usd").then(function(r){return r.json();}),
+    fetch("https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency="+coin+"&kind=option").then(function(r){return r.json();})
   ]).then(function(res){
     var price=res[0].result.index_price,now=Date.now(),opts=[];
     res[1].result.forEach(function(it){
@@ -162,6 +164,9 @@ function load(){
     document.getElementById("updated").innerHTML='<span class="err">Data nahi aya — internet check karo, 60 second me dobara koshish hogi.</span>';
   });
 }
+function setCoin(c){coin=c;cache=null;document.getElementById("coinName").textContent=c;document.getElementById("coinLab").textContent=c;document.getElementById("btnBTC").className=c==="BTC"?"on":"";document.getElementById("btnETH").className=c==="ETH"?"on":"";document.getElementById("updated").textContent="data aa raha hai…";load();}
+document.getElementById("btnBTC").onclick=function(){setCoin("BTC");};
+document.getElementById("btnETH").onclick=function(){setCoin("ETH");};
 document.getElementById("btnAll").onclick=function(){mode="all";this.className="on";document.getElementById("btnNear").className="";render();};
 document.getElementById("btnNear").onclick=function(){mode="near";this.className="on";document.getElementById("btnAll").className="";render();};
 window.addEventListener("resize",render);
