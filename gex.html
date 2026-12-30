@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King BTC GEX Live Test — est</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e14;color:#e8e6df;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 2px}.sub{color:#9aa3b2;font-size:13px;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.card{background:#141a26;border:1px solid #26304a;border-radius:12px;padding:12px}
+.card .lab{font-size:12px;color:#9aa3b2}.card .val{font-size:22px;font-weight:700;margin-top:4px}
+.pos{color:#2ecc71}.neg{color:#ff5c5c}.gold{color:#f5c542}
+.regime{border-radius:12px;padding:14px;font-size:16px;font-weight:600;margin-bottom:12px;border:1px solid #26304a;background:#141a26}
+button{background:#1c2536;color:#e8e6df;border:1px solid #33415f;border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer}
+button.on{background:#f5c542;color:#111;border-color:#f5c542;font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#updated{color:#9aa3b2;font-size:12px}
+canvas{width:100%;height:420px;background:#0f141f;border:1px solid #26304a;border-radius:12px}
+.note{color:#9aa3b2;font-size:13px;line-height:1.6;margin-top:12px}
+.err{color:#ff5c5c;font-weight:600}
+a{color:#f5c542}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>👑 BTC GEX — Live Test <span class="gold">(est)</span></h1>
+<div class="sub">Deribit public options data · koi account/key nahi · har 60 second refresh · dealer position ka <b>andaza</b> hai, asal record nahi</div>
+<div class="row">
+<button id="btnAll" class="on">Sab expiry</button>
+<button id="btnNear">Sirf qareebi expiry</button>
+<span id="updated">data aa raha hai…</span>
+</div>
+<div id="regime" class="regime">…</div>
+<div class="cards">
+<div class="card"><div class="lab">BTC price (Deribit index)</div><div class="val" id="price">—</div></div>
+<div class="card"><div class="lab">Net GEX est ($ / 1% move)</div><div class="val" id="net">—</div></div>
+<div class="card"><div class="lab">Call Wall est (upar rukawat zone)</div><div class="val pos" id="callWall">—</div></div>
+<div class="card"><div class="lab">Put Wall est (neeche sahara zone)</div><div class="val neg" id="putWall">—</div></div>
+<div class="card"><div class="lab">Gamma Flip est (sign badalne ki jagah)</div><div class="val gold" id="flip">—</div></div>
+</div>
+<canvas id="chart" height="420"></canvas>
+<div class="note">
+<b>Kaise parho:</b> Green bar = call GEX (upar jaane par bechne ka dabao), red bar = put GEX (neeche jaane par bechne ka dabao).
+Sunehri line = abhi ki BTC price. Bara green bar price ke upar ho to wahan rukawat ban sakti hai, bara red bar neeche ho to wahan sahara ban sakta hai — pakka nahi, zone samjho.<br>
+<b>Sach wali baat:</b> Open interest aur price asal Deribit data hai. Gamma hisab se banta hai aur call positive / put negative dealer ka andaza hai, is liye Net GEX, walls aur flip sab <b>est</b> hain.
+Ye sirf tasdeeq hai, entry WMR/Delta se hi hogi. Paper test hai, paisa lagane ka signal nahi.<br>
+<a href="opentick.html">King Open Trade ↗</a> · <a href="index.html">Old Footprint ↗</a>
+</div>
+</div>
+<script>
+"use strict";
+var mode="all", cache=null;
+function pdf(x){return Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);}
+function gamma(S,K,T,iv){
+  if(T<=0||iv<=0||S<=0||K<=0)return 0;
+  var d1=(Math.log(S/K)+0.5*iv*iv*T)/(iv*Math.sqrt(T));
+  return pdf(d1)/(S*iv*Math.sqrt(T));
+}
+var MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+function parseInst(name){
+  var p=name.split("-"); if(p.length!==4)return null;
+  var m=p[1].match(/^(\d{1,2})([A-Z]{3})(\d{2})$/); if(!m)return null;
+  var exp=Date.UTC(2000+ +m[3],MON[m[2]],+m[1],8,0,0);
+  return {expiry:exp,strike:+p[2],type:p[3]};
+}
+function gexOf(opt,S,now){
+  var T=(opt.expiry-now)/(365.25*24*3600*1000);
+  var g=gamma(S,opt.strike,T,opt.iv);
+  var v=g*opt.oi*S*S*0.01;
+  return opt.type==="C"?v:-v;
+}
+function compute(opts,S,now){
+  var byStrike={},net=0,callWall=null,putWall=null;
+  opts.forEach(function(o){
+    var v=gexOf(o,S,now); net+=v;
+    byStrike[o.strike]=(byStrike[o.strike]||0)+v;
+    if(o.type==="C"&&(!callWall||v>callWall.v))callWall={strike:o.strike,v:v};
+    if(o.type==="P"&&(!putWall||v<putWall.v))putWall={strike:o.strike,v:v};
+  });
+  var flip=null,prevP=null,prevNet=null;
+  for(var f=0.5;f<=1.501;f+=0.005){
+    var P=S*f,n=0;
+    opts.forEach(function(o){n+=gexOf(o,P,now);});
+    if(prevNet!==null&&((prevNet<0&&n>=0)||(prevNet>0&&n<=0))){
+      var cand=prevP+(P-prevP)*Math.abs(prevNet)/(Math.abs(prevNet)+Math.abs(n));
+      if(flip===null||Math.abs(cand-S)<Math.abs(flip-S))flip=cand;
+    }
+    prevP=P;prevNet=n;
+  }
+  return {net:net,byStrike:byStrike,callWall:callWall,putWall:putWall,flip:flip};
+}
+function fmt$(v){var a=Math.abs(v),s=v<0?"−":"";
+  if(a>=1e9)return s+"$"+(a/1e9).toFixed(2)+"B";
+  if(a>=1e6)return s+"$"+(a/1e6).toFixed(1)+"M";
+  if(a>=1e3)return s+"$"+(a/1e3).toFixed(0)+"K";
+  return s+"$"+a.toFixed(0);}
+function fmtP(v){return v==null?"—":Math.round(v).toLocaleString("en-US");}
+function draw(byStrike,S){
+  var cv=document.getElementById("chart"),dpr=window.devicePixelRatio||1;
+  var W=cv.clientWidth,H=420;cv.width=W*dpr;cv.height=H*dpr;
+  var ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+  var strikes=Object.keys(byStrike).map(Number).filter(function(k){return k>S*0.55&&k<S*1.6;}).sort(function(a,b){return a-b;});
+  if(!strikes.length)return;
+  var max=0;strikes.forEach(function(k){max=Math.max(max,Math.abs(byStrike[k]));});
+  var padL=8,padR=8,padT=26,padB=34,midY=padT+(H-padT-padB)/2,half=(H-padT-padB)/2;
+  var x0=strikes[0],x1=strikes[strikes.length-1];
+  function X(k){return padL+(k-x0)/(x1-x0)*(W-padL-padR);}
+  ctx.strokeStyle="#33415f";ctx.beginPath();ctx.moveTo(padL,midY);ctx.lineTo(W-padR,midY);ctx.stroke();
+  var bw=Math.max(2,(W-padL-padR)/strikes.length-1);
+  strikes.forEach(function(k){
+    var v=byStrike[k],h=max?Math.abs(v)/max*half:0;
+    ctx.fillStyle=v>=0?"#2ecc71":"#ff5c5c";
+    ctx.fillRect(X(k)-bw/2,v>=0?midY-h:midY,bw,h);
+  });
+  ctx.strokeStyle="#f5c542";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(S),padT-6);ctx.lineTo(X(S),H-padB+6);ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle="#f5c542";ctx.font="bold 12px system-ui";ctx.textAlign="center";
+  ctx.fillText("BTC "+fmtP(S),Math.min(Math.max(X(S),44),W-44),16);
+  ctx.fillStyle="#9aa3b2";ctx.font="11px system-ui";
+  strikes.forEach(function(k,i){
+    if(i%Math.ceil(strikes.length/8)!==0)return;
+    ctx.fillText(fmtP(k),X(k),H-14);
+  });
+  ctx.textAlign="left";ctx.fillText("Strike →",padL,H-2);
+}
+function render(){
+  if(!cache)return;
+  var now=Date.now(),opts=cache.opts;
+  if(mode==="near"){
+    var nearest=Math.min.apply(null,opts.map(function(o){return o.expiry;}));
+    opts=opts.filter(function(o){return o.expiry===nearest;});
+  }
+  var r=compute(opts,cache.price,now);
+  document.getElementById("price").textContent="$"+fmtP(cache.price);
+  var netEl=document.getElementById("net");
+  netEl.textContent=fmt$(r.net);netEl.className="val "+(r.net>=0?"pos":"neg");
+  document.getElementById("callWall").textContent=fmtP(r.callWall&&r.callWall.strike);
+  document.getElementById("putWall").textContent=fmtP(r.putWall&&r.putWall.strike);
+  document.getElementById("flip").textContent=fmtP(r.flip);
+  var reg=document.getElementById("regime");
+  if(r.net>=0){reg.innerHTML="🟢 <b>Positive GEX est</b> — range wala mahaul: girne par khareed, barhne par bech ka dabao. Palatne ke chance zyada, bara move mushkil.";}
+  else{reg.innerHTML="🔴 <b>Negative GEX est</b> — tez move wala mahaul: move ke saath aur soda hoga. Level tootne par move aur tez ho sakta hai, ehtiyaat.";}
+  draw(r.byStrike,cache.price);
+}
+function load(){
+  Promise.all([
+    fetch("https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd").then(function(r){return r.json();}),
+    fetch("https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option").then(function(r){return r.json();})
+  ]).then(function(res){
+    var price=res[0].result.index_price,now=Date.now(),opts=[];
+    res[1].result.forEach(function(it){
+      var p=parseInst(it.instrument_name);
+      if(!p||p.expiry<=now||!(it.open_interest>0)||!(it.mark_iv>0))return;
+      opts.push({expiry:p.expiry,strike:p.strike,type:p.type,oi:it.open_interest,iv:it.mark_iv/100});
+    });
+    cache={price:price,opts:opts};
+    document.getElementById("updated").textContent="Last update: "+new Date().toLocaleTimeString()+" · "+opts.length+" options";
+    render();
+  }).catch(function(e){
+    document.getElementById("updated").innerHTML='<span class="err">Data nahi aya — internet check karo, 60 second me dobara koshish hogi.</span>';
+  });
+}
+document.getElementById("btnAll").onclick=function(){mode="all";this.className="on";document.getElementById("btnNear").className="";render();};
+document.getElementById("btnNear").onclick=function(){mode="near";this.className="on";document.getElementById("btnAll").className="";render();};
+window.addEventListener("resize",render);
+load();setInterval(load,60000);
+</script>
+</body>
+</html>
