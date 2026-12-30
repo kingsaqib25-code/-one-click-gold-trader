@@ -3,41 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>King BTC/ETH GEX Live Test — est</title>
+<title>King BTC/ETH GEX Simple — est</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0e14;color:#e8e6df;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.sticky{position:sticky;top:0;z-index:50;background:#0b0e14;padding:8px 10px 6px;border-bottom:1px solid #26304a}
+.chancebar{position:relative;display:flex;height:34px;border-radius:9px;overflow:hidden;font-weight:800;font-size:15px;max-width:980px;margin:0 auto}
+.chancebar .up{background:#1f9d55;color:#fff;display:flex;align-items:center;padding-left:12px;min-width:0;white-space:nowrap;overflow:hidden;transition:width .5s}
+.chancebar .dn{background:#d63a3a;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;min-width:0;white-space:nowrap;overflow:hidden;transition:width .5s}
+.chancebar .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0b0e14;border:1px solid #f5c542;color:#f5c542;border-radius:999px;padding:2px 12px;font-size:13px;white-space:nowrap}
+.stickylab{max-width:980px;margin:4px auto 0;color:#9aa3b2;font-size:11px;text-align:center}
 .wrap{max-width:980px;margin:0 auto;padding:14px}
 h1{font-size:20px;margin:4px 0 2px}.sub{color:#9aa3b2;font-size:13px;margin-bottom:12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-.card{background:#141a26;border:1px solid #26304a;border-radius:12px;padding:12px}
-.card .lab{font-size:12px;color:#9aa3b2}.card .val{font-size:22px;font-weight:700;margin-top:4px}
-.pos{color:#2ecc71}.neg{color:#ff5c5c}.gold{color:#f5c542}
-.regime{border-radius:12px;padding:14px;font-size:16px;font-weight:600;margin-bottom:12px;border:1px solid #26304a;background:#141a26}
 button{background:#1c2536;color:#e8e6df;border:1px solid #33415f;border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer}
 button.on{background:#f5c542;color:#111;border-color:#f5c542;font-weight:700}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 #updated{color:#9aa3b2;font-size:12px}
-canvas{width:100%;height:420px;background:#0f141f;border:1px solid #26304a;border-radius:12px}
-.note{color:#9aa3b2;font-size:13px;line-height:1.6;margin-top:12px}
+.line{background:#141a26;border:1px solid #26304a;border-radius:12px;padding:14px 16px;margin-bottom:10px;font-size:17px;line-height:1.45}
+.line b{font-size:19px}
+.pos{color:#2ecc71}.neg{color:#ff5c5c}.gold{color:#f5c542}
+.past{border-color:#f5c542;background:#1a1c14}
+.small{color:#9aa3b2;font-size:13px;line-height:1.6}
 .err{color:#ff5c5c;font-weight:600}
+canvas{width:100%;height:420px;background:#0f141f;border:1px solid #26304a;border-radius:12px;display:none;margin-bottom:10px}
 a{color:#f5c542}
-.barcard{background:#141a26;border:1px solid #26304a;border-radius:12px;padding:12px;margin-bottom:12px}
-.barcard .lab{font-size:12px;color:#9aa3b2;margin-bottom:8px}
-.bsbar{display:flex;height:38px;border-radius:9px;overflow:hidden;font-weight:800;font-size:16px}
-.bsbar .b{background:#1f9d55;color:#fff;display:flex;align-items:center;padding-left:12px;min-width:0;white-space:nowrap;overflow:hidden}
-.bsbar .s{background:#d63a3a;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;min-width:0;white-space:nowrap;overflow:hidden}
-.barsub{color:#9aa3b2;font-size:12px;margin-top:7px}
-.rangewrap{position:relative;height:86px;margin-top:6px}
-.rangeline{position:absolute;left:0;right:0;top:42px;height:6px;border-radius:3px;background:linear-gradient(90deg,#d63a3a,#33415f 50%,#1f9d55)}
-.marker{position:absolute;top:42px;width:3px;height:16px;margin-left:-1px;border-radius:2px}
-.mlab{position:absolute;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.35}
-.verdict{border-radius:12px;padding:14px;font-size:15px;line-height:1.55;margin-bottom:12px;border:1px solid #f5c542;background:#1a1c14}
-.emline{font-size:14px;margin-top:4px;line-height:1.6}
+details{margin:12px 0}summary{cursor:pointer;color:#f5c542;font-size:14px}
 </style>
 </head>
 <body>
+<div class="sticky">
+<div class="chancebar"><div class="up" id="upPart" style="width:50%">⬆ Up …</div><div class="dn" id="dnPart" style="width:50%">Down … ⬇</div><div class="mid" id="midPrice">—</div></div>
+<div class="stickylab">GEX hisab se chance <b>est</b> hai, pakka dawa nahi · entry WMR/Delta se hi hogi</div>
+</div>
 <div class="wrap">
-<h1>👑 <span id="coinName">BTC</span> GEX — Live Test <span class="gold">(est)</span></h1>
+<h1>👑 <span id="coinName">BTC</span> GEX — Simple <span class="gold">(est)</span></h1>
 <div class="sub">Deribit public options data · koi account/key nahi · har 60 second refresh · dealer position ka <b>andaza</b> hai, asal record nahi</div>
 <div class="row">
 <button id="btnBTC" class="on">BTC</button>
@@ -46,38 +44,35 @@ a{color:#f5c542}
 <button id="btnNear">Sirf qareebi expiry</button>
 <span id="updated">data aa raha hai…</span>
 </div>
-<div class="barcard">
-<div class="lab">Buy / Sell % — pichla 1 ghanta (asal Binance Futures taker data)</div>
-<div id="bsbar" class="bsbar"><div class="b" id="buyPart" style="width:50%">Buy …</div><div class="s" id="sellPart" style="width:50%">Sell …</div></div>
-<div class="barsub" id="bsSub">Binance data aa raha hai…</div>
-</div>
-<div class="barcard">
-<div class="lab">Range est — price kahan tak ja sakti hai (% ke saath)</div>
-<div class="rangewrap" id="rangeWrap"><div class="rangeline"></div></div>
-<div class="emline" id="rangeText">…</div>
-<div class="emline" id="emText">…</div>
-</div>
-<div id="verdict" class="verdict">…</div>
-<div id="regime" class="regime">…</div>
-<div class="cards">
-<div class="card"><div class="lab"><span id="coinLab">BTC</span> price (Deribit index)</div><div class="val" id="price">—</div></div>
-<div class="card"><div class="lab">Net GEX est ($ / 1% move)</div><div class="val" id="net">—</div></div>
-<div class="card"><div class="lab">Call Wall est (upar rukawat zone)</div><div class="val pos" id="callWall">—</div></div>
-<div class="card"><div class="lab">Put Wall est (neeche sahara zone)</div><div class="val neg" id="putWall">—</div></div>
-<div class="card"><div class="lab">Gamma Flip est (sign badalne ki jagah)</div><div class="val gold" id="flip">—</div></div>
-</div>
+<div class="line" id="linePrice">Price …</div>
+<div class="line" id="lineFlip">Gamma Flip …</div>
+<div class="line" id="lineCall">Call Wall …</div>
+<div class="line" id="linePut">Put Wall …</div>
+<div class="line" id="lineRegime">Mahaul …</div>
+<div class="line past" id="linePast">Pichli candles ka count aa raha hai…</div>
+<div class="row"><button id="btnChart">Chart dikhao</button></div>
 <canvas id="chart" height="420"></canvas>
-<div class="note">
-<b>Kaise parho:</b> Green bar = call GEX (upar jaane par bechne ka dabao), red bar = put GEX (neeche jaane par bechne ka dabao).
-Sunehri line = abhi ki price. Bara green bar price ke upar ho to wahan rukawat ban sakti hai, bara red bar neeche ho to wahan sahara ban sakta hai — pakka nahi, zone samjho.<br>
-<b>Sach wali baat:</b> Open interest aur price asal Deribit data hai. Gamma hisab se banta hai aur call positive / put negative dealer ka andaza hai, is liye Net GEX, walls aur flip sab <b>est</b> hain.
-Ye sirf tasdeeq hai, entry WMR/Delta se hi hogi. Paper test hai, paisa lagane ka signal nahi.<br>
+<details>
+<summary>Chance % ka hisab kese banta hai?</summary>
+<div class="small">
+50 se shuru karte hain. Phir chaar cheezein number upar/neeche karti hain:<br>
+1) <b>Buy/Sell dabao</b> (asal Binance data, pichla 1 ghanta): Buy zyada to Up chance barhta hai.<br>
+2) <b>Gamma Flip ki side:</b> price flip ke upar ho to Up ki taraf, neeche ho to Down ki taraf, jitna door utna zyada asar.<br>
+3) <b>Walls ki doori:</b> price Put Wall ke qareeb ho to palat kar upar ka chance, Call Wall ke qareeb ho to palat kar neeche ka chance.<br>
+4) <b>Mahaul:</b> Negative GEX me dabao wali side aur tez hoti hai, Positive GEX me palatne ka chance barhta hai.<br>
+Ye hisab ka andaza hai, asal record nahi. Isi liye <b>est</b> likha hai.
+</div>
+</details>
+<div class="small">
+<b>Sach wali baat:</b> Open interest aur price asal Deribit data hai. Gamma hisab se banta hai aur call positive / put negative dealer ka andaza hai, is liye chance %, walls aur flip sab <b>est</b> hain.
+Pichli candles wala count price history ka hai, purana GEX record nahi hai — wo public milta hi nahi.
+Ye sirf tasdeeq hai, paper test hai, paisa lagane ka signal nahi.<br>
 <a href="opentick.html">King Open Trade ↗</a> · <a href="index.html">Old Footprint ↗</a>
 </div>
 </div>
 <script>
 "use strict";
-var mode="all", cache=null, coin="BTC", taker=null, lastResult=null;
+var mode="all", cache=null, coin="BTC", taker=null, lastResult=null, histCloses=null, historyErr=false, histAt=0, chartOn=false;
 function pdf(x){return Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);}
 function gamma(S,K,T,iv){
   if(T<=0||iv<=0||S<=0||K<=0)return 0;
@@ -102,8 +97,8 @@ function compute(opts,S,now){
   opts.forEach(function(o){
     var v=gexOf(o,S,now); net+=v;
     byStrike[o.strike]=(byStrike[o.strike]||0)+v;
-    if(o.type==="C"&&(!callWall||v>callWall.v))callWall={strike:o.strike,v:v};
-    if(o.type==="P"&&(!putWall||v<putWall.v))putWall={strike:o.strike,v:v};
+    if(o.type==="C"&&o.strike>=S&&(!callWall||v>callWall.v))callWall={strike:o.strike,v:v};
+    if(o.type==="P"&&o.strike<=S&&(!putWall||v<putWall.v))putWall={strike:o.strike,v:v};
   });
   var flip=null,prevP=null,prevNet=null;
   for(var f=0.5;f<=1.501;f+=0.005){
@@ -125,103 +120,84 @@ function fmt$(v){var a=Math.abs(v),s=v<0?"−":"";
 function fmtP(v){return v==null?"—":Math.round(v).toLocaleString("en-US");}
 function pctDist(target,S){return (target-S)/S*100;}
 function fmtPct(v){return (v>=0?"+":"−")+Math.abs(v).toFixed(2)+"%";}
-function expectedMove(opts,S,now){
-  if(!opts.length)return null;
-  var nearest=Math.min.apply(null,opts.map(function(o){return o.expiry;}));
-  var near=opts.filter(function(o){return o.expiry===nearest;});
-  var atm=null;
-  near.forEach(function(o){if(!atm||Math.abs(o.strike-S)<Math.abs(atm.strike-S))atm=o;});
-  var same=near.filter(function(o){return o.strike===atm.strike;});
-  var iv=same.reduce(function(a,o){return a+o.iv;},0)/same.length;
-  var days=Math.max((nearest-now)/(24*3600*1000),0.01);
-  var pct=iv*Math.sqrt(days/365)*100;
-  return {pct:pct,iv:iv*100,days:days,lo:S*(1-pct/100),hi:S*(1+pct/100),expiry:nearest};
-}
-function renderBar(){
-  var sub=document.getElementById("bsSub");
-  if(!taker){
-    document.getElementById("buyPart").style.width="50%";
-    document.getElementById("sellPart").style.width="50%";
-    document.getElementById("buyPart").textContent="Buy …";
-    document.getElementById("sellPart").textContent="Sell …";
-    return;
+/* Chance score: 50 se shuru, 4 hisse. Up+Down hamesha 100. */
+function chanceScore(r,S,buyPct){
+  var score=50;
+  if(buyPct!=null)score+=(buyPct-50)*0.4;
+  if(r.flip){
+    var d=pctDist(S,r.flip);
+    score+=Math.max(-3,Math.min(3,d))/3*8;
   }
-  if(taker.err){
-    document.getElementById("buyPart").style.width="50%";
-    document.getElementById("sellPart").style.width="50%";
-    document.getElementById("buyPart").textContent="Buy —";
-    document.getElementById("sellPart").textContent="Sell —";
-    sub.innerHTML='<span class="err">Binance data nahi aya — % nahi dikha raha, fake number nahi. 60 second me dobara koshish hogi.</span>';
-    return;
+  if(r.callWall&&r.putWall){
+    var dCall=Math.abs(pctDist(r.callWall.strike,S));
+    var dPut=Math.abs(pctDist(r.putWall.strike,S));
+    if(dCall+dPut>0)score+=(dCall-dPut)/(dCall+dPut)*10;
   }
-  var b=taker.buyPct,s=100-b;
-  document.getElementById("buyPart").style.width=b+"%";
-  document.getElementById("sellPart").style.width=s+"%";
-  document.getElementById("buyPart").textContent="Buy "+b.toFixed(1)+"%";
-  document.getElementById("sellPart").textContent="Sell "+s.toFixed(1)+"%";
-  sub.textContent="Asal Binance Futures taker data · pichla 1 ghanta · kul "+fmt$(taker.total)+" ka soda";
+  if(buyPct!=null){
+    if(r.net<0)score+=(buyPct-50)*0.2;
+    else score-=(buyPct-50)*0.1;
+  }
+  score=Math.max(5,Math.min(95,score));
+  var up=Math.round(score);
+  return {up:up,down:100-up};
 }
-function loadTaker(){
-  var sym=coin+"USDT";
-  fetch("https://fapi.binance.com/fapi/v1/klines?symbol="+sym+"&interval=5m&limit=12")
-  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-  .then(function(kl){
-    var buy=0,total=0;
-    kl.forEach(function(k){total+=+k[7];buy+=+k[10];});
-    if(!(total>0))throw new Error("empty");
-    taker={buyPct:buy/total*100,total:total};
-    renderBar();renderVerdict();
-  }).catch(function(){taker={err:true};renderBar();renderVerdict();});
+/* Past count: aaj ke walls ke andar price ki jagah (0=put wall,1=call wall)
+   pichli candles me wahi jagah ±0.1 band me kitni dafa ayi, agli candle upar/neeche.
+   Ye price history hai, purana GEX record nahi. */
+function pastCount(closes,S,r){
+  if(!closes||closes.length<10||!r.callWall||!r.putWall)return null;
+  var lo=r.putWall.strike,hi=r.callWall.strike;
+  if(!(hi>lo))return null;
+  var cur=(S-lo)/(hi-lo);
+  var total=0,up=0,down=0;
+  for(var i=0;i<closes.length-1;i++){
+    var pos=(closes[i]-lo)/(hi-lo);
+    if(Math.abs(pos-cur)<=0.1){
+      total++;
+      if(closes[i+1]>closes[i])up++;else if(closes[i+1]<closes[i])down++;
+    }
+  }
+  return {total:total,up:up,down:down,candles:closes.length};
 }
-function renderRange(r,S,em){
-  var wrap=document.getElementById("rangeWrap");
-  wrap.innerHTML='<div class="rangeline"></div>';
-  var pts=[];
-  if(r.putWall)pts.push({v:r.putWall.strike,lab:"Put Wall",col:"#ff5c5c",top:false});
-  if(r.flip)pts.push({v:r.flip,lab:"Flip",col:"#f5c542",top:true});
-  pts.push({v:S,lab:"Price",col:"#ffffff",top:true});
-  if(r.callWall)pts.push({v:r.callWall.strike,lab:"Call Wall",col:"#2ecc71",top:false});
-  var lo=Math.min.apply(null,pts.map(function(p){return p.v;}));
-  var hi=Math.max.apply(null,pts.map(function(p){return p.v;}));
-  var pad=(hi-lo)*0.08||S*0.01;lo-=pad;hi+=pad;
-  pts.forEach(function(p){
-    var x=(p.v-lo)/(hi-lo)*100;
-    x=Math.min(Math.max(x,4),96);
-    var m=document.createElement("div");m.className="marker";
-    m.style.left=x+"%";m.style.background=p.col;m.style.top=p.top?"28px":"42px";
-    wrap.appendChild(m);
-    var t=document.createElement("div");t.className="mlab";
-    var lx=Math.min(Math.max(x,13),87);
-    if(p.lab==="Flip"&&Math.abs(x-((S-lo)/(hi-lo)*100))<14)lx=Math.max(lx-11,13);
-    t.style.left=lx+"%";t.style.color=p.col;t.style.top=p.top?"0":"60px";
-    t.innerHTML=p.lab+"<br>"+fmtP(p.v)+(p.lab==="Price"?"":" ("+fmtPct(pctDist(p.v,S))+")");
-    wrap.appendChild(t);
-  });
-  var txt="";
-  if(r.callWall)txt+="Upar <b class='pos'>Call Wall "+fmtP(r.callWall.strike)+"</b> price se <b>"+fmtPct(pctDist(r.callWall.strike,S))+"</b> door hai. ";
-  if(r.putWall)txt+="Neeche <b class='neg'>Put Wall "+fmtP(r.putWall.strike)+"</b> price se <b>"+fmtPct(pctDist(r.putWall.strike,S))+"</b> door hai. ";
-  if(r.flip)txt+="Gamma Flip "+fmtP(r.flip)+" ("+fmtPct(pctDist(r.flip,S))+") "+(r.flip>S?"upar":"neeche")+" hai.";
-  document.getElementById("rangeText").innerHTML=txt||"Range data nahi aya.";
-  if(em){
-    document.getElementById("emText").innerHTML="Expected move <b>est ±"+em.pct.toFixed(2)+"%</b> qareebi expiry tak ("+em.days.toFixed(1)+" din, IV "+em.iv.toFixed(0)+"%) — price <b>"+fmtP(em.lo)+" se "+fmtP(em.hi)+"</b> ke darmiyan rehne ka ishara hai, guarantee nahi.";
-  }else{document.getElementById("emText").textContent="Expected move data nahi aya.";}
+function renderChance(){
+  if(!lastResult||!cache)return;
+  var buyPct=(taker&&!taker.err)?taker.buyPct:null;
+  var c=chanceScore(lastResult,cache.price,buyPct);
+  var upEl=document.getElementById("upPart"),dnEl=document.getElementById("dnPart");
+  upEl.style.width=c.up+"%";dnEl.style.width=c.down+"%";
+  upEl.textContent="⬆ Up "+c.up+"%";
+  dnEl.textContent="Down "+c.down+"% ⬇";
+  document.getElementById("midPrice").textContent=coin+" $"+fmtP(cache.price);
 }
-function renderVerdict(){
-  var el=document.getElementById("verdict");
-  if(!lastResult||!cache){el.textContent="…";return;}
-  var r=lastResult,S=cache.price,parts=[];
-  if(taker&&!taker.err){
-    if(taker.buyPct>=55)parts.push("pichle ghante me <b class='pos'>Buy dabao zyada</b> hai ("+taker.buyPct.toFixed(1)+"%)");
-    else if(taker.buyPct<=45)parts.push("pichle ghante me <b class='neg'>Sell dabao zyada</b> hai ("+(100-taker.buyPct).toFixed(1)+"%)");
-    else parts.push("pichle ghante me Buy/Sell <b>barabar</b> ke qareeb hai ("+taker.buyPct.toFixed(1)+"% Buy)");
-  }else{parts.push("Buy/Sell % data nahi aya");}
-  parts.push(r.net>=0?"GEX positive est hai, is liye range me palatne ke chance zyada hain":"GEX negative est hai, is liye move tez hone ke chance zyada hain");
-  var range="";
-  if(r.putWall&&r.callWall)range=" Range ka ishara <b>"+fmtP(r.putWall.strike)+" ("+fmtPct(pctDist(r.putWall.strike,S))+") se "+fmtP(r.callWall.strike)+" ("+fmtPct(pctDist(r.callWall.strike,S))+")</b> tak hai.";
-  el.innerHTML="👑 <b>Nateeja (ishara, pakka dawa nahi):</b> "+parts.join(", ")+"."+range+" Entry WMR/Delta se hi hogi.";
+function renderPast(){
+  var el=document.getElementById("linePast");
+  if(historyErr){el.innerHTML='<span class="err">Pichli candles ka data nahi aya — count nahi dikha raha, fake number nahi.</span>';return;}
+  if(!histCloses||!lastResult||!cache){el.textContent="Pichli candles ka count aa raha hai…";return;}
+  var p=pastCount(histCloses,cache.price,lastResult);
+  if(!p){el.textContent="Pichli candles ka count nahi ban saka — walls ka data adhoora hai.";return;}
+  el.innerHTML="📜 <b>Pichli "+p.candles+" candles (1h) me</b> aisi halat <b>"+p.total+" dafa</b> ayi — agli candle <b class='pos'>"+p.up+" dafa upar</b>, <b class='neg'>"+p.down+" dafa neeche</b> gayi."+
+  "<br><span class='small'>Ye price history ka count hai (aaj ke walls par purani price rakh kar), purana GEX record nahi hai — wo public milta hi nahi.</span>";
+}
+function renderLines(r,S){
+  document.getElementById("linePrice").innerHTML="💰 Price <b>$"+fmtP(S)+"</b>"+(taker&&!taker.err?" · pichle ghante Buy <b class='pos'>"+taker.buyPct.toFixed(1)+"%</b> / Sell <b class='neg'>"+(100-taker.buyPct).toFixed(1)+"%</b> <span class='small'>(asal Binance data)</span>":" · Buy/Sell data nahi aya");
+  document.getElementById("lineFlip").innerHTML=r.flip?
+    "🟡 Gamma Flip est <b class='gold'>$"+fmtP(r.flip)+"</b> — price se <b>"+fmtPct(pctDist(r.flip,S))+"</b> "+(r.flip>S?"upar":"neeche")+" hai. Price flip ke "+(S>r.flip?"<b class='pos'>upar</b> hai, Up ki taraf sahara":"<b class='neg'>neeche</b> hai, Down ki taraf dabao")+"."
+    :"🟡 Gamma Flip est data nahi aya.";
+  document.getElementById("lineCall").innerHTML=r.callWall?
+    "🟢 Call Wall est <b class='pos'>$"+fmtP(r.callWall.strike)+"</b> — price se <b>"+fmtPct(pctDist(r.callWall.strike,S))+"</b> "+(r.callWall.strike>=S?"upar":"neeche")+" rukawat zone."
+    :"🟢 Call Wall est data nahi aya.";
+  document.getElementById("linePut").innerHTML=r.putWall?
+    "🔴 Put Wall est <b class='neg'>$"+fmtP(r.putWall.strike)+"</b> — price se <b>"+fmtPct(pctDist(r.putWall.strike,S))+"</b> "+(r.putWall.strike<=S?"neeche":"upar")+" sahara zone."
+    :"🔴 Put Wall est data nahi aya.";
+  document.getElementById("lineRegime").innerHTML=r.net>=0?
+    "🟢 Mahaul <b>Positive GEX est</b> ("+fmt$(r.net)+") — range wala: palatne ke chance zyada, bara move mushkil."
+    :"🔴 Mahaul <b>Negative GEX est</b> ("+fmt$(r.net)+") — tez move wala: level tootne par move aur tez ho sakta hai, ehtiyaat.";
 }
 function draw(byStrike,S){
-  var cv=document.getElementById("chart"),dpr=window.devicePixelRatio||1;
+  var cv=document.getElementById("chart");
+  if(!chartOn){cv.style.display="none";return;}
+  cv.style.display="block";
+  var dpr=window.devicePixelRatio||1;
   var W=cv.clientWidth,H=420;cv.width=W*dpr;cv.height=H*dpr;
   var ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
   ctx.clearRect(0,0,W,H);
@@ -256,19 +232,31 @@ function render(){
     opts=opts.filter(function(o){return o.expiry===nearest;});
   }
   var r=compute(opts,cache.price,now);
-  document.getElementById("price").textContent="$"+fmtP(cache.price);
-  var netEl=document.getElementById("net");
-  netEl.textContent=fmt$(r.net);netEl.className="val "+(r.net>=0?"pos":"neg");
-  document.getElementById("callWall").textContent=fmtP(r.callWall&&r.callWall.strike);
-  document.getElementById("putWall").textContent=fmtP(r.putWall&&r.putWall.strike);
-  document.getElementById("flip").textContent=fmtP(r.flip);
-  var reg=document.getElementById("regime");
-  if(r.net>=0){reg.innerHTML="🟢 <b>Positive GEX est</b> — range wala mahaul: girne par khareed, barhne par bech ka dabao. Palatne ke chance zyada, bara move mushkil.";}
-  else{reg.innerHTML="🔴 <b>Negative GEX est</b> — tez move wala mahaul: move ke saath aur soda hoga. Level tootne par move aur tez ho sakta hai, ehtiyaat.";}
-  draw(r.byStrike,cache.price);
   lastResult=r;
-  renderRange(r,cache.price,expectedMove(cache.opts,cache.price,now));
-  renderVerdict();
+  renderChance();renderLines(r,cache.price);renderPast();draw(r.byStrike,cache.price);
+}
+function loadTaker(){
+  var sym=coin+"USDT";
+  fetch("https://fapi.binance.com/fapi/v1/klines?symbol="+sym+"&interval=5m&limit=12")
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(kl){
+    var buy=0,total=0;
+    kl.forEach(function(k){total+=+k[7];buy+=+k[10];});
+    if(!(total>0))throw new Error("empty");
+    taker={buyPct:buy/total*100,total:total};
+    renderChance();if(lastResult&&cache)renderLines(lastResult,cache.price);
+  }).catch(function(){taker={err:true};renderChance();if(lastResult&&cache)renderLines(lastResult,cache.price);});
+}
+function loadHistory(){
+  if(Date.now()-histAt<10*60*1000&&histCloses)return;
+  var sym=coin+"USDT",forCoin=coin;
+  fetch("https://fapi.binance.com/fapi/v1/klines?symbol="+sym+"&interval=1h&limit=1500")
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(kl){
+    if(forCoin!==coin)return;
+    histCloses=kl.map(function(k){return +k[4];});
+    historyErr=false;histAt=Date.now();renderPast();
+  }).catch(function(){if(forCoin!==coin)return;histCloses=null;historyErr=true;renderPast();});
 }
 function load(){
   Promise.all([
@@ -288,13 +276,14 @@ function load(){
     document.getElementById("updated").innerHTML='<span class="err">Data nahi aya — internet check karo, 60 second me dobara koshish hogi.</span>';
   });
 }
-function setCoin(c){coin=c;cache=null;taker=null;lastResult=null;renderBar();document.getElementById("bsSub").textContent="Binance data aa raha hai…";loadTaker();document.getElementById("coinName").textContent=c;document.getElementById("coinLab").textContent=c;document.getElementById("btnBTC").className=c==="BTC"?"on":"";document.getElementById("btnETH").className=c==="ETH"?"on":"";document.getElementById("updated").textContent="data aa raha hai…";load();}
+function setCoin(c){coin=c;cache=null;taker=null;lastResult=null;histCloses=null;historyErr=false;histAt=0;document.getElementById("coinName").textContent=c;document.getElementById("btnBTC").className=c==="BTC"?"on":"";document.getElementById("btnETH").className=c==="ETH"?"on":"";document.getElementById("updated").textContent="data aa raha hai…";load();loadTaker();loadHistory();}
 document.getElementById("btnBTC").onclick=function(){setCoin("BTC");};
 document.getElementById("btnETH").onclick=function(){setCoin("ETH");};
 document.getElementById("btnAll").onclick=function(){mode="all";this.className="on";document.getElementById("btnNear").className="";render();};
 document.getElementById("btnNear").onclick=function(){mode="near";this.className="on";document.getElementById("btnAll").className="";render();};
-window.addEventListener("resize",render);
-load();loadTaker();setInterval(function(){load();loadTaker();},60000);
+document.getElementById("btnChart").onclick=function(){chartOn=!chartOn;this.textContent=chartOn?"Chart band karo":"Chart dikhao";if(lastResult&&cache)draw(lastResult.byStrike,cache.price);};
+window.addEventListener("resize",function(){if(chartOn)render();});
+load();loadTaker();loadHistory();setInterval(function(){load();loadTaker();loadHistory();},60000);
 </script>
 </body>
 </html>
