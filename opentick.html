@@ -1728,6 +1728,19 @@ if (!localStorage.getItem('king.cleanV2')) {
   } catch (_) {}
 }
 
+// Columns fx ke andar optional + header compact migration (30 Dec 2026, King order):
+// VOLUME/DELTA/TPO teen column screen chhupa rahe thay, ab default OFF hain.
+// fx Indicators menu se "Vol·Delta·TPO columns" on karne par wapas ayenge,
+// choice save rahegi. Migration ek dafa chalegi, baad me King ki choice chalegi.
+if (!localStorage.getItem('king.cleanV3')) {
+  try {
+    const t = JSON.parse(localStorage.getItem('king.tools') || '{}');
+    t.prof = false;
+    localStorage.setItem('king.tools', JSON.stringify(t));
+    localStorage.setItem('king.cleanV3', '1');
+  } catch (_) {}
+}
+
 // ---------- formatting ----------
 const inst = () => S.instruments.find((i) => i.id === S.symbol) || { symbol: '—', tick: 0.01 };
 const decimals = (tick) => Math.max(2, Math.min(6, Math.round(-Math.log10(tick || 0.01))));
@@ -1825,12 +1838,16 @@ $('indMenu').onclick = (e) => e.stopPropagation();
 document.addEventListener('click', () => { $('symMenu').classList.remove('open'); $('indMenu').classList.remove('open'); });
 function renderIndMenu() {
   const num = (k, f, v, min, max, step = 1) => `<input type="number" data-k="${k}" data-f="${f}" value="${v}" min="${min}" max="${max}" step="${step}">`;
-  $('indMenu').innerHTML = Object.entries(S.ind).map(([k, o]) => `<label><input type="checkbox" data-k="${k}" ${o.on ? 'checked' : ''}>${esc(o.name)}
+  const colsOn = window.__kingCols ? window.__kingCols.get() : false;
+  $('indMenu').innerHTML = `<label style="border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:4px;font-weight:700"><input type="checkbox" id="kColsToggle" ${colsOn ? 'checked' : ''}>Vol·Delta·TPO columns <span class="muted" style="font-weight:400">(chart andar, VAH/POC/VAL ke saath)</span></label>`
+    + Object.entries(S.ind).map(([k, o]) => `<label><input type="checkbox" data-k="${k}" ${o.on ? 'checked' : ''}>${esc(o.name)}
     ${o.color ? `<input type="color" data-k="${k}" data-f="color" value="${o.color}" title="color">` : ''}
     ${o.p != null ? num(k, 'p', o.p, 1, 500) : ''}${k === 'bb' ? num(k, 'k', o.k, 0.5, 5, 0.5) : ''}${k === 'stoch' ? num(k, 'd', o.d, 1, 50) : ''}
     ${k === 'macd' ? num(k, 'f', o.f, 1, 200) + num(k, 's', o.s, 2, 300) + num(k, 'sig', o.sig, 1, 100) : ''}
     ${k === 'rsi' ? num(k, 'hi', o.hi, 51, 99) + num(k, 'lo', o.lo, 1, 49) : ''}</label>`).join('');
-  $('indMenu').querySelectorAll('input').forEach((el) => el.onchange = () => {
+  const ct = $('kColsToggle');
+  if (ct) ct.onchange = () => { if (window.__kingCols) window.__kingCols.set(ct.checked); };
+  $('indMenu').querySelectorAll('input[data-k]').forEach((el) => el.onchange = () => {
     const o = S.ind[el.dataset.k];
     if (el.type === 'checkbox') o.on = el.checked; else if (el.type === 'color') o.color = el.value; else { const v = parseFloat(el.value); if (isFinite(v) && v > 0) o[el.dataset.f] = v; }
     store.set('ind', S.ind); loadCandles();
@@ -2941,7 +2958,7 @@ let on={};try{on=JSON.parse(localStorage.getItem('king.tools')||'{}')}catch(e){}
    OB/FVG/BOS/SR label, SP/outlier default BAND — KING TOOLS se on karo.
    WMR/probability/Bulls-Bears/CVD/footprint bar upar wali patti me hain,
    floating card button se khulenge. */
-const TOOL_DEF_ON={ema:true,bb:true,conf:true,ae:true,vdt:true,tpo:true,prof:true};
+const TOOL_DEF_ON={ema:true,bb:true,conf:true,ae:true,vdt:true,tpo:true}; /* prof (teen column) default OFF, fx se on hota hai (30 Dec 2026) */
 Object.keys(TOOLS).forEach(k=>{if(on[k]===undefined)on[k]=!!TOOL_DEF_ON[k]});
 const VALDEF={ema1:['EMA 1 period',21,1,500,1],ema2:['EMA 2 period',50,1,500,1],ema3:['EMA 3 period',200,1,1000,1],
 wmrP:['WMR period',200,10,1000,1],wmrHi:['WMR high %',80,51,99,1],wmrLo:['WMR low %',20,1,49,1],
@@ -3005,7 +3022,7 @@ function renderBar(){$('kBar').innerHTML='<b style="color:#f0b90b;padding:2px">�
  $('kBar').querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const el=$(b.dataset.show);
   el.style.display=el.style.display==='none'?'':'none';el.dataset.userHidden=el.style.display==='none'?'1':'';saveCards()});
  const thb=$('kBar').querySelector('[data-theme-toggle]');if(thb)thb.onclick=window.__kingToggleTheme;
- const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{if(!confirm('⚠️ Reset layout?\n\nSaare cards aur panel size wapas default jagah par chale jayenge.\nPaper $100 balance, positions aur orders par koi asar nahi hoga.'))return;localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');localStorage.removeItem('king.tools');localStorage.setItem('king.footOff','1');localStorage.setItem('king.tradePanel','0');localStorage.setItem('king.wmrOpen','0');localStorage.removeItem('king.cleanV2');location.reload()};
+ const rb=$('kBar').querySelector('[data-reset]');if(rb)rb.onclick=()=>{if(!confirm('⚠️ Reset layout?\n\nSaare cards aur panel size wapas default jagah par chale jayenge.\nPaper $100 balance, positions aur orders par koi asar nahi hoga.'))return;localStorage.removeItem('king.cards');localStorage.removeItem('king.layout');localStorage.removeItem('king.tools');localStorage.setItem('king.footOff','1');localStorage.setItem('king.tradePanel','0');localStorage.setItem('king.wmrOpen','0');localStorage.removeItem('king.cleanV2');localStorage.removeItem('king.cleanV3');location.reload()};
  const sb=$('kBar').querySelector('[data-scan]');if(sb)sb.onclick=()=>toggleScan();
  const trb=$('kBar').querySelector('[data-trade]');if(trb)trb.onclick=()=>window.__kingTradePanel(document.body.classList.contains('trade-off'));
  const fb=$('kBar').querySelector('[data-foot]');if(fb)fb.onclick=()=>{const off=document.body.classList.toggle('foot-off');
@@ -4325,6 +4342,168 @@ window.__kingPaint=function(ctx,g){
  try{paintSelCandle(ctx,g)}catch(e){}
  updateCleanOverlay()};
 setKMode(kMode);
+
+/* ---------- Compact header + columns fx optional (King order 30 Dec 2026) ----------
+   Detail mode me header sirf timeframe buttons + ☰ menu button. Baqi sab
+   (coin, Clean toggle, Trade, fx, LIVE, theme, replay, clock, Old Footprint)
+   ☰ dropdown ke andar hai. % bar wali patti (kTopStrip) hamesha visible hai.
+   Clean mode ka design bilkul nahi chheda: wahan header pehle jaisa hai,
+   ☰ button Clean me chhupa rehta hai. */
+window.__kingCols={
+ get:()=>on.prof!==false,
+ set:v=>{on.prof=!!v;try{localStorage.setItem('king.tools',JSON.stringify(on))}catch(e){}
+  const cb=document.querySelector('#kToolGrid input[data-tool="prof"]');
+  if(cb)cb.checked=!!v;
+  if(!v){window.__kingProfileGeom=null;if(selProfile)hideInfoCard()}
+  if(window.__kingRedraw)window.__kingRedraw()}};
+/* sym/ind menu header ke chhupe parent se nikaal kar body me rakho,
+   warna Detail me parent hidden honay se menu bhi nahi khulta.
+   Clean me bhi menu waisa hi khulta hai, design par asar nahi. */
+['symMenu','indMenu'].forEach(id=>{const m=$(id);if(m)document.body.appendChild(m)});
+const kHeadStyle=document.createElement('style');
+kHeadStyle.textContent=`
+#kMenuBtn{order:99;flex:none;font-size:17px;font-weight:900;padding:4px 11px;border:1px solid var(--border);
+ border-radius:7px;color:var(--text);background:var(--panel2);line-height:1.25}
+body.kmode-clean #kMenuBtn{display:none!important}
+#kDrop{position:fixed;top:42px;right:8px;z-index:2002;min-width:min(280px,calc(100vw - 16px));
+ background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:6px;
+ box-shadow:0 14px 34px #000a;display:none;font-family:system-ui}
+#kDrop.open{display:block}
+#kDrop .kd-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+ padding:11px 10px;border-radius:7px;font-size:13.5px;font-weight:700;color:var(--text);
+ background:none;border:0;cursor:pointer;text-decoration:none;box-sizing:border-box}
+#kDrop .kd-row:hover,#kDrop .kd-row:active{background:#ffffff14}
+html[data-theme="light"] #kDrop .kd-row:hover{background:#2b24180d}
+#kDrop .kd-row .kd-sub{margin-left:auto;font-weight:600;color:var(--muted);font-size:12px;
+ font-family:var(--mono);white-space:nowrap}
+#kDrop .kd-sep{height:1px;background:var(--border);margin:5px 4px}
+#kDrop .clockbox{display:flex!important;margin:4px 6px 6px;justify-content:center}
+/* Detail mode: header me sirf timeframe + menu button */
+body:not(.kmode-clean) header .brand,body:not(.kmode-clean) header>a.hbtn,
+body:not(.kmode-clean) header .sym,body:not(.kmode-clean) #hdrBid,
+body:not(.kmode-clean) #hdrAsk,body:not(.kmode-clean) #tradeBtn,
+body:not(.kmode-clean) .kmode-toggle,body:not(.kmode-clean) #replayBtn,
+body:not(.kmode-clean) #themeBtn,body:not(.kmode-clean) header .clockbox,
+body:not(.kmode-clean) header .spacer,body:not(.kmode-clean) header .follow,
+body:not(.kmode-clean) header .mode,body:not(.kmode-clean) #feedBadge,
+body:not(.kmode-clean) #hdrEq,body:not(.kmode-clean) header .gh,
+body:not(.kmode-clean) header .sep{display:none!important}
+body:not(.kmode-clean) header{flex-wrap:nowrap;overflow:visible;gap:6px;padding:0 8px}
+body:not(.kmode-clean) .tfs{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+body:not(.kmode-clean) .tfs::-webkit-scrollbar{display:none}
+body:not(.kmode-clean) .tfs button{flex:none;padding:6px 9px;min-height:32px}
+body:not(.kmode-clean){grid-template-rows:38px auto minmax(0,1fr) 7px var(--footH) 32px}
+body:not(.kmode-clean).foot-off{grid-template-rows:38px auto minmax(0,1fr) 0 0 32px}
+/* Left drawing toolbar AUTO-HIDE (King correction 30 Dec 2026): menu ke
+   andar nahi. Aam haal me chhupa, chart ko poori screen. Desktop par mouse
+   left kinare par le jane se samne aata hai, mouse hatne par wapas chhup
+   jata hai. Mobile par left kinare chhota arrow button, tap = khule,
+   dobara tap ya bahir tap = band. Clean mode me rail pehle bhi chhupa tha. */
+body:not(.kmode-clean) main{grid-template-columns:0 minmax(0,1fr) 7px var(--sideW)}
+body:not(.kmode-clean).trade-off main{grid-template-columns:0 minmax(0,1fr) 0 0}
+body:not(.kmode-clean) .chart-wrap{grid-column:2}
+body:not(.kmode-clean) #splitX{grid-column:3}
+body:not(.kmode-clean) .side{grid-column:4}
+body:not(.kmode-clean) .rail{position:fixed;left:0;top:0;bottom:0;width:44px;z-index:1600;
+ transform:translateX(-102%);transition:transform .18s ease;
+ box-shadow:8px 0 24px #0006;padding-top:48px}
+body:not(.kmode-clean).k-rail-open .rail{transform:translateX(0)}
+#kRailEdge{position:fixed;left:0;top:0;bottom:0;width:12px;z-index:1599;display:none}
+body:not(.kmode-clean) #kRailEdge{display:block}
+body.kmode-clean #kRailEdge,body.kmode-clean #kRailArrow{display:none!important}
+#kRailArrow{position:fixed;left:0;top:46%;z-index:1601;width:22px;height:56px;
+ border:1px solid var(--border);border-left:0;border-radius:0 10px 10px 0;
+ background:var(--panel2);color:var(--text);font-size:17px;font-weight:900;
+ display:none;place-items:center;box-shadow:4px 2px 14px #0005;padding:0}
+@media (hover:none),(max-width:900px){
+ body:not(.kmode-clean) #kRailArrow{display:grid}
+ body:not(.kmode-clean) #kRailEdge{display:none}
+ body:not(.kmode-clean) main,body:not(.kmode-clean).trade-off main{grid-template-columns:0 minmax(0,1fr)}
+ body:not(.kmode-clean) .rail{width:46px}
+ body:not(.kmode-clean).k-rail-open #kRailArrow{left:46px}
+}
+@media (max-width:640px){
+ body:not(.kmode-clean),body:not(.kmode-clean).foot-off{grid-template-rows:40px auto minmax(0,1fr) 0 auto 38px}
+ body:not(.kmode-clean) header{padding:3px 6px}
+ body:not(.kmode-clean) .tfs button{padding:7px 7px;min-height:34px;font-size:12px}
+ #kMenuBtn{padding:6px 13px;min-height:34px}
+ #kDrop{top:44px;right:6px;left:6px;min-width:0}
+ #kDrop .kd-row{padding:13px 10px;font-size:14px}
+}`;
+document.head.appendChild(kHeadStyle);
+const kMenuBtn=document.createElement('button');
+kMenuBtn.id='kMenuBtn';kMenuBtn.textContent='☰';
+kMenuBtn.title='Menu: coin, Clean mode, Trade, fx Indicators, LIVE, theme';
+const _hdr=document.querySelector('header');if(_hdr)_hdr.appendChild(kMenuBtn);
+const kDrop=document.createElement('div');kDrop.id='kDrop';
+kDrop.innerHTML=
+ '<button class="kd-row" data-kd="coin">🪙 <span id="kdCoin">Coin</span><span class="kd-sub" id="kdPrice"></span></button>'
+ +'<button class="kd-row" data-kd="clean">✨ Clean mode<span class="kd-sub">saaf signal</span></button>'
+ +'<div class="kd-sep"></div>'
+ +'<button class="kd-row" data-kd="trade">💼 Trade panel<span class="kd-sub" id="kdTrade"></span></button>'
+ +'<button class="kd-row" data-kd="fx">ƒx Indicators<span class="kd-sub">columns yahan se</span></button>'
+
+ +'<button class="kd-row" data-kd="feed"><span id="kdFeed">● LIVE</span><span class="kd-sub">feed status</span></button>'
+ +'<div class="kd-sep"></div>'
+ +'<button class="kd-row" data-kd="theme"><span id="kdTheme">☀️ Cream</span></button>'
+ +'<button class="kd-row" data-kd="replay">⟲ Replay</button>'
+ +'<a class="kd-row" href="./">📊 Old Footprint ↗</a>'
+ +'<div class="kd-sep"></div><div id="kdClock"></div>';
+document.body.appendChild(kDrop);
+/* clock dropdown ke andar chala gaya, Detail me wahan dikhega.
+   Clean me clock pehle bhi chhupa tha, waisa hi rahega. */
+(function(){const cb=document.querySelector('header .clockbox');
+ const slot=$('kdClock');if(cb&&slot)slot.appendChild(cb)})();
+function kdRefresh(){
+ const cn=$('kdCoin'),pr=$('kdPrice'),tr=$('kdTrade'),fd=$('kdFeed'),th=$('kdTheme');
+ if(cn)cn.textContent=($('symName')?$('symName').textContent:'Coin');
+ if(pr)pr.textContent=($('symLast')?$('symLast').textContent:'');
+ if(tr)tr.textContent=document.body.classList.contains('trade-off')?'band hai':'khula hai';
+ const fb=$('feedBadge');if(fd&&fb)fd.textContent=fb.textContent;
+
+ if(th)th.textContent=__kt()?'🌙 Dark':'☀️ Cream';}
+function kdClose(){kDrop.classList.remove('open')}
+kMenuBtn.addEventListener('click',e=>{e.stopPropagation();
+ const open=kDrop.classList.contains('open');
+ if(open){kdClose();return}
+ kdRefresh();kDrop.classList.add('open')});
+kDrop.addEventListener('click',e=>{e.stopPropagation();
+ const row=e.target.closest('[data-kd]');if(!row)return;
+ const act=row.dataset.kd;kdClose();
+ if(act==='coin'){const b=$('symBtn');if(b)b.click()}
+ else if(act==='clean')setKMode('clean');
+ else if(act==='trade')window.__kingTradePanel(document.body.classList.contains('trade-off'));
+ else if(act==='fx'){const b=$('indBtn');if(b)b.click()}
+ else if(act==='feed'){const b=$('feedBadge');if(b)b.click()}
+ else if(act==='theme')window.__kingToggleTheme();
+ else if(act==='replay'){const b=$('replayBtn');if(b)b.click()}});
+document.addEventListener('click',e=>{
+ if(kDrop.classList.contains('open')&&!e.target.closest('#kDrop,#kMenuBtn'))kdClose()});
+/* Rail auto-hide: desktop mouse left kinare par = samne, hatne par chhup.
+   Mobile arrow tap = khule, dobara tap / bahir tap = band. */
+(function(){
+ const edge=document.createElement('div');edge.id='kRailEdge';
+ edge.title='Drawing tools';
+ const arrow=document.createElement('button');arrow.id='kRailArrow';
+ arrow.textContent='›';arrow.title='Drawing tools dikhao/chhupao';
+ document.body.appendChild(edge);document.body.appendChild(arrow);
+ const rail=$('rail');
+ const setOpen=o=>{document.body.classList.toggle('k-rail-open',!!o);
+  arrow.textContent=o?'‹':'›'};
+ edge.addEventListener('mouseenter',()=>setOpen(true));
+ if(rail)rail.addEventListener('mouseleave',()=>setOpen(false));
+ arrow.addEventListener('click',e=>{e.stopPropagation();
+  setOpen(!document.body.classList.contains('k-rail-open'))});
+ document.addEventListener('click',e=>{
+  if(document.body.classList.contains('k-rail-open')
+   &&!e.target.closest('#rail,#kRailArrow,#kRailEdge')
+   &&matchMedia('(hover:none),(max-width:900px)').matches)setOpen(false)});
+ window.__kingRail={show:()=>document.body.classList.contains('k-rail-open'),
+  set:setOpen};
+})();
+window.__kingDrop={open:()=>{kdRefresh();kDrop.classList.add('open')},
+ close:kdClose,isOpen:()=>kDrop.classList.contains('open')};
+
 
 let kingPointer={x:innerWidth/2,y:innerHeight/2},kingPointerDown=false;
 document.addEventListener('pointermove',e=>{kingPointer={x:e.clientX,y:e.clientY}},true);
